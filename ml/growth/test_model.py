@@ -6,7 +6,9 @@
 - Target: how much more of the square was covered by buildings two years later.
 - Learn: from 30 June 2018 to 2020, and 2019 to 2021. Test: 30 June 2021 to 2023.
 - Time test: learn everywhere, then predict the later period.
-- Place test: also hold out whole sub-counties in five groups. The model never sees a square of the sub-county it predicts.
+- Place test: also hold out whole blocks of 10 km by 10 km, in five groups. The model never sees a square of the block it
+  predicts. HANDOVER.md asks for sub-counties. No open map of them could be reached, and a block is about the same size.
+  (Changed before the first run, when the boundaries turned out to be missing.)
 - Main measure: of the 10% ranked highest, how many are in the 10% that really grew the most.
 - Pass: at least 10% better than the better baseline, on both tests. One run. No tuning on the test period.
 """
@@ -18,7 +20,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import GroupKFold
 
 from . import features
-from .grid import DATA
+from .grid import CELL_M, DATA
 from .land import land
 
 DISTRICTS = {"Kampala", "Wakiso", "Mukono"}
@@ -28,6 +30,7 @@ SETTINGS = dict(
     subsample=0.8, subsample_freq=1, colsample_bytree=0.8, n_jobs=4, verbose=-1, deterministic=True, force_row_wise=True,
 )
 SEEDS = range(5)
+BLOCK_KM = 10
 PASS = 1.10
 
 
@@ -84,40 +87,30 @@ def measure(guess, real):
 
 
 def squares():
-    areas = features.areas()
-    district, place = pick_levels(areas)
-    keep = (land()["lake"].ravel() < 0.5) & district.isin(DISTRICTS).to_numpy()
-    rows = np.flatnonzero(keep)
-    group = (district.astype(str) + " / " + place.where(place.notna(), "unnamed").astype(str)).to_numpy()[rows]
-    return rows, group
-
-
-def pick_levels(areas):
-    """The level that holds the districts, and the next one down that covers most of them."""
-    level = next(name for name in sorted(areas) if DISTRICTS <= {str(v).replace(" District", "") for v in areas[name].dropna().unique()})
-    district = areas[level].str.replace(" District", "")
-    inside = district.isin(DISTRICTS)
-    finer = [name for name in sorted(areas, key=int) if int(name) > int(level) and areas.loc[inside, name].notna().mean() > 0.8]
-    counts = {name: areas.loc[inside, name].nunique() for name in finer}
-    print("levels under the district:", counts)
-    return district, areas[next(name for name in finer if counts[name] >= 30)]
+    """The squares we study, and the 10 km block each one is in."""
+    district = features.districts()
+    rows = np.flatnonzero((land()["lake"].ravel() < 0.5) & np.isin(district, list(DISTRICTS)))
+    side = BLOCK_KM * 1000 // CELL_M
+    group = [f"{district[row]} / {features.COLUMN[row] // side}-{features.ROW[row] // side}" for row in rows]
+    return rows, np.array(group)
 
 
 def main():
     rows, group = squares()
     real = target(TEST)[rows]
-    print(len(rows), "squares in", len(set(group)), "sub-counties")
+    print(len(rows), "squares in", len(set(group)), "blocks")
     everything = np.arange(len(rows))
+    blocks = [name.split(" / ")[1] for name in group]  # a block that crosses a district border stays whole
 
     guesses = {"time": {**baselines(rows, rows), "model": predict(train(rows, LEARN), rows, TEST)}, "place": {}}
-    for learn, held in GroupKFold(5, shuffle=True, random_state=0).split(everything, groups=group):
+    for learn, held in GroupKFold(5, shuffle=True, random_state=0).split(everything, groups=blocks):
         fold = {**baselines(rows[learn], rows[held]), "model": predict(train(rows[learn], LEARN), rows[held], TEST)}
         # The unfitted rules rank squares against each other, so they are taken over all squares at once.
         for name, values in fold.items():
             guesses["place"].setdefault(name, np.empty(len(rows)))[held] = values
     guesses["place"]["next to buildings and main roads"] = guesses["time"]["next to buildings and main roads"]
 
-    report = {"squares": len(rows), "sub_counties": len(set(group)), "tests": {}}
+    report = {"squares": len(rows), "blocks": len(set(group)), "tests": {}}
     chance = np.random.default_rng(0)
     names = np.unique(group)
     where = {name: np.flatnonzero(group == name) for name in names}
@@ -125,7 +118,7 @@ def main():
         scores = {name: measure(values, real) for name, values in results.items()}
         best = max((name for name in scores if name != "model"), key=lambda name: scores[name]["top_tenth_right"])
         better = scores["model"]["top_tenth_right"] / scores[best]["top_tenth_right"]
-        # How sure are we? Repeat with sub-counties drawn at random, since squares next to each other are alike.
+        # How sure are we? Repeat with blocks drawn at random, since squares next to each other are alike.
         draws = []
         for _ in range(500):
             sample = np.concatenate([where[name] for name in chance.choice(names, len(names))])

@@ -21,6 +21,7 @@ PLACES = {
     "bank": {"bank"},
 }
 KAMPALA = (32.5811, 0.3136)
+OVERTURE = "2026-12-16.0"
 FAR = 30_000  # a distance is never reported as more than this, so an empty map does not become a signal
 to_metres = Transformer.from_crs(4326, CRS, always_xy=True)
 
@@ -111,19 +112,28 @@ def table(year):
 
 
 @lru_cache
-def areas():
-    """District and sub-county of each square. Today's boundaries: used to choose squares and to split them, never as a clue."""
-    import osmium
-    from shapely import contains_xy, wkb
+def districts():
+    """District of each square, from Overture Maps (OpenStreetMap data). Used to choose squares, never as a clue."""
+    stored = DATA / "districts.npy"
+    if not stored.exists():
+        import pyarrow.compute as pc
+        import pyarrow.dataset as ds
+        import pyarrow.fs as fs
+        from shapely import contains_xy, wkb
 
-    maker, found = osmium.geom.WKBFactory(), []
-    only = osmium.filter.TagFilter(("boundary", "administrative"))
-    for area in osmium.FileProcessor(str(osm.at("now"))).with_areas(only).with_filter(only):
-        if area.is_area():
-            found.append((area.tags.get("admin_level", ""), area.tags.get("name", ""), wkb.loads(maker.create_multipolygon(area), hex=True)))
-    longitude, latitude = Transformer.from_crs(CRS, 4326, always_xy=True).transform(*CENTRES.T)
-    levels = {}
-    for level, name, shape in found:
-        column = levels.setdefault(level, np.full(len(CENTRES), None, dtype=object))
-        column[contains_xy(shape, longitude, latitude)] = name
-    return pd.DataFrame(levels)
+        box = lambda side: pc.field("bbox", side)
+        folder = f"overturemaps-us-west-2/release/{OVERTURE}/theme=divisions/type=division_area/"
+        store = ds.dataset(folder, filesystem=fs.S3FileSystem(anonymous=True, region="us-west-2"), format="parquet")
+        found = store.to_table(
+            columns=["names", "geometry"],
+            filter=(pc.field("country") == "UG") & (pc.field("subtype") == "county")
+            & (box("xmax") > osm.BOX[0]) & (box("xmin") < osm.BOX[2]) & (box("ymax") > osm.BOX[1]) & (box("ymin") < osm.BOX[3]),
+        ).to_pylist()
+        longitude, latitude = Transformer.from_crs(CRS, 4326, always_xy=True).transform(*CENTRES.T)
+        names = np.full(len(CENTRES), "", dtype="U40")
+        for area in found:
+            name = area["names"]["primary"]
+            # Entebbe became a city of its own, but it lies inside Wakiso, which is how people know it.
+            names[contains_xy(wkb.loads(area["geometry"]), longitude, latitude)] = "Wakiso" if name == "Entebbe City" else name
+        np.save(stored, names)
+    return np.load(stored)

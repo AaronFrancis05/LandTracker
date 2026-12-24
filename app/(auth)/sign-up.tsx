@@ -1,28 +1,21 @@
-import { useSignUp } from "@clerk/clerk-expo";
-import { Link, router } from "expo-router";
+import { Link } from "expo-router";
 import { clsx } from "clsx";
 import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
 
+import { colors } from "@/constants/theme";
+
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SignUp = () => {
-    const { isLoaded, signUp, setActive } = useSignUp();
     const [emailAddress, setEmailAddress] = useState("");
     const [password, setPassword] = useState("");
-    const [verificationCode, setVerificationCode] = useState("");
-    const [isPendingVerification, setIsPendingVerification] = useState(false);
-    const [fieldErrors, setFieldErrors] = useState<{ emailAddress?: string; password?: string; verificationCode?: string }>({});
+    const [fieldErrors, setFieldErrors] = useState<{ emailAddress?: string; password?: string }>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const isDisabled = useMemo(() => {
-        if (isPendingVerification) {
-            return isSubmitting || verificationCode.trim().length < 6;
-        }
-
-        return isSubmitting || !emailAddress.trim() || !password;
-    }, [emailAddress, isPendingVerification, isSubmitting, password, verificationCode]);
+        return !emailAddress.trim() || !password;
+    }, [emailAddress, password]);
 
     const validateSignUp = () => {
         const nextErrors: { emailAddress?: string; password?: string } = {};
@@ -44,67 +37,9 @@ const SignUp = () => {
         return Object.keys(nextErrors).length === 0;
     };
 
-    const validateCode = () => {
-        const nextErrors: { verificationCode?: string } = {};
-
-        if (!verificationCode.trim()) {
-            nextErrors.verificationCode = "Verification code is required";
-        } else if (verificationCode.trim().length < 6) {
-            nextErrors.verificationCode = "Enter the 6-digit code";
-        }
-
-        setFieldErrors((prev) => ({ ...prev, ...nextErrors }));
-
-        return Object.keys(nextErrors).length === 0;
-    };
-
-    const onRequestVerification = async () => {
-        setSubmitError(null);
-
-        if (!isLoaded || !validateSignUp()) {
-            return;
-        }
-
-        try {
-            setIsSubmitting(true);
-            await signUp.create({
-                emailAddress: emailAddress.trim(),
-                password,
-            });
-
-            await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
-            setIsPendingVerification(true);
-        } catch (error: any) {
-            const firstError = error?.errors?.[0]?.message;
-            setSubmitError(firstError ?? "We couldn't create your account right now. Please try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const onVerifyCode = async () => {
-        setSubmitError(null);
-
-        if (!isLoaded || !validateCode()) {
-            return;
-        }
-
-        try {
-            setIsSubmitting(true);
-            const result = await signUp.attemptEmailAddressVerification({
-                code: verificationCode.trim(),
-            });
-
-            if (result.status === "complete") {
-                await setActive({ session: result.createdSessionId });
-                router.replace("/(tabs)");
-            }
-        } catch (error: any) {
-            const firstError = error?.errors?.[0]?.message;
-            setSubmitError(firstError ?? "The code looks invalid. Please check and try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
+    // Placeholder: Phase 1 connects this to Supabase Auth and adds the emailed code step.
+    const onSignUp = () => {
+        setSubmitError(validateSignUp() ? "Sign-up is not ready yet. Nothing you typed was sent or saved." : null);
     };
 
     return (
@@ -118,83 +53,53 @@ const SignUp = () => {
                             </View>
                             <View>
                                 <Text className="auth-wordmark">LandTracker</Text>
-                                <Text className="auth-wordmark-sub">Track every recurring spend</Text>
+                                <Text className="auth-wordmark-sub">Check land before you pay</Text>
                             </View>
                         </View>
                         <Text className="auth-title">Create your account</Text>
-                        <Text className="auth-subtitle">Set up secure access and take control of your subscriptions.</Text>
+                        <Text className="auth-subtitle">Create an account to save your land files.</Text>
                     </View>
 
                     <View className="auth-card">
                         <View className="auth-form">
-                            {!isPendingVerification ? (
-                                <>
-                                    <View className="auth-field">
-                                        <Text className="auth-label">Email</Text>
-                                        <TextInput
-                                            autoCapitalize="none"
-                                            autoCorrect={false}
-                                            keyboardType="email-address"
-                                            placeholder="you@example.com"
-                                            placeholderTextColor="rgba(0,0,0,0.45)"
-                                            className={clsx("auth-input", fieldErrors.emailAddress && "auth-input-error")}
-                                            value={emailAddress}
-                                            onChangeText={setEmailAddress}
-                                        />
-                                        {fieldErrors.emailAddress ? <Text className="auth-error">{fieldErrors.emailAddress}</Text> : null}
-                                    </View>
+                            <View className="auth-field">
+                                <Text className="auth-label">Email</Text>
+                                <TextInput
+                                    autoCapitalize="none"
+                                    autoCorrect={false}
+                                    keyboardType="email-address"
+                                    placeholder="you@example.com"
+                                    placeholderTextColor={colors.mutedForeground}
+                                    className={clsx("auth-input", fieldErrors.emailAddress && "auth-input-error")}
+                                    value={emailAddress}
+                                    onChangeText={setEmailAddress}
+                                />
+                                {fieldErrors.emailAddress ? <Text className="auth-error">{fieldErrors.emailAddress}</Text> : null}
+                            </View>
 
-                                    <View className="auth-field">
-                                        <Text className="auth-label">Password</Text>
-                                        <TextInput
-                                            secureTextEntry
-                                            placeholder="Create a strong password"
-                                            placeholderTextColor="rgba(0,0,0,0.45)"
-                                            className={clsx("auth-input", fieldErrors.password && "auth-input-error")}
-                                            value={password}
-                                            onChangeText={setPassword}
-                                        />
-                                        {fieldErrors.password ? <Text className="auth-error">{fieldErrors.password}</Text> : null}
-                                    </View>
+                            <View className="auth-field">
+                                <Text className="auth-label">Password</Text>
+                                <TextInput
+                                    secureTextEntry
+                                    placeholder="Create a strong password"
+                                    placeholderTextColor={colors.mutedForeground}
+                                    className={clsx("auth-input", fieldErrors.password && "auth-input-error")}
+                                    value={password}
+                                    onChangeText={setPassword}
+                                />
+                                {fieldErrors.password ? <Text className="auth-error">{fieldErrors.password}</Text> : null}
+                            </View>
 
-                                    <Text className="auth-helper">Use 8+ characters to protect your account and billing history.</Text>
-                                </>
-                            ) : (
-                                <>
-                                    <View className="auth-field">
-                                        <Text className="auth-label">Email verification code</Text>
-                                        <TextInput
-                                            keyboardType="number-pad"
-                                            placeholder="Enter 6-digit code"
-                                            placeholderTextColor="rgba(0,0,0,0.45)"
-                                            className={clsx("auth-input", fieldErrors.verificationCode && "auth-input-error")}
-                                            value={verificationCode}
-                                            onChangeText={setVerificationCode}
-                                            maxLength={6}
-                                        />
-                                        {fieldErrors.verificationCode ? <Text className="auth-error">{fieldErrors.verificationCode}</Text> : null}
-                                    </View>
-
-                                    <Text className="auth-helper">We sent a verification code to {emailAddress.trim()}.</Text>
-                                </>
-                            )}
+                            <Text className="auth-helper">Use 8 or more characters to protect your account.</Text>
 
                             {submitError ? <Text className="auth-error">{submitError}</Text> : null}
 
                             <Pressable
                                 className={clsx("auth-button", isDisabled && "auth-button-disabled")}
-                                onPress={isPendingVerification ? onVerifyCode : onRequestVerification}
+                                onPress={onSignUp}
                                 disabled={isDisabled}
                             >
-                                <Text className="auth-button-text">
-                                    {isSubmitting
-                                        ? isPendingVerification
-                                            ? "Verifying..."
-                                            : "Creating account..."
-                                        : isPendingVerification
-                                            ? "Verify and continue"
-                                            : "Create account"}
-                                </Text>
+                                <Text className="auth-button-text">Create account</Text>
                             </Pressable>
                         </View>
 

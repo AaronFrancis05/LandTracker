@@ -5,7 +5,7 @@ import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
 import { ReportBody } from "@/components/ReportBody";
-import { Body, Button, Card, Choices, ErrorState, Heading, Notice, Screen, Toggle } from "@/components/ui";
+import { Body, Button, Card, Choices, ErrorState, Group, Heading, Notice, Screen, Toggle } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { formatDate } from "@/lib/format";
@@ -78,15 +78,16 @@ export default function ReportScreen() {
 
     if (made) return <Made made={made} onClose={() => setMade(null)} />;
     return (
-        <Screen back title={t("report.title")}>
+        <Screen back title={t("report.title")} footer={<Button label={t("report.create")} busy={busy} onPress={() => void create()} />}>
+            {error ? <ErrorState message={error} /> : null}
             <Body>{t("report.intro")}</Body>
             <Heading>{t("report.days")}</Heading>
             <Choices value={days} onChange={(next) => setDays(next)} options={DAYS.map((value) => ({ value, label: t("report.dayCount", { count: value }) }))} />
-            {land.file.latitude !== null ? <Toggle label={t("report.includePin")} value={pin} onChange={setPin} /> : null}
-            {land.people.some((person) => person.phone) ? <Toggle label={t("report.includePhones")} value={phones} onChange={setPhones} /> : null}
+            <Group>
+                {land.file.latitude !== null ? <Toggle label={t("report.includePin")} value={pin} onChange={setPin} /> : null}
+                {land.people.some((person) => person.phone) ? <Toggle label={t("report.includePhones")} value={phones} onChange={setPhones} /> : null}
+            </Group>
             <Notice>{t("app.notGuarantee")}</Notice>
-            {error ? <ErrorState message={error} /> : null}
-            <Button label={t("report.create")} busy={busy} onPress={() => void create()} />
             {links.length > 0 ? <Heading>{t("report.existing")}</Heading> : null}
             {links.map((link) => {
                 const active = !link.revoked_at && new Date(link.expires_at) > new Date();

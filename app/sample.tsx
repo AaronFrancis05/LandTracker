@@ -4,7 +4,7 @@ import { CheckList } from "@/components/CheckList";
 import { LandResult } from "@/components/LandResult";
 import { Body, Button, Notice, Screen } from "@/components/ui";
 import { t } from "@/i18n";
-import { summarize } from "@/lib/landFile";
+import { describeLand, summarize } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 
 const DONE = ["seller_identity", "authority_to_sell", "registry_search", "family_consent", "site_visit", "plot_size"];
@@ -21,12 +21,15 @@ export default function Sample() {
         new Set(DONE.slice(1)),
     );
     return (
-        <Screen back title={t("sample.title")}>
+        <Screen
+            back
+            title={t("sample.title")}
+            footer={<Button label={t("land.start")} onPress={() => router.push(user ? "/file/new" : "/sign-in")} />}
+        >
             <Notice>{t("sample.note")}</Notice>
-            <Body muted>{`${t("interest.kibanja")} · ${t("tenure.mailo")}`}</Body>
+            <Body muted>{describeLand({ tenure: "mailo", interest: "kibanja" })}</Body>
             <LandResult summary={summary} />
             <CheckList lines={summary.lines} />
-            <Button label={t("land.start")} onPress={() => router.push(user ? "/file/new" : "/sign-in")} />
         </Screen>
     );
 }

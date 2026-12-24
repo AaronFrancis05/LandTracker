@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Linking, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
-import { Body, Button, Card, ErrorState, Heading, Icon, Notice } from "@/components/ui";
+import { Body, ErrorState, Group, Icon, Notice, Row, Section, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { daysBetween, isSearchLetterOld } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -30,18 +30,19 @@ export function ProofList({ landFileId, checkId, documents }: { landFileId: stri
             if (document) await store.saveDocument(document);
         });
     return (
-        <View className="gap-3">
-            <Heading>{t("check.proof")}</Heading>
+        <Section title={t("check.proof")}>
             <Body muted>{t("check.proofHelp")}</Body>
             {checkId === "seller_identity" ? <Notice icon="lock-closed-outline">{t("check.idWarning")}</Notice> : null}
             {documents.map((document) => (
                 <Proof key={document.id} document={document} />
             ))}
-            {SOURCES.map(({ source, label, icon }) => (
-                <Button key={source} kind="secondary" icon={icon} disabled={busy} label={t(label)} onPress={() => void add(source)} />
-            ))}
+            <Group>
+                {SOURCES.map(({ source, label, icon }) => (
+                    <Row key={source} icon={icon} disabled={busy} label={t(label)} onPress={() => void add(source)} />
+                ))}
+            </Group>
             {error ? <ErrorState message={error} /> : null}
-        </View>
+        </Section>
     );
 }
 
@@ -72,21 +73,23 @@ function Proof({ document }: { document: LandDocument }) {
         if (link) await Linking.openURL(link).catch(() => setFailed(true));
     };
     return (
-        <Card>
-            {document.mime_type.startsWith("image/") && url ? (
-                <Image source={{ uri: url }} style={{ width: "100%", height: 200 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
-            ) : (
-                <View className="flex-row items-center gap-2">
-                    <Icon name="document-outline" />
-                    <Body>{document.mime_type === "application/pdf" ? "PDF" : t("check.proof")}</Body>
-                </View>
-            )}
-            <Body muted>{formatDate(document.created_at)}</Body>
-            {failed ? <Body muted>{t("common.offline")}</Body> : null}
-            {isLetter ? <LetterDate document={document} /> : null}
-            {document.mime_type === "application/pdf" ? <Button kind="secondary" label={t("check.openPdf")} onPress={() => void open()} /> : null}
-            <Button kind="danger" label={t("common.delete")} onPress={() => void remove()} />
-        </Card>
+        <Group>
+            <View className="gap-3 p-4">
+                {document.mime_type.startsWith("image/") && url ? (
+                    <Image source={{ uri: url }} style={{ width: "100%", height: 200 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
+                ) : (
+                    <View className="flex-row items-center gap-2">
+                        <Icon name="document-outline" color="primary" />
+                        <Body strong>{document.mime_type === "application/pdf" ? "PDF" : t("check.proof")}</Body>
+                    </View>
+                )}
+                <Small>{t("check.addedOn", { date: formatDate(document.created_at) })}</Small>
+                {failed ? <Body muted>{t("common.offline")}</Body> : null}
+                {isLetter ? <LetterDate document={document} /> : null}
+            </View>
+            {document.mime_type === "application/pdf" ? <Row icon="open-outline" label={t("check.openPdf")} onPress={() => void open()} /> : null}
+            <Row danger icon="trash-outline" label={t("common.delete")} onPress={() => void remove()} />
+        </Group>
     );
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, EmptyState, ErrorState, Loading, Row, Screen } from "@/components/ui";
+import { Body, EmptyState, ErrorState, Group, Loading, Row, Screen } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
 import type { CheckStatus } from "@/lib/checks";
 import { formatDate } from "@/lib/format";
@@ -52,8 +52,8 @@ export default function History() {
         <Screen back title={t("history.title")}>
             <Body muted>{t("history.help")}</Body>
             {failed ? <ErrorState message={t("common.offline")} onRetry={() => void load()} /> : events === null ? <Loading /> : null}
-            {events?.length === 0 ? <EmptyState icon="time-outline" title={t("history.none")} /> : null}
-            {events?.map((event) => <Row key={event.id} label={describe(event)} detail={formatDate(event.created_at)} />)}
+            {events?.length === 0 ? <EmptyState title={t("history.none")} /> : null}
+            {events?.length ? <Group>{events.map((event) => <Row key={event.id} label={describe(event)} detail={formatDate(event.created_at)} />)}</Group> : null}
         </Screen>
     );
 }

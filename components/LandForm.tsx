@@ -2,7 +2,7 @@ import * as Location from "expo-location";
 import { Linking, View } from "react-native";
 
 import { Body, Button, Choices, ErrorState, Heading, TextField } from "@/components/ui";
-import { t, type TextKey } from "@/i18n";
+import { t } from "@/i18n";
 import { interestsFor, TENURES } from "@/lib/checks";
 import type { LandFile } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
@@ -54,16 +54,9 @@ export function TenurePart({ draft, change }: PartProps) {
     );
 }
 
-function Fields({ draft, change, names }: PartProps & { names: ("district" | "county" | "subcounty" | "parish" | "village" | "block" | "plot" | "volume" | "folio")[] }) {
-    return names.map((name) => (
-        <TextField
-            key={name}
-            label={t(`file.${name}` as TextKey)}
-            optional
-            maxLength={["block", "plot", "volume", "folio"].includes(name) ? 40 : 80}
-            value={draft[name] ?? ""}
-            onChangeText={(text) => change({ [name]: text })}
-        />
+function PlaceFields({ draft, change }: PartProps) {
+    return (["village", "parish", "subcounty", "county", "district"] as const).map((name) => (
+        <TextField key={name} label={t(`file.${name}`)} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
     ));
 }
 
@@ -79,16 +72,27 @@ export function PlacePart({ draft, change, error }: PartProps & { error?: string
                 onChangeText={(title) => change({ title })}
             />
             <LocationPart draft={draft} change={change} />
-            <Fields draft={draft} change={change} names={["village", "parish", "subcounty", "county", "district"]} />
+            <PlaceFields draft={draft} change={change} />
         </View>
     );
 }
 
 export function NumbersPart({ draft, change }: PartProps) {
     return (
-        <View className="gap-4">
-            <Heading>{t("file.numbers")}</Heading>
-            <Fields draft={draft} change={change} names={["block", "plot", "volume", "folio"]} />
+        <View className="gap-4 pt-3">
+            <View className="gap-1">
+                <Heading>{t("file.numbers")}</Heading>
+                <Body muted>{t("file.numbersHelp")}</Body>
+            </View>
+            {([["block", "plot"], ["volume", "folio"]] as const).map((pair) => (
+                <View key={pair[0]} className="flex-row gap-3">
+                    {pair.map((name) => (
+                        <View key={name} className="flex-1">
+                            <TextField label={t(`file.${name}`)} maxLength={40} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
+                        </View>
+                    ))}
+                </View>
+            ))}
             <TextField
                 label={t("file.size")}
                 optional

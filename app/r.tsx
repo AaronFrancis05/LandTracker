@@ -36,7 +36,7 @@ export default function SharedReportScreen() {
             </Head>
             {view ? <ReportBody view={view} /> : null}
             {report === "loading" ? <Loading /> : null}
-            {report === "none" ? <EmptyState icon="link-outline" title={t("report.unavailable")} body={t("report.unavailableBody")} /> : null}
+            {report === "none" ? <EmptyState title={t("report.unavailable")} body={t("report.unavailableBody")} /> : null}
             {report === "offline" ? <ErrorState message={t("common.offline")} /> : null}
         </Screen>
     );

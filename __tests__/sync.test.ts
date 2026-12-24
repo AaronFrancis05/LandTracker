@@ -180,3 +180,10 @@ it("keeps memory unchanged when the disk write fails", async () => {
     await expect(broken.saveFile(file("f1"))).rejects.toThrow("disk full");
     expect(broken.files()).toEqual([]);
 });
+
+it("gives screens a new view after every change, so they redraw", async () => {
+    const before = store.view;
+    await store.saveFile(file("f1"));
+    expect(store.view).not.toBe(before);
+    expect(store.view.files()).toHaveLength(1);
+});

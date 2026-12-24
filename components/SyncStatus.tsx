@@ -6,10 +6,10 @@ import { useApp, useStore } from "@/lib/session/AppProvider";
 
 /** Says where the user's work is: on this phone only, or saved online. */
 export function SyncStatus() {
-    const { syncState, syncNow, user } = useApp();
-    const store = useStore();
+    const { store, syncState, syncNow, user } = useApp();
+    const view = useStore();
     if (!user) return null;
-    const entries = [...store.outbox().values()];
+    const entries = [...view.outbox().values()];
     const failed = entries.filter((entry) => entry.error).length;
 
     if (failed > 0) {

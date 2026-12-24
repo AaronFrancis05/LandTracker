@@ -12,9 +12,9 @@ export default function TabLayout() {
         <Tabs
             screenOptions={{
                 headerShown: false,
-                tabBarActiveTintColor: colors.accentText,
-                tabBarInactiveTintColor: colors.foreground,
-                tabBarLabelStyle: { fontFamily: "sans-semibold", fontSize: 12 },
+                tabBarActiveTintColor: colors.primary,
+                tabBarInactiveTintColor: colors.mutedForeground,
+                tabBarLabelStyle: { fontFamily: "sans-semibold", fontSize: 13 },
                 tabBarStyle: {
                     height: components.tabBar.height + insets.bottom,
                     paddingTop: components.tabBar.itemPaddingVertical,
@@ -31,7 +31,7 @@ export default function TabLayout() {
                     options={{
                         title: t(tab.title),
                         tabBarIcon: ({ focused }) => (
-                            <Icon name={tab.icon} color={focused ? "accentText" : "foreground"} size={components.tabBar.iconSize} />
+                            <Icon name={focused ? tab.activeIcon : tab.icon} color={focused ? "primary" : "mutedForeground"} size={components.tabBar.iconSize} />
                         ),
                     }}
                 />

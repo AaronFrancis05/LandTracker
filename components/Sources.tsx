@@ -17,7 +17,7 @@ export function Sources({ item }: { item: Reviewable }) {
             {item.sources.length > 0 ? <Heading>{t("learn.sources")}</Heading> : null}
             {item.sources.map((source) => (
                 <Pressable key={source.url} accessibilityRole="link" className="min-h-12 justify-center" onPress={() => void Linking.openURL(source.url)}>
-                    <Text className="text-base font-sans-bold text-accent-text underline">{source.title}</Text>
+                    <Text className="text-base font-sans-bold text-primary underline">{source.title}</Text>
                 </Pressable>
             ))}
         </View>
@@ -29,7 +29,7 @@ export function Steps({ steps }: { steps: string[] }) {
         <View className="gap-3">
             {steps.map((step, index) => (
                 <View key={step} className="flex-row gap-3">
-                    <Text className="w-6 text-base leading-6 font-sans-bold text-accent-text">{index + 1}.</Text>
+                    <Text className="w-6 text-base font-sans-bold text-primary">{index + 1}.</Text>
                     <View className="flex-1">
                         <Body>{step}</Body>
                     </View>

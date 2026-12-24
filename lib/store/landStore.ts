@@ -26,30 +26,9 @@ export const documentKey = (doc: Pick<LandDocument, "land_file_id" | "id">) => `
 
 const byCreated = (a: { created_at: string }, b: { created_at: string }) => b.created_at.localeCompare(a.created_at);
 
-export class LandStore {
-    private data = new Map<string, unknown>();
-    private listeners = new Set<() => void>();
-    private revision = 0;
-    /** Changes whenever anything changes, for useSyncExternalStore. */
-    version = 0;
-
-    private constructor(private disk: KeyValueStore) {}
-
-    static async open(disk: KeyValueStore): Promise<LandStore> {
-        const store = new LandStore(disk);
-        for (const [key, value] of await disk.all()) store.data.set(key, JSON.parse(value));
-        for (const entry of store.outbox().values()) store.revision = Math.max(store.revision, entry.revision);
-        return store;
-    }
-
-    subscribe = (listener: () => void) => {
-        this.listeners.add(listener);
-        return () => {
-            this.listeners.delete(listener);
-        };
-    };
-
-    // ------------------------------------------------------------ reading
+/** What screens read from. */
+export class LandView {
+    constructor(protected readonly data: Map<string, unknown>) {}
 
     private rows<T>(prefix: string): T[] {
         return [...this.data].filter(([key]) => key.startsWith(prefix)).map(([, value]) => value as T);
@@ -79,6 +58,38 @@ export class LandStore {
         const entries = [...this.data].filter(([key]) => key.startsWith(OUTBOX));
         return new Map(entries.map(([key, value]) => [key.slice(OUTBOX.length), value as OutboxEntry]));
     }
+    /** Small settings, such as the signed-in user and the consent version. */
+    meta<T>(name: string): T | undefined {
+        return this.get<T>(`meta:${name}`);
+    }
+}
+
+export class LandStore extends LandView {
+    /**
+     * Replaced on every change. Screens must read from this and not from the store itself:
+     * React Compiler reuses earlier results for as long as it is given the same object.
+     */
+    view = new LandView(this.data);
+    private listeners = new Set<() => void>();
+    private revision = 0;
+
+    private constructor(private disk: KeyValueStore) {
+        super(new Map());
+    }
+
+    static async open(disk: KeyValueStore): Promise<LandStore> {
+        const store = new LandStore(disk);
+        for (const [key, value] of await disk.all()) store.data.set(key, JSON.parse(value));
+        for (const entry of store.outbox().values()) store.revision = Math.max(store.revision, entry.revision);
+        return store;
+    }
+
+    subscribe = (listener: () => void) => {
+        this.listeners.add(listener);
+        return () => {
+            this.listeners.delete(listener);
+        };
+    };
 
     // ------------------------------------------------------------ writing
 
@@ -101,7 +112,7 @@ export class LandStore {
             if (value === null) this.data.delete(key);
             else this.data.set(key, value);
         }
-        this.version += 1;
+        this.view = new LandView(this.data);
         this.listeners.forEach((listener) => listener());
     }
 
@@ -164,10 +175,6 @@ export class LandStore {
         });
     }
 
-    /** Small settings, such as the signed-in user and the consent version. */
-    meta<T>(name: string): T | undefined {
-        return this.get<T>(`meta:${name}`);
-    }
     setMeta(name: string, value: unknown) {
         return this.write(() => [[`meta:${name}`, value]]);
     }

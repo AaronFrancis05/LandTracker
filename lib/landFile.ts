@@ -6,7 +6,6 @@ import { t, type TextKey } from "@/i18n";
 import {
     applicableRules,
     displayStatus,
-    effectiveStatus,
     fileResult,
     type CheckAnswer,
     type DisplayStatus,
@@ -38,19 +37,25 @@ export interface CheckLine {
 export interface FileSummary {
     result: FileResult;
     lines: CheckLine[];
-    counts: { ok: number; problem: number; todo: number };
+    counts: { ok: number; noProof: number; problem: number; todo: number };
+    /** The first critical check still to do, or null. */
+    next: CheckLine | null;
 }
 
 /** Everything the screens and the report need to know about a file. The rules are in lib/checks. */
 export function summarize(land: LandType, saved: SavedAnswer[], proofFor: ReadonlySet<string>): FileSummary {
     const answers = saved.map(toAnswer);
     const byId = new Map(answers.map((answer) => [answer.checkId, answer]));
-    const rules = applicableRules(checks, land);
-    const count = (...statuses: string[]) => rules.filter((rule) => statuses.includes(effectiveStatus(byId.get(rule.id)))).length;
+    const lines = applicableRules(checks, land).map((check) => ({
+        check,
+        status: displayStatus(byId.get(check.id), proofFor.has(check.id)),
+    }));
+    const count = (...statuses: DisplayStatus[]) => lines.filter((line) => statuses.includes(line.status)).length;
     return {
         result: fileResult(checks, land, answers),
-        lines: rules.map((check) => ({ check, status: displayStatus(byId.get(check.id), proofFor.has(check.id)) })),
-        counts: { ok: count("ok", "not_applicable"), problem: count("problem"), todo: count("todo") },
+        lines,
+        counts: { ok: count("ok", "not_applicable"), noProof: count("no_proof"), problem: count("problem"), todo: count("todo") },
+        next: lines.find((line) => line.status === "todo" && line.check.critical) ?? null,
     };
 }
 
@@ -75,3 +80,10 @@ export const numbersText = (file: NumberParts) =>
     (["block", "plot", "volume", "folio"] as const)
         .flatMap((part) => (file[part] ? [`${t(`file.${part}`)} ${file[part]}`] : []))
         .join(", ");
+
+/** "Kibanja on mailo land" */
+export function describeLand({ interest, tenure }: LandType): string {
+    if (interest === "unsure" && tenure === "unsure") return t("file.landUnknown");
+    if (interest === "customary" || tenure === "unsure") return t(`interest.${interest}`);
+    return t("file.onLand", { interest: t(`interest.${interest}`), tenure: t(`tenure.${tenure}`).toLowerCase() });
+}

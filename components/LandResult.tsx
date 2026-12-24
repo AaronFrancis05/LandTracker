@@ -1,42 +1,58 @@
 import { clsx } from "clsx";
 import { Text, View } from "react-native";
 
-import { Icon, type IconName } from "@/components/ui";
-import type { colors } from "@/constants/theme";
-import { t } from "@/i18n";
+import { PlotBoundary } from "@/components/PlotBoundary";
+import { Icon, statusLook, type Color, type IconName } from "@/components/ui";
+import { t, type TextKey } from "@/i18n";
+import type { DisplayStatus } from "@/lib/checks";
 import { resultText, type FileSummary } from "@/lib/landFile";
 
-const look: Record<FileSummary["result"]["kind"], { icon: IconName; color: keyof typeof colors; border: string; text: string }> = {
-    stop: { icon: "hand-left", color: "destructive", border: "border-destructive", text: "text-destructive" },
-    not_ready: { icon: "hourglass-outline", color: "warning", border: "border-warning", text: "text-warning" },
-    complete: { icon: "checkmark-done", color: "success", border: "border-success", text: "text-success" },
+const look: Record<FileSummary["result"]["kind"], { icon: IconName; color: Color; band: string; text: string }> = {
+    stop: { icon: "hand-left", color: "onPrimary", band: "bg-destructive", text: "text-on-primary" },
+    not_ready: { icon: "hourglass", color: "warning", band: "bg-warning-soft", text: "text-warning" },
+    complete: { icon: "checkmark-done-circle", color: "success", band: "bg-success-soft", text: "text-success" },
 };
 
-const Count = ({ label, value }: { label: string; value: number }) => (
-    <View className="flex-row justify-between">
-        <Text className="text-base font-sans-medium text-primary">{label}</Text>
-        <Text className="text-base font-sans-bold text-primary">{value}</Text>
-    </View>
-);
-
-/** The plain result at the top of a land file. */
-export function LandResult({ summary, children }: { summary: FileSummary; children?: React.ReactNode }) {
-    const style = look[summary.result.kind];
-    const text = resultText(summary.result);
+/** The plain result at the top of a land file: what it means, then how far along it is. */
+export function LandResult({ summary }: { summary: FileSummary }) {
+    const { result, counts, lines } = summary;
+    const style = look[result.kind];
+    const text = resultText(result);
+    const rows: { status: DisplayStatus; label: TextKey; value: number }[] = [
+        { status: "problem", label: "result.countProblem", value: counts.problem },
+        { status: "todo", label: "result.countTodo", value: counts.todo },
+        { status: "no_proof", label: "result.countNoProof", value: counts.noProof },
+        { status: "ok", label: "result.countOk", value: counts.ok },
+    ];
     return (
-        <View className={clsx("gap-3 rounded-2xl border-2 bg-card p-5", style.border)}>
-            <View className="flex-row items-center gap-3">
-                <Icon name={style.icon} color={style.color} size={30} />
-                <Text accessibilityRole="header" className={clsx("flex-1 text-2xl font-sans-extrabold", style.text)}>
-                    {text.title}
-                </Text>
+        <View className="overflow-hidden rounded-panel bg-card">
+            <View className={clsx("gap-1 px-4 py-4", style.band)}>
+                <View className="flex-row items-center gap-3">
+                    <Icon name={style.icon} color={style.color} size={28} />
+                    <Text accessibilityRole="header" aria-level={2} className={clsx("flex-1 text-xl font-sans-bold", style.text)}>
+                        {text.title}
+                    </Text>
+                </View>
+                <Text className={clsx("text-base font-sans", result.kind === "stop" ? "text-on-primary" : "text-foreground")}>{text.body}</Text>
             </View>
-            {children}
-            <Text className="text-base leading-6 font-sans-semibold text-primary">{text.body}</Text>
-            <View className="gap-1">
-                <Count label={t("result.countOk")} value={summary.counts.ok} />
-                <Count label={t("result.countProblem")} value={summary.counts.problem} />
-                <Count label={t("result.countTodo")} value={summary.counts.todo} />
+            <View className="flex-row items-center gap-4 p-4">
+                <PlotBoundary statuses={lines.map((line) => line.status)} size={124}>
+                    <Text className="text-lg font-sans-bold text-foreground">
+                        {t("result.progress", { done: lines.length - counts.todo - counts.problem, total: lines.length })}
+                    </Text>
+                    <Text className="text-sm font-sans text-muted-foreground">{t("result.progressDone")}</Text>
+                </PlotBoundary>
+                <View className="flex-1 gap-2">
+                    {rows
+                        .filter((row) => row.value > 0)
+                        .map((row) => (
+                            <View key={row.status} className="flex-row items-start gap-2">
+                                <Icon name={statusLook[row.status].icon} color={statusLook[row.status].color} size={20} />
+                                <Text className="flex-1 text-sm font-sans text-foreground">{t(row.label)}</Text>
+                                <Text className="text-sm font-sans-bold text-foreground">{row.value}</Text>
+                            </View>
+                        ))}
+                </View>
             </View>
         </View>
     );

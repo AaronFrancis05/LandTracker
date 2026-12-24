@@ -36,7 +36,8 @@ function Form({ file }: { file: LandFile }) {
         });
     };
     return (
-        <Screen back title={t("file.edit")}>
+        <Screen back title={t("file.edit")} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
+            {error ? <ErrorState /> : null}
             <Heading>{t("file.what")}</Heading>
             <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
             {draft.interest === "customary" ? null : (
@@ -47,8 +48,6 @@ function Form({ file }: { file: LandFile }) {
             )}
             <PlacePart draft={draft} change={change} error={titleError} />
             <NumbersPart draft={draft} change={change} />
-            {error ? <ErrorState /> : null}
-            <Button label={t("common.save")} busy={busy} onPress={save} />
         </Screen>
     );
 }

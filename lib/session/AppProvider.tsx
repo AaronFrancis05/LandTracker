@@ -7,7 +7,7 @@ import { setLanguage as setTextLanguage, type Language } from "@/i18n";
 import { deleteAllLocalCopies } from "@/lib/files";
 import { remote } from "@/lib/remote";
 import { deviceStore } from "@/lib/store/deviceStore";
-import { LandStore } from "@/lib/store/landStore";
+import { LandStore, type LandView } from "@/lib/store/landStore";
 import { sync, type SyncOutcome } from "@/lib/store/sync";
 import { isBackendConfigured, supabase } from "@/lib/supabase";
 
@@ -41,10 +41,10 @@ export function useApp(): AppValue {
 }
 
 /** Redraws the screen whenever the phone's copy changes. */
-export function useStore(): LandStore {
+export function useStore(): LandView {
     const { store } = useApp();
-    useSyncExternalStore(store.subscribe, () => store.version, () => store.version);
-    return store;
+    const read = () => store.view;
+    return useSyncExternalStore(store.subscribe, read, read);
 }
 
 const SYNC_DELAY_MS = 1200;

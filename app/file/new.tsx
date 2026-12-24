@@ -1,8 +1,10 @@
+import { clsx } from "clsx";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 
 import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
-import { Body, Button, ErrorState, Screen, TextField } from "@/components/ui";
+import { Body, Button, ErrorState, Screen, Small, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { emptyFile, newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
@@ -50,8 +52,25 @@ export default function NewFile() {
         });
 
     const name = STEPS[step];
+    const steps = skipTenure ? STEPS.length - 1 : STEPS.length;
+    const position = skipTenure && step > 1 ? step : step + 1;
+    const titles = { what: "file.what", tenure: "file.tenure", where: "file.where", who: "file.who" } as const;
     return (
-        <Screen back={step === 0} title={t(name === "what" ? "file.what" : name === "tenure" ? "file.tenure" : name === "where" ? "file.where" : "file.who")}>
+        <Screen
+            key={name}
+            back={step === 0}
+            onBack={step > 0 ? () => move(-1) : undefined}
+            title={t(titles[name ?? "what"])}
+            top={<Progress step={position} total={steps} />}
+            footer={
+                name === "who" ? (
+                    <Button label={t("file.create")} busy={busy} onPress={() => void create()} />
+                ) : (
+                    <Button label={t("common.next")} onPress={next} />
+                )
+            }
+        >
+            {error ? <ErrorState /> : null}
             {name === "what" ? (
                 <>
                     <Body muted>{t("file.whatHelp")}</Body>
@@ -72,9 +91,19 @@ export default function NewFile() {
                     <TextField label={t("file.sellerPhone")} optional maxLength={30} keyboardType="phone-pad" value={seller.phone} onChangeText={(text) => setSeller({ ...seller, phone: text })} />
                 </>
             ) : null}
-            {error ? <ErrorState /> : null}
-            {name === "who" ? <Button label={t("file.create")} busy={busy} onPress={() => void create()} /> : <Button label={t("common.next")} onPress={next} />}
-            {step > 0 ? <Button kind="secondary" label={t("common.back")} onPress={() => move(-1)} /> : null}
         </Screen>
+    );
+}
+
+function Progress({ step, total }: { step: number; total: number }) {
+    return (
+        <View className="gap-2 pb-4" accessible accessibilityLabel={t("file.step", { step, total })}>
+            <View className="flex-row gap-1">
+                {Array.from({ length: total }, (_, index) => (
+                    <View key={index} className={clsx("h-1 flex-1", index < step ? "bg-primary" : "bg-border")} />
+                ))}
+            </View>
+            <Small>{t("file.step", { step, total })}</Small>
+        </View>
     );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Card, Choices, EmptyState, ErrorState, Heading, Notice, Screen, TextField } from "@/components/ui";
+import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { newId } from "@/lib/landFile";
@@ -36,16 +36,31 @@ export default function People() {
     };
 
     return (
-        <Screen back title={t("people.title")}>
+        <Screen
+            back
+            title={t("people.title")}
+            footer={
+                form ? (
+                    <>
+                        <Button label={t("common.save")} busy={busy} onPress={add} />
+                        <Button kind="quiet" label={t("common.cancel")} onPress={() => setForm(null)} />
+                    </>
+                ) : (
+                    <Button icon="person-add-outline" label={t("people.add")} onPress={() => setForm(blank)} />
+                )
+            }
+        >
             <Notice icon="lock-closed-outline">{t("people.privacy")}</Notice>
-            {land.people.length === 0 && !form ? <EmptyState icon="people-outline" title={t("people.none")} /> : null}
+            {land.people.length === 0 && !form ? <EmptyState title={t("people.none")}><Icon name="people-outline" size={40} color="mutedForeground" /></EmptyState> : null}
             {land.people.map((person) => (
-                <Card key={person.id}>
-                    <Heading>{person.name}</Heading>
-                    <Body muted>{[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(" · ")}</Body>
-                    {person.note ? <Body>{person.note}</Body> : null}
-                    <Button kind="danger" label={t("common.delete")} onPress={() => void remove(person)} />
-                </Card>
+                <Group key={person.id}>
+                    <View className="gap-1 px-4 py-3">
+                        <Body strong>{person.name}</Body>
+                        <Body muted>{[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}</Body>
+                        {person.note ? <Body>{person.note}</Body> : null}
+                    </View>
+                    <Row danger icon="trash-outline" label={t("common.delete")} onPress={() => void remove(person)} />
+                </Group>
             ))}
             {form ? (
                 <View className="gap-4">
@@ -63,12 +78,8 @@ export default function People() {
                     <Choices value={form.relation} onChange={(relation) => setForm({ ...form, relation })} options={RELATIONS.map((value) => ({ value, label: t(`relation.${value}`) }))} />
                     <TextField label={t("people.phone")} optional maxLength={30} keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} />
                     <TextField label={t("people.note")} optional multiline maxLength={500} value={form.note} onChangeText={(note) => setForm({ ...form, note })} />
-                    <Button label={t("common.save")} busy={busy} onPress={add} />
-                    <Button kind="secondary" label={t("common.cancel")} onPress={() => setForm(null)} />
                 </View>
-            ) : (
-                <Button icon="person-add-outline" label={t("people.add")} onPress={() => setForm(blank)} />
-            )}
+            ) : null}
             {error ? <ErrorState /> : null}
         </Screen>
     );

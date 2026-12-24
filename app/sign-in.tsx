@@ -1,4 +1,4 @@
-import { Redirect, router } from "expo-router";
+import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { Body, Button, ErrorState, Notice, Screen, TextField } from "@/components/ui";
@@ -60,7 +60,11 @@ export default function SignIn() {
 
     if (!sent) {
         return (
-            <Screen back title={t("signIn.title")}>
+            <Screen
+                back
+                title={t("signIn.title")}
+                footer={<Button label={t("signIn.send")} busy={busy} disabled={!isBackendConfigured || !address} onPress={() => send(false)} />}
+            >
                 <Body>{t("signIn.subtitle")}</Body>
                 {isBackendConfigured ? null : <ErrorState message={t("app.notConfigured")} />}
                 <TextField
@@ -78,12 +82,18 @@ export default function SignIn() {
                     returnKeyType="send"
                     onSubmitEditing={() => send(false)}
                 />
-                <Button label={t("signIn.send")} busy={busy} disabled={!isBackendConfigured || !address} onPress={() => send(false)} />
             </Screen>
         );
     }
     return (
-        <Screen back title={t("signIn.codeTitle")}>
+        <Screen
+            title={t("signIn.codeTitle")}
+            onBack={() => {
+                setSent(false);
+                setError(null);
+            }}
+            footer={<Button label={t("signIn.verify")} busy={busy} disabled={code.length < CODE_MIN} onPress={verify} />}
+        >
             <Body>{t("signIn.codeSubtitle", { email: address })}</Body>
             {resent ? <Notice icon="mail-outline">{t("signIn.resent")}</Notice> : null}
             <TextField
@@ -100,22 +110,12 @@ export default function SignIn() {
                 maxLength={CODE_MAX}
                 onSubmitEditing={verify}
             />
-            <Button label={t("signIn.verify")} busy={busy} disabled={code.length < CODE_MIN} onPress={verify} />
             <Button
-                kind="secondary"
+                kind="quiet"
                 label={wait > 0 ? t("signIn.resendIn", { seconds: wait }) : t("signIn.resend")}
                 disabled={wait > 0 || busy}
                 onPress={() => send(true)}
             />
-            <Button
-                kind="secondary"
-                label={t("signIn.changeEmail")}
-                onPress={() => {
-                    setSent(false);
-                    setError(null);
-                }}
-            />
-            <Button kind="secondary" label={t("common.cancel")} onPress={() => router.replace("/")} />
         </Screen>
     );
 }

@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { clsx } from "clsx";
 import { router } from "expo-router";
-import type { ComponentProps, ReactNode } from "react";
+import { Children, useState, type ComponentProps, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,124 +10,215 @@ import { t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
 
 export type IconName = ComponentProps<typeof Ionicons>["name"];
-type Color = keyof typeof colors;
+export type Color = keyof typeof colors;
 
-export const Icon = ({ name, color = "foreground", size = 22 }: { name: IconName; color?: Color; size?: number }) => (
-    <Ionicons name={name} size={size} color={colors[color]} accessible={false} />
+export const Icon = ({ name, color = "foreground", size = 24 }: { name: IconName; color?: Color; size?: number }) => (
+    <Ionicons name={name} size={size} color={colors[color]} aria-hidden importantForAccessibility="no" />
 );
 
-export function Screen({ children, title, back = false, footer }: { children: ReactNode; title?: string; back?: boolean; footer?: ReactNode }) {
+interface ScreenProps {
+    children: ReactNode;
+    title?: string;
+    back?: boolean;
+    /** Replaces the usual way back, for example to the step before. */
+    onBack?(): void;
+    /** The main action. Stays at the bottom, where a thumb can reach it. */
+    footer?: ReactNode;
+    /** Shown between the back button and the title. */
+    top?: ReactNode;
+}
+
+const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+export function Screen({ children, title, back = false, onBack, footer, top }: ScreenProps) {
     return (
-        <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
+        <SafeAreaView className="flex-1 bg-background" edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}>
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
                 <View className="w-full max-w-[640px] flex-1 self-center">
-                    {back ? (
+                    {back || onBack ? (
                         <Pressable
                             accessibilityRole="button"
-                            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                            className="min-h-12 flex-row items-center gap-1 self-start px-4"
+                            onPress={onBack ?? goBack}
+                            className="min-h-12 flex-row items-center gap-1 self-start pl-3 pr-5 active:opacity-60"
                         >
-                            <Icon name="chevron-back" />
+                            <Icon name="chevron-back" color="primary" />
                             <Text className="text-base font-sans-semibold text-primary">{t("common.back")}</Text>
                         </Pressable>
                     ) : null}
-                    <ScrollView className="flex-1" contentContainerClassName="gap-5 px-5 pb-30 pt-3" keyboardShouldPersistTaps="handled">
-                        {title ? (
-                            <Text accessibilityRole="header" className="text-3xl font-sans-bold text-primary">
-                                {title}
-                            </Text>
-                        ) : null}
-                        {children}
+                    <ScrollView className="flex-1" contentContainerClassName={clsx("px-5 pb-12", back || onBack ? "pt-2" : "pt-6")} keyboardShouldPersistTaps="handled">
+                        {top}
+                        {title ? <Title>{title}</Title> : null}
+                        <View className={clsx("gap-5", title && "pt-4")}>{children}</View>
                     </ScrollView>
-                    {footer}
+                    {footer ? <View className="gap-2 border-t border-border bg-card px-5 py-3">{footer}</View> : null}
                 </View>
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
 
-export const Heading = ({ children }: { children: ReactNode }) => (
-    <Text accessibilityRole="header" className="text-lg font-sans-bold text-primary">
+export const Title = ({ children }: { children: ReactNode }) => (
+    <Text accessibilityRole="header" aria-level={1} className="text-2xl font-sans-bold text-foreground">
         {children}
     </Text>
 );
 
-export const Body = ({ children, muted = false }: { children: ReactNode; muted?: boolean }) => (
-    <Text className={clsx("text-base leading-6 font-sans-medium", muted ? "text-muted-foreground" : "text-primary")}>{children}</Text>
+export const Heading = ({ children }: { children: ReactNode }) => (
+    <Text accessibilityRole="header" aria-level={2} className="text-lg font-sans-bold text-foreground">
+        {children}
+    </Text>
 );
 
-export const Card = ({ children }: { children: ReactNode }) => (
-    <View className="gap-3 rounded-2xl border border-border bg-card p-4">{children}</View>
+export const Body = ({ children, muted = false, strong = false }: { children: ReactNode; muted?: boolean; strong?: boolean }) => (
+    <Text className={clsx("text-base", strong ? "font-sans-semibold" : "font-sans", muted ? "text-muted-foreground" : "text-foreground")}>
+        {children}
+    </Text>
 );
+
+export const Small = ({ children }: { children: ReactNode }) => (
+    <Text className="text-sm font-sans text-muted-foreground">{children}</Text>
+);
+
+/** A heading that sits close to what it names. */
+export const Section = ({ title, children }: { title?: string; children: ReactNode }) => (
+    <View className="gap-3 pt-3">
+        {title ? <Heading>{title}</Heading> : null}
+        {children}
+    </View>
+);
+
+export const Card = ({ children }: { children: ReactNode }) => <View className="gap-3 rounded-panel bg-card p-4">{children}</View>;
+
+/** Rows in one panel, with a line between them. */
+export function Group({ children }: { children: ReactNode }) {
+    return (
+        <View className="overflow-hidden rounded-panel bg-card">
+            {Children.toArray(children).map((child, index) => (
+                <View key={index} className={clsx(index > 0 && "border-t border-border")}>
+                    {child}
+                </View>
+            ))}
+        </View>
+    );
+}
+
+interface RowProps {
+    label: string;
+    detail?: string;
+    icon?: IconName;
+    iconColor?: Color;
+    /** A picture in place of the icon. */
+    leading?: ReactNode;
+    danger?: boolean;
+    disabled?: boolean;
+    onPress?(): void;
+    children?: ReactNode;
+}
+
+/** A line in a Group. Opens something when onPress is given. */
+export function Row({ label, detail, icon, iconColor, leading, danger = false, disabled = false, onPress, children }: RowProps) {
+    return (
+        <Pressable
+            accessibilityRole={onPress ? "button" : undefined}
+            accessibilityState={{ disabled }}
+            disabled={!onPress || disabled}
+            onPress={onPress}
+            className={clsx("min-h-16 flex-row items-center gap-4 px-4 py-3", onPress && "active:bg-primary-soft", disabled && "opacity-50")}
+        >
+            {leading ?? (icon ? <Icon name={icon} color={danger ? "destructive" : (iconColor ?? "primary")} /> : null)}
+            <View className="flex-1 gap-1">
+                <Text className={clsx("text-base font-sans-semibold", danger ? "text-destructive" : "text-foreground")}>{label}</Text>
+                {detail ? <Small>{detail}</Small> : null}
+                {children}
+            </View>
+            {onPress && !danger ? <Icon name="chevron-forward" color="control" size={20} /> : null}
+        </Pressable>
+    );
+}
 
 interface ButtonProps {
     label: string;
     onPress(): void;
-    kind?: "primary" | "secondary" | "danger";
+    /** One primary button on each screen. */
+    kind?: "primary" | "secondary" | "quiet" | "danger" | "onGreen" | "onGreenQuiet";
     icon?: IconName;
     disabled?: boolean;
     busy?: boolean;
 }
 
+const buttonLook: Record<NonNullable<ButtonProps["kind"]>, { box: string; text: string; icon: Color }> = {
+    primary: { box: "bg-primary active:opacity-85", text: "text-on-primary", icon: "onPrimary" },
+    secondary: { box: "border border-control bg-card active:bg-primary-soft", text: "text-primary", icon: "primary" },
+    quiet: { box: "active:bg-primary-soft", text: "text-primary", icon: "primary" },
+    danger: { box: "active:bg-destructive-soft", text: "text-destructive", icon: "destructive" },
+    onGreen: { box: "bg-on-primary active:opacity-85", text: "text-primary", icon: "primary" },
+    onGreenQuiet: { box: "border border-on-primary active:opacity-70", text: "text-on-primary", icon: "onPrimary" },
+};
+
 export function Button({ label, onPress, kind = "primary", icon, disabled = false, busy = false }: ButtonProps) {
     const inactive = disabled || busy;
-    const color: Color = kind === "danger" ? "destructive" : "primary";
+    const look = buttonLook[kind];
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: inactive, busy }}
             disabled={inactive}
             onPress={onPress}
-            className={clsx(
-                "min-h-14 flex-row items-center justify-center gap-2 rounded-2xl px-4 py-3",
-                kind === "primary" ? "bg-accent" : "border border-primary/20 bg-card",
-                inactive && "opacity-50",
-            )}
+            className={clsx("min-h-14 flex-row items-center justify-center gap-2 rounded-control px-5 py-3", look.box, inactive && "opacity-50")}
         >
-            {busy ? <ActivityIndicator color={colors.primary} /> : icon ? <Icon name={icon} color={color} /> : null}
-            <Text className={clsx("shrink text-center text-base font-sans-bold", kind === "danger" ? "text-destructive" : "text-primary")}>
-                {label}
-            </Text>
+            {busy ? <ActivityIndicator color={colors[look.icon]} /> : icon ? <Icon name={icon} color={look.icon} /> : null}
+            <Text className={clsx("shrink text-center text-base font-sans-bold", look.text)}>{label}</Text>
         </Pressable>
     );
 }
 
 type FieldProps = Omit<ComponentProps<typeof TextInput>, "className"> & { label: string; error?: string | null; help?: string; optional?: boolean };
 
-export function TextField({ label, error, help, optional = false, ...input }: FieldProps) {
+export function TextField({ label, error, help, optional = false, onFocus, onBlur, ...input }: FieldProps) {
+    const [focused, setFocused] = useState(false);
     return (
         <View className="gap-2">
-            <Text className="text-base font-sans-semibold text-primary">
+            <Text className="text-base font-sans-semibold text-foreground">
                 {label}
-                {optional ? <Text className="font-sans-medium text-muted-foreground"> ({t("common.optional")})</Text> : null}
+                {optional ? <Text className="font-sans text-muted-foreground"> ({t("common.optional")})</Text> : null}
             </Text>
             <TextInput
                 accessibilityLabel={label}
+                accessibilityHint={error ?? help}
+                aria-invalid={Boolean(error)}
                 placeholderTextColor={colors.mutedForeground}
+                onFocus={(event) => {
+                    setFocused(true);
+                    onFocus?.(event);
+                }}
+                onBlur={(event) => {
+                    setFocused(false);
+                    onBlur?.(event);
+                }}
                 className={clsx(
-                    "min-h-14 rounded-2xl border bg-background px-4 py-3 text-base font-sans-medium text-primary",
-                    error ? "border-destructive" : "border-primary/30",
+                    "min-h-14 rounded-control border bg-card px-4 py-3 text-base font-sans text-foreground outline-none",
+                    error ? "border-destructive" : focused ? "border-primary bg-primary-soft" : "border-control",
                     input.multiline && "min-h-24",
                 )}
                 textAlignVertical={input.multiline ? "top" : "center"}
                 {...input}
             />
             {error ? (
-                <Text accessibilityLiveRegion="polite" className="text-sm font-sans-semibold text-destructive">
-                    {error}
-                </Text>
+                <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2">
+                    <Icon name="alert-circle" color="destructive" size={18} />
+                    <Text className="flex-1 text-sm font-sans-semibold text-destructive">{error}</Text>
+                </View>
             ) : help ? (
-                <Text className="text-sm font-sans-medium text-muted-foreground">{help}</Text>
+                <Small>{help}</Small>
             ) : null}
         </View>
     );
 }
 
 interface ChoiceProps<T extends string> {
-    options: { value: T; label: string; help?: string; icon?: IconName }[];
+    options: { value: T; label: string; help?: string; icon?: IconName; iconColor?: Color }[];
     value: T | null;
     onChange(value: T): void;
-    multiple?: boolean;
 }
 
 export function Choices<T extends string>({ options, value, onChange }: ChoiceProps<T>) {
@@ -140,17 +231,19 @@ export function Choices<T extends string>({ options, value, onChange }: ChoicePr
                         key={option.value}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: selected }}
+                        aria-checked={selected}
                         onPress={() => onChange(option.value)}
                         className={clsx(
-                            "min-h-14 flex-row items-center gap-3 rounded-2xl border px-4 py-3",
-                            selected ? "border-primary bg-muted" : "border-primary/20 bg-card",
+                            "min-h-14 flex-row items-center gap-3 rounded-control border px-4 py-3 active:bg-primary-soft",
+                            selected ? "border-primary bg-primary-soft" : "border-control bg-card",
                         )}
                     >
-                        <Icon name={selected ? "radio-button-on" : "radio-button-off"} />
+                        {option.icon ? <Icon name={option.icon} color={option.iconColor ?? "primary"} /> : null}
                         <View className="flex-1">
-                            <Text className="text-base font-sans-bold text-primary">{option.label}</Text>
-                            {option.help ? <Text className="text-sm font-sans-medium text-muted-foreground">{option.help}</Text> : null}
+                            <Text className="text-base font-sans-semibold text-foreground">{option.label}</Text>
+                            {option.help ? <Small>{option.help}</Small> : null}
                         </View>
+                        <Icon name={selected ? "checkmark-circle" : "ellipse-outline"} color={selected ? "primary" : "control"} />
                     </Pressable>
                 );
             })}
@@ -163,85 +256,85 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
         <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: value }}
+            aria-checked={value}
             onPress={() => onChange(!value)}
-            className="min-h-12 flex-row items-center gap-3"
+            className="min-h-14 flex-row items-center gap-4 px-4 py-3 active:bg-primary-soft"
         >
-            <Icon name={value ? "checkbox" : "square-outline"} />
-            <Text className="flex-1 text-base font-sans-medium text-primary">{label}</Text>
+            <Icon name={value ? "checkbox" : "square-outline"} color={value ? "primary" : "control"} />
+            <Text className="flex-1 text-base font-sans text-foreground">{label}</Text>
         </Pressable>
     );
 }
 
-interface RowProps {
-    label: string;
-    detail?: string;
-    icon?: IconName;
-    iconColor?: Color;
-    onPress?(): void;
-    children?: ReactNode;
-}
-
-/** A line in a list. Opens something when onPress is given. */
-export function Row({ label, detail, icon, iconColor, onPress, children }: RowProps) {
+/** Extra detail that stays closed until someone wants it. */
+export function Disclosure({ title, children, open: startsOpen = false }: { title: string; children: ReactNode; open?: boolean }) {
+    const [open, setOpen] = useState(startsOpen);
     return (
-        <Pressable
-            accessibilityRole={onPress ? "button" : undefined}
-            disabled={!onPress}
-            onPress={onPress}
-            className="min-h-14 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
-        >
-            {icon ? <Icon name={icon} color={iconColor} /> : null}
-            <View className="flex-1 gap-1">
-                <Text className="text-base font-sans-bold text-primary">{label}</Text>
-                {detail ? <Text className="text-sm font-sans-medium text-muted-foreground">{detail}</Text> : null}
-                {children}
-            </View>
-            {onPress ? <Icon name="chevron-forward" color="mutedForeground" size={18} /> : null}
-        </Pressable>
+        <View>
+            <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                aria-expanded={open}
+                onPress={() => setOpen(!open)}
+                className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-primary-soft"
+            >
+                <Text className="flex-1 text-base font-sans-semibold text-foreground">{title}</Text>
+                <Icon name={open ? "chevron-up" : "chevron-down"} color="control" size={20} />
+            </Pressable>
+            {open ? <View className="gap-3 px-4 pb-4">{children}</View> : null}
+        </View>
     );
 }
 
 export const statusLook: Record<DisplayStatus, { icon: IconName; color: Color; text: string }> = {
     todo: { icon: "ellipse-outline", color: "mutedForeground", text: "text-muted-foreground" },
     ok: { icon: "checkmark-circle", color: "success", text: "text-success" },
-    no_proof: { icon: "chatbubble-ellipses-outline", color: "warning", text: "text-warning" },
+    no_proof: { icon: "chatbubble-ellipses", color: "warning", text: "text-warning" },
     problem: { icon: "warning", color: "destructive", text: "text-destructive" },
-    not_applicable: { icon: "remove-circle-outline", color: "mutedForeground", text: "text-muted-foreground" },
+    not_applicable: { icon: "remove-circle", color: "mutedForeground", text: "text-muted-foreground" },
 };
 
 /** Always a word and an icon, never colour alone. */
 export function StatusLabel({ status }: { status: DisplayStatus }) {
     const look = statusLook[status];
     return (
-        <View className="flex-row items-center gap-1">
-            <Icon name={look.icon} color={look.color} size={16} />
-            <Text className={clsx("text-sm font-sans-bold", look.text)}>{t(`status.${status}`)}</Text>
+        <View className="flex-row items-center gap-2">
+            <Icon name={look.icon} color={look.color} size={18} />
+            <Text className={clsx("text-sm font-sans-semibold", look.text)}>{t(`status.${status}`)}</Text>
         </View>
     );
 }
 
-export function Notice({ children, icon = "information-circle-outline", tone = "foreground" }: { children: ReactNode; icon?: IconName; tone?: Color }) {
+type Tone = "info" | "warning" | "problem";
+const noticeLook: Record<Tone, { box: string; color: Color; icon: IconName }> = {
+    info: { box: "bg-primary-soft", color: "primary", icon: "information-circle" },
+    warning: { box: "bg-warning-soft", color: "warning", icon: "alert-circle" },
+    problem: { box: "bg-destructive-soft", color: "destructive", icon: "warning" },
+};
+
+export function Notice({ children, icon, tone = "info" }: { children: ReactNode; icon?: IconName; tone?: Tone }) {
+    const look = noticeLook[tone];
     return (
-        <View accessibilityLiveRegion="polite" className="flex-row gap-3 rounded-2xl bg-muted p-4">
-            <Icon name={icon} color={tone} />
-            <Text className="flex-1 text-base leading-6 font-sans-medium text-primary">{children}</Text>
+        <View accessibilityLiveRegion="polite" className={clsx("flex-row gap-3 rounded-control p-4", look.box)}>
+            <Icon name={icon ?? look.icon} color={look.color} />
+            <Text className="flex-1 text-base font-sans text-foreground">{children}</Text>
         </View>
     );
 }
 
 export const Loading = () => (
-    <View className="items-center gap-3 py-10">
-        <ActivityIndicator color={colors.primary} />
+    <View className="items-center gap-3 py-12">
+        <ActivityIndicator color={colors.primary} size="large" />
         <Body muted>{t("common.loading")}</Body>
     </View>
 );
 
-export function EmptyState({ title, body, icon }: { title: string; body?: string; icon: IconName }) {
+export function EmptyState({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
     return (
-        <View className="items-center gap-2 py-8">
-            <Icon name={icon} size={40} color="mutedForeground" />
-            <Text className="text-center text-lg font-sans-bold text-primary">{title}</Text>
-            {body ? <Text className="text-center text-base font-sans-medium text-muted-foreground">{body}</Text> : null}
+        <View className="items-center gap-3 rounded-panel bg-card px-5 py-10">
+            {children}
+            <Text className="text-center text-lg font-sans-bold text-foreground">{title}</Text>
+            {body ? <Text className="text-center text-base font-sans text-muted-foreground">{body}</Text> : null}
         </View>
     );
 }
@@ -249,9 +342,7 @@ export function EmptyState({ title, body, icon }: { title: string; body?: string
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?(): void }) {
     return (
         <View className="gap-3">
-            <Notice icon="alert-circle-outline" tone="destructive">
-                {message ?? `${t("common.errorTitle")}. ${t("common.errorBody")}`}
-            </Notice>
+            <Notice tone="problem">{message ?? `${t("common.errorTitle")}. ${t("common.errorBody")}`}</Notice>
             {onRetry ? <Button kind="secondary" label={t("common.tryAgain")} onPress={onRetry} /> : null}
         </View>
     );

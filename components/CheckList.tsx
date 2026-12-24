@@ -1,8 +1,9 @@
-import { View } from "react-native";
+import { Text } from "react-native";
 
-import { Heading, Row, StatusLabel } from "@/components/ui";
-import { t } from "@/i18n";
+import { Group, Row, Section, statusLook } from "@/components/ui";
+import { localized, t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
+import { isVisible } from "@/lib/content";
 import { checkName, type CheckLine } from "@/lib/landFile";
 
 const GROUPS: { title: "group.problem" | "group.todo" | "group.done"; statuses: DisplayStatus[] }[] = [
@@ -16,14 +17,22 @@ export function CheckList({ lines, onOpen }: { lines: CheckLine[]; onOpen?(check
         const group = lines.filter((line) => statuses.includes(line.status));
         if (group.length === 0) return null;
         return (
-            <View key={title} className="gap-2">
-                <Heading>{`${t(title)} (${group.length})`}</Heading>
-                {group.map(({ check, status }) => (
-                    <Row key={check.id} label={checkName(check.id)} onPress={onOpen && (() => onOpen(check.id))}>
-                        <StatusLabel status={status} />
-                    </Row>
-                ))}
-            </View>
+            <Section key={title} title={`${t(title)} (${group.length})`}>
+                <Group>
+                    {group.map(({ check, status }) => (
+                        <Row
+                            key={check.id}
+                            label={checkName(check.id)}
+                            icon={statusLook[status].icon}
+                            iconColor={statusLook[status].color}
+                            detail={status === "problem" && isVisible(check) ? localized(check).ifProblem : undefined}
+                            onPress={onOpen && (() => onOpen(check.id))}
+                        >
+                            {title === "group.done" ? <Text className={`text-sm font-sans-semibold ${statusLook[status].text}`}>{t(`status.${status}`)}</Text> : null}
+                        </Row>
+                    ))}
+                </Group>
+            </Section>
         );
     });
 }

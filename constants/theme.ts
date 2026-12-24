@@ -10,9 +10,9 @@ export const colors = {
     accent: "#ea7a53",
     accentText: "#a8431f",
     border: "rgba(0, 0, 0, 0.1)",
-    success: "#16a34a",
+    success: "#166534",
+    warning: "#854d0e",
     destructive: "#dc2626",
-    tabIcon: "#ffffff",
 } as const;
 
 export const spacing = {
@@ -39,11 +39,8 @@ export const spacing = {
 
 export const components = {
     tabBar: {
-        height: spacing[18],
-        horizontalInset: spacing[5],
-        radius: spacing[8],
-        iconFrame: spacing[12],
+        height: spacing[16],
         iconSize: spacing[6],
-        itemPaddingVertical: spacing[2],
+        itemPaddingVertical: spacing[1],
     },
 } as const;

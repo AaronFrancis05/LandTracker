@@ -14,7 +14,7 @@ const contrast = (a: string, b: string) => {
 
 describe("text contrast is at least 4.5:1", () => {
     const surfaces = ["background", "card"] as const;
-    const textColors = ["foreground", "primary", "accentText", "destructive"] as const;
+    const textColors = ["foreground", "primary", "accentText", "destructive", "success", "warning"] as const;
 
     it.each(surfaces.flatMap((surface) => textColors.map((text) => [text, surface] as const)))(
         "%s on %s",

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "landtracker",
+    "name": "LandTracker",
     "slug": "landtracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icons/logo.png",
     "scheme": "landtracker",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
@@ -36,17 +36,38 @@
             "backgroundColor": "#000000"
           }
         }
-      ],[
-        "expo-font",{ "fonts": [
-          "./assets/fonts/PlusJakartaSans-Regular.ttf",
-          "./assets/fonts/PlusJakartaSans-Bold.ttf",
-          "./assets/fonts/PlusJakartaSans-Medium.ttf",
-          "./assets/fonts/PlusJakartaSans-SemiBold.ttf",
-          "./assets/fonts/PlusJakartaSans-ExtraBold.ttf",
-          "./assets/fonts/PlusJakartaSans-Light.ttf"
-        ]
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/PlusJakartaSans-Regular.ttf",
+            "./assets/fonts/PlusJakartaSans-Bold.ttf",
+            "./assets/fonts/PlusJakartaSans-Medium.ttf",
+            "./assets/fonts/PlusJakartaSans-SemiBold.ttf",
+            "./assets/fonts/PlusJakartaSans-ExtraBold.ttf",
+            "./assets/fonts/PlusJakartaSans-Light.ttf"
+          ]
         }
-      ]
+      ],
+      "expo-sqlite",
+      "expo-localization",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "LandTracker needs your photos so you can add one as proof.",
+          "cameraPermission": "LandTracker needs the camera so you can take photos as proof.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "LandTracker saves where the land is, only when you ask it to."
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

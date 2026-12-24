@@ -43,6 +43,7 @@ export const components = {
         horizontalInset: spacing[5],
         radius: spacing[8],
         iconFrame: spacing[12],
+        iconSize: spacing[6],
         itemPaddingVertical: spacing[2],
     },
 } as const;

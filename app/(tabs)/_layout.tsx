@@ -16,7 +16,11 @@ interface TabIconProps {
 const TabIcon = ({ focused, icon }: TabIconProps) => (
     <View className="tabs-icon">
         <View className={clsx("tabs-pill", focused && "tabs-active")}>
-            <Image source={icon} resizeMode="contain" className="tabs-glyph" style={{ tintColor: colors.tabIcon }} />
+            <Image
+                source={icon}
+                resizeMode="contain"
+                style={{ width: tabBar.iconSize, height: tabBar.iconSize, tintColor: colors.tabIcon }}
+            />
         </View>
     </View>
 );

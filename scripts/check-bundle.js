@@ -1,17 +1,19 @@
 // Exports the Android bundle. `expo export` can exit 0 without writing a bundle,
-// so this passes only if a non-empty .hbc (compiled JavaScript) file exists.
+// or hang when a style is invalid, so this has a time limit and passes only if
+// a non-empty .hbc (compiled JavaScript) file exists.
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+const TIMEOUT_MINUTES = Number(process.env.BUNDLE_TIMEOUT_MINUTES ?? 8);
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "landtracker-bundle-"));
 
 // --clear: an old cache must not hide a broken build.
-const { status } = spawnSync(
+const { status, error } = spawnSync(
     process.execPath,
     [require.resolve("expo/bin/cli"), "export", "--platform", "android", "--clear", "--output-dir", outDir],
-    { cwd: path.join(__dirname, ".."), stdio: "inherit" },
+    { cwd: path.join(__dirname, ".."), stdio: "inherit", timeout: TIMEOUT_MINUTES * 60_000 },
 );
 const bundles = fs
     .readdirSync(outDir, { recursive: true })
@@ -21,7 +23,8 @@ const bundles = fs
 fs.rmSync(outDir, { recursive: true, force: true });
 
 if (status !== 0 || bundles.length === 0) {
-    console.error(`check:bundle FAILED: export exit code ${status}, .hbc files found: ${bundles.length}.`);
+    const reason = error ? error.message : `export exit code ${status}`;
+    console.error(`check:bundle FAILED: ${reason}, .hbc files found: ${bundles.length}.`);
     process.exit(1);
 }
 for (const { file, size } of bundles) {

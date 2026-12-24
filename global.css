@@ -15,10 +15,6 @@
         @apply bg-accent;
     }
 
-    .tabs-glyph {
-        @apply size-6;
-    }
-
     .auth-safe-area {
         @apply flex-1 bg-background;
     }

@@ -3,7 +3,7 @@
     python -m growth.scores        writes SCORES.md and out/scores.csv, for people to review
 
 Business gap: for each kind of business, people nearby compared with the services nearby.
-Industry: how well an area fits, from roads, power, slope, workers and water.
+Industry: how well an area fits, from roads, open land, power, slope, workers and water.
 """
 import numpy as np
 import pandas as pd
@@ -21,13 +21,15 @@ KINDS = {
     "clinic": {"amenity": {"clinic", "hospital", "doctors"}}, "pharmacy": {"amenity": {"pharmacy"}, "shop": {"chemist"}}, "school": {"amenity": {"school"}},
     "fuel": {"amenity": {"fuel"}}, "shop": {"shop": {"supermarket", "convenience", "general"}}, "bank": {"amenity": {"bank", "atm", "mobile_money_agent"}},
 }
+LABELS = {"bank": "bank, cash machine or mobile money", "clinic": "clinic, hospital or doctor", "shop": "general shop or supermarket"}
 # What makes a place fit for industry. The weights add up to 100. They are a first proposal, for a planner to correct.
 INDUSTRY = {
-    "main road close": (30, lambda a: fall(a["long_road_m"], 500, 5_000)),
-    "power line close": (25, lambda a: fall(a["power_m"], 500, 5_000)),
-    "flat": (20, lambda a: fall(a["slope"], 3, 10)),
-    "workers close": (15, lambda a: np.clip(a["people"] / 20_000, 0, 1)),
-    "open water or river close": (10, lambda a: fall(a["water_m"], 1_000, 5_000)),
+    "main road close": (25, lambda a: fall(a["long_road_m"], 500, 5_000)),
+    "open land": (25, lambda a: fall(a["built"], 0.05, 0.20)),
+    "power line close": (20, lambda a: fall(a["power_m"], 500, 5_000)),
+    "flat": (15, lambda a: fall(a["slope"], 3, 10)),
+    "workers close": (10, lambda a: np.clip(a["people"] / 20_000, 0, 1)),
+    "open water or river close": (5, lambda a: fall(a["water_m"], 1_000, 5_000)),
 }
 NOT_SUITABLE = 0.2  # with more wetland, forest reserve or protected land than this, there is no score
 
@@ -123,6 +125,7 @@ def main():
 
     areas["long_road_m"] = cKDTree(features.map_at("now")["long_road"]).query(middle)[0]
     areas["power_m"], areas["water_m"] = (cKDTree(found[kind]).query(middle)[0] for kind in ("power", "water"))
+    areas["built"] = area_tools.mean_by_area(features.built(features.YEARS[-1])[rows], rows, areas)
     areas["industry"] = sum(weight * part(areas) for weight, part in INDUSTRY.values())
     areas.loc[kept, "industry"] = np.nan
 
@@ -140,21 +143,21 @@ def write(areas, usual, thin, kept):
         "", "## Business gap", "",
         f"For each area we count the people and the services within {NEAR // 1000} km of its middle. The gap is the share of the usual number of services that is missing:",
         "0 means as many as usual, 100 means none.", "", "| Service | Usual number of people for each one on the map |", "|---|---|",
-        *(f"| {kind} | {people_each:,.0f} |" for kind, people_each in usual.items()), "",
+        *(f"| {LABELS.get(kind, kind)} | {people_each:,.0f} |" for kind, people_each in usual.items()), "",
         f"No score is given when fewer than {FEW_PEOPLE:,} people live nearby, when less than {THIN:.0%} of the usual services are on the map ({int(thin.sum())} areas: they are probably not",
         f"mapped yet), or when more than {NOT_SUITABLE:.0%} of the area is wetland, forest reserve or protected ({int(kept.sum())} areas: not suitable).",
         "", "**A gap may only mean that nobody has put the service on OpenStreetMap yet.** Go and look before you trust it.", "",
     ]
     for kind in KINDS:
         best = areas.dropna(subset=[f"{kind}_gap"]).sort_values([f"{kind}_gap", "people"], ascending=False).head(5)
-        say += [f"### Largest gaps: {kind}", "", "| Area | District | People nearby | On the map | Gap | Right? |", "|---|---|---|---|---|---|"]
+        say += [f"### Largest gaps: {LABELS.get(kind, kind)}", "", "| Area | District | People nearby | On the map | Gap | Right? |", "|---|---|---|---|---|---|"]
         say += [f"| {area.name} | {area.district} | {area.people:,.0f} | {getattr(area, f'{kind}_found'):.0f} | {getattr(area, f'{kind}_gap'):.0f} | |" for area in best.itertuples()] + [""]
     say += ["## Industry", "", "| What counts | Weight |", "|---|---|", *(f"| {name} | {weight} |" for name, (weight, _) in INDUSTRY.items()), "",
             "The weights are a first proposal, for a planner to correct. **Zoning and physical plans are not included**: no open map of them was found.",
             f"Areas with more than {NOT_SUITABLE:.0%} wetland, forest reserve or protected land are not suitable, whatever the score.", "",
-            "| Area | District | Main road (km) | Power line (km) | Slope (degrees) | People nearby | Score | Right? |", "|---|---|---|---|---|---|---|---|"]
+            "| Area | District | Main road (km) | Covered by buildings | Power line (km) | Slope (degrees) | People nearby | Score | Right? |", "|---|---|---|---|---|---|---|---|---|"]
     best = areas.dropna(subset=["industry"]).sort_values("industry", ascending=False).head(15)
-    say += [f"| {area.name} | {area.district} | {area.long_road_m / 1000:.1f} | {area.power_m / 1000:.1f} | {area.slope:.0f} | {area.people:,.0f} | {area.industry:.0f} | |" for area in best.itertuples()]
+    say += [f"| {area.name} | {area.district} | {area.long_road_m / 1000:.1f} | {area.built:.0%} | {area.power_m / 1000:.1f} | {area.slope:.0f} | {area.people:,.0f} | {area.industry:.0f} | |" for area in best.itertuples()]
     (DATA.parent / "SCORES.md").write_text("\n".join(say) + "\n")
 
 

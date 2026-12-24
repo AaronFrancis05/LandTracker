@@ -1,0 +1,17 @@
+{
+ "high": {
+  "areas": 101,
+  "right": 0.6534653465346535,
+  "label": "medium"
+ },
+ "medium": {
+  "areas": 202,
+  "right": 0.6831683168316832,
+  "label": "medium"
+ },
+ "low": {
+  "areas": 705,
+  "right": 0.9390070921985816,
+  "label": "high"
+ }
+}

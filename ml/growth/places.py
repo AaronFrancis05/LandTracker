@@ -18,7 +18,7 @@ PLACES = {
     "Kampala city centre": (32.5814, 0.3177), "Kisenyi (Mengo)": (32.5692, 0.3119), "Kira": (32.6392, 0.4003), "Najjera": (32.625, 0.385),
     "Kyanja": (32.5948, 0.3952), "Namugongo": (32.6542, 0.3907), "Bweyogerere": (32.665, 0.357), "Seeta": (32.7131, 0.3667),
     "Mukono town": (32.7461, 0.3608), "Namawojjolo": (32.8343, 0.3796), "Gayaza": (32.6111, 0.4518), "Matugga": (32.5251, 0.4616),
-    "Nansana": (32.5292, 0.3658), "Wakiso town": (32.4801, 0.3986), "Lubigi wetland": (32.53, 0.345), "Kajjansi": (32.5427, 0.2105),
+    "Nansana": (32.5292, 0.3658), "Wakiso town": (32.4801, 0.3986), "Kyengera": (32.5021, 0.2946), "Kajjansi": (32.5427, 0.2105),
     "Kasanje": (32.4016, 0.151), "Entebbe": (32.4699, 0.0612), "Mabira forest": (32.95, 0.45), "Lake Victoria": (32.65, 0.0),
 }
 INK, QUIET, GREENS = "#12211b", "#4a5a52", LinearSegmentedColormap.from_list("built", ["#f4f7f5", "#a9cdbb", "#4c8f74", "#0f4c3a", "#06251c"])

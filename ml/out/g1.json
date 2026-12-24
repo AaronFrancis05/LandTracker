@@ -1,0 +1,69 @@
+{
+  "squares": 16018,
+  "blocks": 79,
+  "tests": {
+    "time": {
+      "scores": {
+        "same growth as the last two years": {
+          "top_tenth_right": 0.5474406991260924,
+          "figure_of_merit": 0.37688010313708636,
+          "share_of_all_growth_found": 0.37824476065529106
+        },
+        "next to buildings and main roads": {
+          "top_tenth_right": 0.3114856429463171,
+          "figure_of_merit": 0.1844731977818854,
+          "share_of_all_growth_found": 0.22812022895070816
+        },
+        "next to buildings and main roads, fitted": {
+          "top_tenth_right": 0.3645443196004994,
+          "figure_of_merit": 0.22290076335877862,
+          "share_of_all_growth_found": 0.3071467640343948
+        },
+        "model": {
+          "top_tenth_right": 0.5774032459425718,
+          "figure_of_merit": 0.4058797718297499,
+          "share_of_all_growth_found": 0.39908363122523416
+        }
+      },
+      "best_baseline": "same growth as the last two years",
+      "model_over_baseline": 1.0547320410490306,
+      "range_95": [
+        1.0081824712643679,
+        1.1019699898444235
+      ],
+      "passed": false
+    },
+    "place": {
+      "scores": {
+        "same growth as the last two years": {
+          "top_tenth_right": 0.5474406991260924,
+          "figure_of_merit": 0.37688010313708636,
+          "share_of_all_growth_found": 0.37824476065529106
+        },
+        "next to buildings and main roads": {
+          "top_tenth_right": 0.3114856429463171,
+          "figure_of_merit": 0.1844731977818854,
+          "share_of_all_growth_found": 0.22812022895070816
+        },
+        "next to buildings and main roads, fitted": {
+          "top_tenth_right": 0.3445692883895131,
+          "figure_of_merit": 0.2081447963800905,
+          "share_of_all_growth_found": 0.29000951056257157
+        },
+        "model": {
+          "top_tenth_right": 0.5755305867665418,
+          "figure_of_merit": 0.4040315512708151,
+          "share_of_all_growth_found": 0.3968398102393527
+        }
+      },
+      "best_baseline": "same growth as the last two years",
+      "model_over_baseline": 1.0513112884834663,
+      "range_95": [
+        1.001558997650036,
+        1.0981888618983853
+      ],
+      "passed": false
+    }
+  },
+  "passed": false
+}

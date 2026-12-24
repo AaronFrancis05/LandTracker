@@ -51,7 +51,7 @@ def predict(models, rows, year):
 def nearby(year, rows):
     """For the baseline "growth happens next to existing buildings and main roads"."""
     known = features.table(year).iloc[rows]
-    near, road = np.sqrt(known["built_near"].to_numpy()), np.log1p(known["main_road_m"].to_numpy())
+    near, road = np.sqrt(known["built_near"].to_numpy().clip(0)), np.log1p(known["main_road_m"].to_numpy())
     return np.column_stack([near, road, near**2, road**2, near * road])
 
 
@@ -129,7 +129,7 @@ def main():
             "range_95": list(np.quantile(draws, (0.025, 0.975))), "passed": bool(better >= PASS),
         }
     report["passed"] = all(test["passed"] for test in report["tests"].values())
-    (DATA / "g1.json").write_text(json.dumps(report, indent=2))
+    (DATA.parent / "out" / "g1.json").write_text(json.dumps(report, indent=2))
     for test, result in report["tests"].items():
         print(f"\n{test} test")
         for name, score in result["scores"].items():

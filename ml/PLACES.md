@@ -1,27 +1,27 @@
 # Twenty places to check
 
-Made by `python -m growth.places`. The numbers are the share of one 500 m square covered by buildings, from Google Open
-Buildings 2.5D Temporal. The numbers in `places.png` match this list. **Aaron: write yes or no in the last column.**
+Made by `python -m growth.places`. The numbers are the share of land covered by buildings in the 1.5 km by 1.5 km around each
+place, from Google Open Buildings 2.5D Temporal. The numbers in `places.png` match this list. **Aaron: write yes or no in the last column.**
 
 | # | Place | 2016 | 2018 | 2021 | 2023 | Does it look right? |
 |---|---|---|---|---|---|---|
-| 1 | Kampala city centre | 26.3% | 26.2% | 27.9% | 30.6% | |
-| 2 | Kisenyi | 27.2% | 32.9% | 34.7% | 34.3% | |
-| 3 | Kira | 13.4% | 15.7% | 17.8% | 17.3% | |
-| 4 | Najjera | 16.8% | 19.0% | 20.5% | 20.6% | |
-| 5 | Kyanja | 11.7% | 14.6% | 17.2% | 18.8% | |
-| 6 | Namugongo | 13.3% | 15.0% | 16.8% | 17.5% | |
-| 7 | Bweyogerere | 24.8% | 27.4% | 27.5% | 30.0% | |
-| 8 | Seeta | 1.3% | 1.5% | 1.8% | 1.9% | |
-| 9 | Mukono town | 25.6% | 27.7% | 30.9% | 27.7% | |
-| 10 | Namawojjolo | 0.4% | 0.5% | 0.7% | 0.7% | |
-| 11 | Gayaza | 17.0% | 19.5% | 22.5% | 23.4% | |
-| 12 | Matugga | 17.7% | 20.4% | 21.9% | 21.7% | |
-| 13 | Nansana | 27.3% | 28.9% | 31.0% | 31.4% | |
-| 14 | Wakiso town | 5.8% | 7.2% | 9.2% | 10.8% | |
-| 15 | Lubigi wetland | 19.3% | 22.1% | 24.4% | 25.9% | |
-| 16 | Kajjansi | 2.9% | 3.0% | 3.0% | 2.1% | |
-| 17 | Kasanje | 0.8% | 1.3% | 2.2% | 2.7% | |
-| 18 | Entebbe | 19.0% | 20.8% | 21.8% | 21.7% | |
+| 1 | Kampala city centre | 20.7% | 21.3% | 22.8% | 23.2% | |
+| 2 | Kisenyi (Mengo) | 28.3% | 30.3% | 31.9% | 32.4% | |
+| 3 | Kira | 9.5% | 11.6% | 14.4% | 15.3% | |
+| 4 | Najjera | 17.4% | 19.5% | 21.4% | 22.4% | |
+| 5 | Kyanja | 9.5% | 10.8% | 13.3% | 14.7% | |
+| 6 | Namugongo | 12.7% | 14.6% | 16.0% | 16.5% | |
+| 7 | Bweyogerere | 20.5% | 22.5% | 23.1% | 24.4% | |
+| 8 | Seeta | 18.9% | 20.6% | 21.8% | 21.9% | |
+| 9 | Mukono town | 13.9% | 15.1% | 16.1% | 15.3% | |
+| 10 | Namawojjolo | 5.6% | 7.0% | 9.0% | 10.3% | |
+| 11 | Gayaza | 13.1% | 15.1% | 17.4% | 19.0% | |
+| 12 | Matugga | 13.1% | 15.2% | 18.2% | 18.3% | |
+| 13 | Nansana | 22.5% | 25.1% | 27.1% | 28.2% | |
+| 14 | Wakiso town | 13.2% | 15.3% | 17.5% | 17.6% | |
+| 15 | Kyengera | 15.8% | 18.1% | 19.6% | 19.2% | |
+| 16 | Kajjansi | 16.8% | 18.6% | 20.2% | 20.8% | |
+| 17 | Kasanje | 2.5% | 3.3% | 3.9% | 4.0% | |
+| 18 | Entebbe | 10.4% | 10.9% | 11.5% | 12.0% | |
 | 19 | Mabira forest | 0.0% | 0.0% | 0.0% | 0.0% | |
 | 20 | Lake Victoria | 0.0% | 0.0% | 0.0% | 0.0% | |

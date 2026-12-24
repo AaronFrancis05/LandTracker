@@ -4,7 +4,7 @@
 
 A model that sees today's roads when it "predicts" 2021 is cheating, so each year gets the map as it stood
 on 30 June of that year. That comes from the official full history file on AWS Open Data, which is meant for
-bulk use. It is about 150 GB, so slices are filtered as they arrive and never stored. One run takes under
+bulk use. It is about 170 GB, so slices are filtered as they arrive and never stored. One run takes under
 an hour. On Debian and Ubuntu it needs:
 apt-get install osmium-tool libosmium2-dev g++ zlib1g-dev liblz4-dev
 """

@@ -95,6 +95,18 @@ select pg_temp.check_that((public.review_listing(pg_temp.the('listing')) || json
 select pg_temp.check_that(exists (select 1 from storage.objects where bucket_id = 'seller-id') and exists (select 1 from storage.objects where bucket_id = 'land-documents'), 'a reviewer can open the papers');
 select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), true)$q$), 'not without the ID seen and our own search');
 select public.record_seller_check(pg_temp.the('listing'), 'identity', true);
+select public.record_seller_check(pg_temp.the('listing'), 'identity', false);
+select pg_temp.check_that(pg_temp.status() = 'paused', 'a problem with the ID pauses the listing');
+select pg_temp.act_as(pg_temp.id('a1'));
+select public.submit_listing(pg_temp.the('listing'), 'v1');
+select pg_temp.act_as(pg_temp.id('d1'));
+select public.record_platform_search(pg_temp.the('listing'), current_date, true);
+select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), true)$q$), 'the newest answer about the ID counts');
+select public.record_platform_search(pg_temp.the('listing'), current_date, false);
+select pg_temp.act_as(pg_temp.id('a1'));
+select public.submit_listing(pg_temp.the('listing'), 'v1');
+select pg_temp.act_as(pg_temp.id('d1'));
+select public.record_seller_check(pg_temp.the('listing'), 'identity', true);
 select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), true)$q$), 'not without our own search letter');
 select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), false)$q$), 'a refusal needs a reason');
 select public.record_platform_search(pg_temp.the('listing'), current_date, true);
@@ -257,6 +269,10 @@ select pg_temp.check_that(pg_temp.blocked($q$update public.organisations set sta
 select public.save_listing(pg_temp.id('f2'), 1000, 500, 'home', 'Seeta', null, pg_temp.id('71'));
 reset role;
 select pg_temp.check_that(array['organisation'] <@ private.listing_missing(pg_temp.the('copy'), true), 'a company must be approved first');
+insert into public.seller_checks (organisation_id, check_type, result) select pg_temp.id('71'), x, 'ok' from unnest(array['registration', 'contact_authority', 'owns_or_authorised']) x;
+select pg_temp.check_that(not array['organisation'] <@ private.listing_missing(pg_temp.the('copy'), true), 'approved after all three');
+insert into public.seller_checks (organisation_id, check_type, result) values (pg_temp.id('71'), 'owns_or_authorised', 'problem');
+select pg_temp.check_that(array['organisation'] <@ private.listing_missing(pg_temp.the('copy'), true), 'and not after a problem is found');
 
 -- ---------------------------------------------------------------- off again, then deleting accounts
 update public.app_settings set marketplace_enabled = false;

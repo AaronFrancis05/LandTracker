@@ -16,7 +16,7 @@ import { useApp } from "@/lib/session/AppProvider";
 import { useLandFile } from "@/lib/useLandFile";
 
 export default function LandFileScreen() {
-    const { store } = useApp();
+    const { store, features } = useApp();
     const land = useLandFile();
     if (!land) return <NotFound />;
     const { file, summary, checks, people } = land;
@@ -76,6 +76,9 @@ export default function LandFileScreen() {
                     <Row icon="people-outline" label={t("people.title")} detail={people.length ? people.map((person) => person.name).join(", ") : t("people.none")} onPress={() => router.push({ pathname: "/file/[id]/people", params: { id } })} />
                     {file.latitude !== null && file.longitude !== null ? (
                         <Row icon="navigate-outline" label={t("file.locationOpen")} detail={t("file.locationSketch")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
+                    ) : null}
+                    {features.marketplace_enabled ? (
+                        <Row icon="pricetag-outline" label={t("sell.row")} detail={t("sell.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/sell", params: { id } })} />
                     ) : null}
                     <Row icon="create-outline" label={t("file.edit")} detail={numbersText(file) || undefined} onPress={() => router.push({ pathname: "/file/[id]/edit", params: { id } })} />
                     <Row icon="time-outline" label={t("history.title")} onPress={() => router.push({ pathname: "/file/[id]/history", params: { id } })} />

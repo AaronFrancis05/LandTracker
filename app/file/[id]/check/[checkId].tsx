@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import { DateField } from "@/components/DateField";
+import { FromSeller } from "@/components/market/FromSeller";
 import { NotFound } from "@/components/NotFound";
 import { ProofList } from "@/components/ProofList";
 import { Sources, Steps } from "@/components/Sources";
@@ -22,6 +23,7 @@ import { useLandFile } from "@/lib/useLandFile";
 export default function CheckScreen() {
     const { checkId } = useLocalSearchParams<{ checkId: string }>();
     const land = useLandFile();
+    const { features } = useApp();
     const check = checkById.get(checkId);
     if (!land || !check) return <NotFound />;
     if (!isVisible(check)) {
@@ -59,6 +61,7 @@ export default function CheckScreen() {
                     <Sources item={check} />
                 </Disclosure>
             </Group>
+            {features.marketplace_enabled ? <FromSeller landFileId={land.file.id} checkId={checkId} /> : null}
             <ProofList landFileId={land.file.id} checkId={checkId} documents={documents} />
         </>
     );

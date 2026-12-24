@@ -770,6 +770,7 @@ end $$;
 create function public.seller_proof(p_land_file_id uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
     select coalesce(jsonb_agg(jsonb_build_object('check_id', c.check_id, 'status', c.status, 'checked_on', c.checked_on,
+        'has_proof', exists (select 1 from public.documents d where d.land_file_id = l.land_file_id and d.check_id = c.check_id),
         'documents', case when private.visit_accepted(e.id) then coalesce((
             select jsonb_agg(jsonb_build_object('path', d.storage_path, 'mime_type', d.mime_type, 'issued_on', d.issued_on) order by d.created_at)
             from public.documents d where d.land_file_id = l.land_file_id and d.check_id = c.check_id and c.check_id <> 'seller_identity'), '[]')

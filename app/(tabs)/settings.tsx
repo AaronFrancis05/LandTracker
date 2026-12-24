@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useCallback } from "react";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
 import { SyncStatus } from "@/components/SyncStatus";
@@ -8,11 +9,16 @@ import { confirm } from "@/lib/confirm";
 import { exportMyData } from "@/lib/exportData";
 import { shareText } from "@/lib/files";
 import { today } from "@/lib/format";
+import { myProfile } from "@/lib/market/api";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
+import { useLoad } from "@/lib/useLoad";
 
 export default function Settings() {
-    const { user, hasConsent, language, setLanguage, signOut, deleteAccount, withdrawConsent, syncNow } = useApp();
+    const { user, hasConsent, language, setLanguage, signOut, deleteAccount, withdrawConsent, syncNow, features } = useApp();
+    const userId = user?.id;
+    const showReviews = features.marketplace_enabled && Boolean(userId);
+    const { data: profile } = useLoad(useCallback(async () => (showReviews && userId ? myProfile(userId) : null), [showReviews, userId]));
     const store = useStore();
     const { busy, error, run } = useAction();
 
@@ -63,6 +69,7 @@ export default function Settings() {
             {user ? (
                 <Section title={t("settings.account")}>
                     <Group>
+                        {profile?.role === "reviewer" ? <Row icon="clipboard-outline" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
                         <Row icon="log-out-outline" label={t("settings.signOut")} disabled={busy} onPress={() => void run(askSignOut)} />
                         <Row danger icon="trash-outline" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
                     </Group>

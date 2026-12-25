@@ -5,15 +5,16 @@ import { isReviewed, type Reviewable } from "@/content/types";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
+/** Goes at the top, where it is seen before the text it is about. */
+export const DraftNote = ({ item }: { item: Reviewable }) => (isReviewed(item) ? null : <Notice tone="warning">{t("file.draftNote")}</Notice>);
+
 /** Every legal statement shows where it comes from and who reviewed it. */
 export function Sources({ item }: { item: Reviewable }) {
     return (
         <View className="gap-3">
             {isReviewed(item) ? (
                 <Body muted>{t("learn.reviewed", { name: item.reviewedBy ?? "", date: formatDate(item.reviewedOn ?? "") })}</Body>
-            ) : (
-                <Notice>{t("file.draftNote")}</Notice>
-            )}
+            ) : null}
             {item.sources.length > 0 ? <Heading>{t("learn.sources")}</Heading> : null}
             {item.sources.map((source) => (
                 <Pressable key={source.url} accessibilityRole="link" className="min-h-12 justify-center" onPress={() => void Linking.openURL(source.url)}>

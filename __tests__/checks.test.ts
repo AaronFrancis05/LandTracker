@@ -50,7 +50,7 @@ describe("which checks apply", () => {
 describe("the result", () => {
     it.each(pairs.map((land) => [name(land), land] as const))("%s: everything done", (_, land) => {
         const result = fileResult(checks, land, allOk(land));
-        expect(result).toEqual(isSettled(land) ? { kind: "complete" } : { kind: "not_ready", left: [], typeSettled: false });
+        expect(result).toEqual(isSettled(land) ? { kind: "complete", warnings: [] } : { kind: "not_ready", left: [], typeSettled: false });
     });
 
     it.each(pairs.map((land) => [name(land), land] as const))("%s: one critical problem always stops", (_, land) => {
@@ -78,19 +78,31 @@ describe("the result", () => {
 
     it("not applicable with a reason counts as done", () => {
         const answers = allOk(land).map((answer) => ({ ...answer, status: "not_applicable" as const, reason: "Farm land" }));
-        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete" });
+        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete", warnings: [] });
+    });
+
+    it("a warning does not stop the file, and is never lost", () => {
+        const answers = allOk(land).map((answer) => (answer.checkId === "plot_size" ? { ...answer, status: "warning" as const } : answer));
+        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete", warnings: ["plot_size"] });
+        const stopped = answers.map((answer) => (answer.checkId === "disputes" ? { ...answer, status: "problem" as const } : answer));
+        expect(fileResult(checks, land, stopped)).toEqual({ kind: "stop", problems: ["disputes"] });
+    });
+
+    it("asks every buyer about citizenship, and stops when the answer is no", () => {
+        expect(pairs.every((pair) => applicableRules(checks, pair).some((rule) => rule.id === "buyer_citizenship"))).toBe(true);
+        const answers = allOk(land).map((answer) => (answer.checkId === "buyer_citizenship" ? { ...answer, status: "problem" as const } : answer));
+        expect(fileResult(checks, land, answers)).toEqual({ kind: "stop", problems: ["buyer_citizenship"] });
     });
 
     it("a problem with a check that is not critical does not stop the file", () => {
-        const answers = allOk(land).map((answer) =>
-            answer.checkId === "customary_certificate" ? { ...answer, status: "problem" as const } : answer,
-        );
-        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete" });
+        const rules = checks.map((check) => (check.id === "plot_size" ? { ...check, critical: false } : check));
+        const answers = allOk(land).map((answer) => (answer.checkId === "plot_size" ? { ...answer, status: "problem" as const } : answer));
+        expect(fileResult(rules, land, answers)).toEqual({ kind: "complete", warnings: [] });
     });
 
     it("ignores answers to checks that do not apply", () => {
         const answers = [...allOk(land), { checkId: "landlord_consent", status: "problem" as const }];
-        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete" });
+        expect(fileResult(checks, land, answers)).toEqual({ kind: "complete", warnings: [] });
     });
 });
 

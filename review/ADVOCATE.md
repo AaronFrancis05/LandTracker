@@ -1,9 +1,11 @@
-# LandTracker: text for an advocate to review
+# Ttaka: text for an advocate to review
 
 Made by `npm run review:pack`. Do not edit the wording here: write your changes under each item, and they will be made in the app.
 
-LandTracker helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The live app hides the
-checks, the guides and the seller agreement until an advocate has approved them.** The sign-up text is already in use and must be approved before the pilot. Your name and the date appear beside each item you approve.
+Ttaka helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The app already shows
+these texts, with a label that says an advocate has not reviewed them.** Your name and the date appear beside each item you approve.
+
+The wording follows the document "LandTracker legal review: draft answers for the advocate". No advocate has signed that document. LandTracker is the old name of Ttaka.
 
 For each item, please say:
 
@@ -19,7 +21,7 @@ Date:
 
 ### 1. Have you seen the seller's ID, and does it match the land documents?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`seller_identity`)
+Used for every land. **Critical: a problem here means "Stop".** Based on practice, not law. (`seller_identity`)
 
 **Why:** Fraud often starts with a person who is not the owner. The name and photo on the ID should match the person, and the name should match the title or agreement.
 
@@ -28,6 +30,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 - Ask to see the original ID, not a photo of it.
 - Compare the name with the land documents, letter by letter.
 - Compare the photo with the person in front of you.
+- If a company is selling, ask for its registration documents and the ID of the person signing for it.
 - Do not upload a photo of the ID here. Just record that you saw it.
 
 **Who to see:** The seller, in person. An advocate can help you compare the documents.
@@ -44,7 +47,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 ### 2. Does the seller have the right to sell?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`authority_to_sell`)
+Used for every land. **Critical: a problem here means "Stop".** Based on law. (`authority_to_sell`)
 
 **Why:** A relative, agent or company may offer land they have no authority to sell. If the owner has died, only someone with legal authority over the estate can sell.
 
@@ -52,14 +55,15 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 - Ask: is this your own land, or are you selling for someone else?
 - If it is for someone else, ask to see the document that gives them the authority.
-- If the owner has died, ask for the court document that gives authority over the estate.
-- If the seller owns the land personally, mark this as OK and say so in the note.
+- If someone is selling for the owner, ask for a registered power of attorney.
+- If the owner has died, ask for the probate or letters of administration. Also ask for written consent from the surviving spouse and all children and other direct descendants. A guardian or the court consents for a child.
+- If more than one person owns the land, or more than one administrator was appointed, all of them must sign.
 
 **Who to see:** An advocate, to read the authority document.
 
 **If there is a problem:** Do not pay. Deal only with the owner, or with a person whose authority an advocate has checked.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Succession Act, Cap 268](https://ulii.org/akn/ug/act/ord/1906/1); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -69,7 +73,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 ### 3. Do you have an official search letter for this land?
 
-Used for land with a title and a lease and a kibanja. **Critical: a problem here means "Stop".** Based on law. (`registry_search`)
+Used for land with a title and a lease and a kibanja. **Critical: a problem here means "Stop".** Based on law and practice. (`registry_search`)
 
 **Why:** The search letter shows what the land registry has on record. A photocopy of a title from the seller does not.
 
@@ -78,12 +82,13 @@ Used for land with a title and a lease and a kibanja. **Critical: a problem here
 - Open the search guide in Learn and follow the steps.
 - Get the search letter yourself. Do not accept one from the seller.
 - Add the letter here, with the date on it.
+- Check the date. If the letter is not recent, get a new one just before you pay, because ownership can change.
 
 **Who to see:** The UgNLIS portal, or the Ministry Zonal Office for the area.
 
 **If there is a problem:** Do not pay. If the registry has no record of the title, ask the Ministry Zonal Office why.
 
-**Sources:** [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf); [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public)
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Kato v Kalyesubula [2025] UGHC 800](https://ulii.org/en/akn/ug/judgment/ughc/2025/800/eng@2025-07-17); [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf); [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public)
 
 **Correct as written?** yes / no
 
@@ -93,7 +98,7 @@ Used for land with a title and a lease and a kibanja. **Critical: a problem here
 
 ### 4. Do the name, plot details and size match the search letter?
 
-Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on practice. (`title_match`)
+Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on law. (`title_match`)
 
 **Why:** A forged or old title often differs from the registry in one small detail.
 
@@ -101,13 +106,15 @@ Used for land with a title and a lease. **Critical: a problem here means "Stop".
 
 - Put the title and the search letter side by side.
 - Compare the owner's name, the block and plot (or volume and folio) and the size.
-- Every detail should be the same.
+- The name and plot details should be the same. If the size is missing or different, ask a surveyor before you pay.
 
 **Who to see:** An advocate, or the Ministry Zonal Office for the area.
 
 **If there is a problem:** Do not pay. Ask the Ministry Zonal Office to explain the difference.
 
-**Sources:** [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf)
+**Only a warning, not "Stop":** The name and plot details match, but the size is missing or different. Ask a surveyor before you pay. The boundary survey check explains how.
+
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf)
 
 **Correct as written?** yes / no
 
@@ -117,21 +124,22 @@ Used for land with a title and a lease. **Critical: a problem here means "Stop".
 
 ### 5. Is the search letter free of mortgages, caveats and court orders?
 
-Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on practice. (`encumbrances`)
+Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on law. (`encumbrances`)
 
-**Why:** These mean that a bank, another person or a court has a claim on the land.
+**Why:** These mean that a bank, another person or a court has a claim on the land. While a caveat is in place, the land usually cannot be transferred to you.
 
 **How:**
 
 - Read the part of the letter that lists encumbrances.
 - If there is one, ask the seller for proof that it has been removed.
+- A caveat may have been lodged by a husband or wife. Ask who lodged it and why.
 - Then get a new search letter to confirm it.
 
 **Who to see:** An advocate, and the bank or person named in the letter.
 
 **If there is a problem:** Do not pay until a new search letter shows that the claim is gone.
 
-**Sources:** [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public)
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -141,13 +149,14 @@ Used for land with a title and a lease. **Critical: a problem here means "Stop".
 
 ### 6. Do you know how many years are left, the ground rent, and whose consent is needed?
 
-Used for a lease. **Critical: a problem here means "Stop".** Based on practice. (`lease_terms`)
+Used for a lease. **Critical: a problem here means "Stop".** Based on law. (`lease_terms`)
 
-**Why:** A lease ends. Unpaid rent or a missing consent can cause you to lose it.
+**Why:** A lease ends. Unpaid rent or a missing consent can cause you to lose it. The land owner can take the land back if rent is 30 days late.
 
 **How:**
 
 - Read the lease and work out how many years are left.
+- Do not assume the lease will be renewed. Renewal needs planning approval.
 - Ask for ground rent receipts.
 - Look for any rule that the land owner must agree to a sale.
 
@@ -155,7 +164,7 @@ Used for a lease. **Critical: a problem here means "Stop".** Based on practice. 
 
 **If there is a problem:** Do not pay until an advocate has explained the risk in the lease.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Physical Planning Act, Cap 142](https://ulii.org/akn/ug/act/2010/8/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -167,19 +176,19 @@ Used for a lease. **Critical: a problem here means "Stop".** Based on practice. 
 
 Used for a kibanja. **Critical: a problem here means "Stop".** Based on law. (`landlord_consent`)
 
-**Why:** The Land Act (Cap 236, sections 35 and 36) covers this. Without the registered owner's written consent, the right to stay on the land can be lost.
+**Why:** The Land Act (Cap 236, sections 35 and 36) requires this. Without it the sale is invalid, and the kibanja can go back to the registered owner.
 
 **How:**
 
-- Use the search letter to find out who the registered owner is.
+- Get consent from the person who is the registered owner today. Check this with a new search letter.
 - Meet the owner. Ask if they were offered the kibanja first.
 - Get their consent in writing and add a photo of it.
 
 **Who to see:** The registered owner of the land, and an advocate.
 
-**If there is a problem:** Do not pay. Ask the seller to get the registered owner's written consent first.
+**If there is a problem:** Do not pay. Ask the seller to get the registered owner's written consent first. If the owner refuses or does not answer, the seller can appeal. Do not pay while you wait.
 
-**Sources:** [Land Act, Cap 236](https://media.ulii.org/media/legislation/111703/source_file/b7f68ebe63ab0f71/1998-16.pdf); [Kato v Kalyesubula [2025] UGHC 800](https://www.scribd.com/document/961996595/Ezekiel-Kato-v-Paul-Kalyesubula-2025-UGHC-800-17-July-2025)
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Land Regulations 2004](https://mlhud.go.ug/wp-content/uploads/2019/03/The-Land-Regulations-2004.pdf); [Kato v Kalyesubula [2025] UGHC 800](https://ulii.org/en/akn/ug/judgment/ughc/2025/800/eng@2025-07-17)
 
 **Correct as written?** yes / no
 
@@ -189,20 +198,23 @@ Used for a kibanja. **Critical: a problem here means "Stop".** Based on law. (`l
 
 ### 8. Have you seen receipts for busuulu (ground rent)?
 
-Used for a kibanja. **Critical: a problem here means "Stop".** Based on practice. (`ground_rent`)
+Used for a kibanja. **Critical: a problem here means "Stop".** Based on law. (`ground_rent`)
 
 **Why:** Receipts show that the registered owner accepts the seller as a tenant. Unpaid rent can become your problem.
 
 **How:**
 
 - Ask for the latest receipts and add photos.
+- Check that each receipt shows the land, the period, the amount and the owner's signature.
 - Ask the registered owner if any rent is unpaid.
 
 **Who to see:** The registered owner or their agent.
 
-**If there is a problem:** Do not pay until the unpaid rent is settled and you have a receipt.
+**If there is a problem:** Do not pay if the owner says the seller is not a tenant or has started to end the tenancy. Ask an advocate.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Only a warning, not "Stop":** Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant. Ask the registered owner in writing how much is owed.
+
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Land Regulations 2004](https://mlhud.go.ug/wp-content/uploads/2019/03/The-Land-Regulations-2004.pdf)
 
 **Correct as written?** yes / no
 
@@ -212,13 +224,14 @@ Used for a kibanja. **Critical: a problem here means "Stop".** Based on practice
 
 ### 9. Have the family and clan heads agreed to this sale?
 
-Used for customary land. **Critical: a problem here means "Stop".** Based on practice. (`clan_consent`)
+Used for customary land. **Critical: a problem here means "Stop".** Based on law. (`clan_consent`)
 
 **Why:** Customary land often belongs to a family or clan, not one person. A relative who was left out can challenge the sale.
 
 **How:**
 
-- Ask who must agree when land is sold in this family or clan.
+- Ask who must agree when land is sold in this family or clan. The rules differ from one community to another.
+- Ask whether any woman, child or person with a disability in the family uses or has a claim to this land. A decision that shuts them out can be cancelled.
 - Meet them together, with the LC1 if possible.
 - Write down the names of those who agreed, and add them under People.
 
@@ -226,7 +239,7 @@ Used for customary land. **Critical: a problem here means "Stop".** Based on pra
 
 **If there is a problem:** Do not pay until everyone who must agree has agreed in writing.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -236,7 +249,7 @@ Used for customary land. **Critical: a problem here means "Stop".** Based on pra
 
 ### 10. If there is a Certificate of Customary Ownership (CCO), has the office that issued it confirmed it?
 
-Used for customary land. Not critical. Based on practice. (`customary_certificate`)
+Used for customary land. **Critical: a problem here means "Stop".** Based on law. (`customary_certificate`)
 
 **Why:** Many customary plots have no certificate, and that alone is not a problem. If there is one, it should be real.
 
@@ -244,13 +257,15 @@ Used for customary land. Not critical. Based on practice. (`customary_certificat
 
 - Ask if there is a certificate, and which office issued it.
 - Take the details to that office and ask them to confirm.
+- Read the certificate for any limit on selling.
+- The sale must be registered with the recorder at that office. Until then the land is not yours.
 - If there is no certificate, choose Not applicable and write that down.
 
 **Who to see:** The office named on the certificate.
 
-**If there is a problem:** Treat this as a warning. Ask the office and an advocate before you go on.
+**If there is a problem:** Do not pay if the office cannot confirm the certificate, or if it limits the sale. Ask the office and an advocate first.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -262,20 +277,20 @@ Used for customary land. Not critical. Based on practice. (`customary_certificat
 
 Used for every land. **Critical: a problem here means "Stop".** Based on law. (`family_consent`)
 
-**Why:** The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid.
+**Why:** The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid. This is so even if you did not know the seller was married.
 
 **How:**
 
 - Ask if the seller is married and if the family lives on or farms this land.
 - Meet the spouse yourself. Do not rely on a phone call.
-- Get the consent in writing, signed by the spouse, and add a photo of it.
+- Get the consent in writing on Form 41, signed by every spouse and a witness, before you sign or pay. Add a photo of it.
 - If this is not family land, choose Not applicable and write the reason.
 
 **Who to see:** The spouse, and an advocate to prepare the written consent.
 
 **If there is a problem:** Do not pay. Without written consent the sale can be cancelled.
 
-**Sources:** [Land Act, Cap 236](https://media.ulii.org/media/legislation/111703/source_file/b7f68ebe63ab0f71/1998-16.pdf); [Law Point Uganda: family land sale set aside under section 40](https://www.lawpointuganda.com/post/high-court-voids-2001-family-land-sale-cancels-purchaser-s-title-holds-that-showing-a-purchaser-a)
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Land Regulations 2004](https://mlhud.go.ug/wp-content/uploads/2019/03/The-Land-Regulations-2004.pdf); [Law Point Uganda: family land sale set aside under section 40](https://www.lawpointuganda.com/post/high-court-voids-2001-family-land-sale-cancels-purchaser-s-title-holds-that-showing-a-purchaser-a)
 
 **Correct as written?** yes / no
 
@@ -285,13 +300,14 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 ### 12. Has someone you trust visited the land in person?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`site_visit`)
+Used for every land. **Critical: a problem here means "Stop".** Based on practice, not law. (`site_visit`)
 
 **Why:** Some people are shown one plot and sold another. A visit shows what no document can.
 
 **How:**
 
 - Go in daylight and take someone with you. Carry no cash.
+- Check that a vehicle can reach the plot from a public road.
 - Take photos in the app from each corner, and of the road.
 - Save the location while you are standing on the land.
 - If you live abroad, send someone who is not connected to the seller.
@@ -312,20 +328,21 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 Used for every land. **Critical: a problem here means "Stop".** Based on law. (`occupants`)
 
-**Why:** The Land Act protects some people who occupy land they do not own. A search letter does not show them.
+**Why:** The Land Act protects some people who occupy land they do not own. A search letter does not show them. If you buy, you must respect their rights.
 
 **How:**
 
 - Walk the whole plot. Look for houses, gardens, animals and graves.
 - Ask each person who they are, how long they have been there and who allowed them.
 - Add each one under People.
+- If tenants live on titled land, ask for proof that the owner offered it to them first.
 - If nobody uses the land, write that in the note and add photos.
 
 **Who to see:** The people on the land, the neighbours and the LC1 chairperson.
 
 **If there is a problem:** Do not pay until an advocate has explained what rights these people have.
 
-**Sources:** [Land Act, Cap 236](https://media.ulii.org/media/legislation/111703/source_file/b7f68ebe63ab0f71/1998-16.pdf); [What a search letter does not show](https://globallawexperts.com/how-to-check-land-title-in-uganda-online/)
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -335,7 +352,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 ### 14. Have the neighbours and the LC1 confirmed the boundaries, and said whether there is a dispute?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`neighbours`)
+Used for every land. **Critical: a problem here means "Stop".** Based on practice, not law. (`neighbours`)
 
 **Why:** Neighbours usually know who owns the land, where it ends and who has argued about it.
 
@@ -343,14 +360,16 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 - Speak to the neighbours on every side, without the seller if you can.
 - Ask who owns the land, where it ends and if anyone else claims it.
-- Ask the LC1 chairperson the same questions.
+- Check that the LC1 chairperson is the one now in office, and ask the same questions. An LC1 letter is not proof of ownership.
 - Record their names under People.
 
 **Who to see:** The neighbours on every side and the LC1 chairperson.
 
 **If there is a problem:** Do not pay until the disagreement is settled in writing.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Only a warning, not "Stop":** A neighbour or the LC1 could not be reached, and nobody has reported a dispute. Try again before you pay. The person you could not reach may know about a dispute.
+
+**Sources:** [allAfrica: LC1 chairpersons and land deals, July 2026](https://allafrica.com/stories/202607170649.html)
 
 **Correct as written?** yes / no
 
@@ -360,7 +379,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 ### 15. Have you asked about court cases, clan disputes and caveats?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`disputes`)
+Used for every land. **Critical: a problem here means "Stop".** Based on practice, not law. (`disputes`)
 
 **Why:** A dispute can follow the land to the new owner.
 
@@ -372,9 +391,9 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 **Who to see:** The LC1 chairperson, clan elders and an advocate.
 
-**If there is a problem:** Do not pay. Ask an advocate what the dispute means for you.
+**If there is a problem:** Do not pay. Ask an advocate what the dispute means for you. Do not send a surveyor to disputed land until your advocate says it is allowed.
 
-**Sources:** [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public)
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Uganda Media Centre: Circular No. 1 of 2026 on land disputes](https://mediacentre.go.ug/press-room/government-issues-new-guidelines-to-bring-order-to-land-disputes-across-uganda)
 
 **Correct as written?** yes / no
 
@@ -382,11 +401,11 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 ---
 
-### 16. Is the land outside wetlands, forest reserves and road reserves?
+### 16. Is the land outside wetlands, riverbanks, lakeshores, forest reserves, national parks and road reserves?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`protected_land`)
+Used for every land. **Critical: a problem here means "Stop".** Based on law. (`protected_land`)
 
-**Why:** You may not be able to build on protected land, and you could lose what you build.
+**Why:** You may not be able to build on protected land, and you could lose what you build. Having a title does not make it legal to build there.
 
 **How:**
 
@@ -398,7 +417,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 **If there is a problem:** Do not pay. Ask the responsible office for its answer in writing.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [National Environment Act, Cap 181](https://ulii.org/akn/ug/act/statute/1995/4/eng@2023-12-31); [Roads Act 2019](https://ulii.org/akn/ug/act/2019/16)
 
 **Correct as written?** yes / no
 
@@ -408,9 +427,9 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 ### 17. If the plot is for a home or a business, is it at least 450 square metres?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on law. (`plot_size`)
+Used for every land. **Critical: a problem here means "Stop".** Based on a government rule whose legal force is disputed. (`plot_size`)
 
-**Why:** A 2026 government circular reported a minimum of 450 square metres for residential and commercial plots. A smaller plot may not get its own title.
+**Why:** In December 2026 the Ministry of Lands said no new home or business plot may be smaller than 450 square metres (about 50 by 100 feet, or 11 decimals). A smaller new plot may not get its own title. Older plots with lawful permission are still valid.
 
 **How:**
 
@@ -422,7 +441,9 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 **If there is a problem:** Do not pay until the physical planner confirms in writing what is allowed.
 
-**Sources:** [Daily Monitor: Administrative Circular No. 2 of 2026](https://www.monitor.co.ug/uganda/news/national/govt-issues-new-guidelines-for-land-titling-use-11245578)
+**Only a warning, not "Stop":** The plot is smaller, but it already has its own title or lawful permission. Ask the physical planner to confirm in writing that the title or permission still counts.
+
+**Sources:** [Ministry of Lands: statement on Administrative Circular No. 02 of 2026](https://mediacentre.go.ug/press-room/press-statement-on-the-issuance-of-guidelines-for-the-subdivision-and-consolidation-of-land-in-uganda); [Physical Planning Act, Cap 142](https://ulii.org/akn/ug/act/2010/8/eng@2023-12-31); [Lubogo: open letter questioning Circular No. 02 of 2026](https://muwado.com/administrative-circular-no-02-of-2026-on-land-subdivision-and-consolidation-legal-weaknesses-practical-challenges-and-recommended-corrections/)
 
 **Correct as written?** yes / no
 
@@ -434,19 +455,20 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 Used for every land. **Critical: a problem here means "Stop".** Based on law. (`subdivision`)
 
-**Why:** The same 2026 circular reported that dividing land needs planning permission. Without it, you may not get a title for your part.
+**Why:** The Physical Planning Act says land may not be divided without permission. If it was, the sale can be void and you may not get a title.
 
 **How:**
 
 - Ask if this plot was part of a larger piece of land.
 - Ask to see the planning committee's permission, and add a photo of it.
+- Ask for the approved plan as well as the permission. Check that your plot and its road are on it.
 - If the land was never divided, choose Not applicable and write the reason.
 
 **Who to see:** The physical planning committee at the district or municipality.
 
 **If there is a problem:** Do not pay until the permission has been given and you have seen it.
 
-**Sources:** [Daily Monitor: Administrative Circular No. 2 of 2026](https://www.monitor.co.ug/uganda/news/national/govt-issues-new-guidelines-for-land-titling-use-11245578)
+**Sources:** [Physical Planning Act, Cap 142](https://ulii.org/akn/ug/act/2010/8/eng@2023-12-31); [Ministry of Lands: statement on Administrative Circular No. 02 of 2026](https://mediacentre.go.ug/press-room/press-statement-on-the-issuance-of-guidelines-for-the-subdivision-and-consolidation-of-land-in-uganda)
 
 **Correct as written?** yes / no
 
@@ -456,13 +478,13 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 ### 19. Has a registered surveyor opened the boundaries?
 
-Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on practice. (`boundary_survey`)
+Used for land with a title and a lease. **Critical: a problem here means "Stop".** Based on practice, not law. (`boundary_survey`)
 
 **Why:** The land you were shown may not be the land on the title. Only a survey can show this. A phone location cannot.
 
 **How:**
 
-- Choose your own registered surveyor.
+- Choose your own registered surveyor. Ask to see the surveyor's current licence.
 - Be there when the boundaries are opened, with the neighbours.
 - Add the surveyor's report here.
 
@@ -470,7 +492,7 @@ Used for land with a title and a lease. **Critical: a problem here means "Stop".
 
 **If there is a problem:** Do not pay until the difference on the ground has been explained and settled.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Survey Act](https://ulii.org/en/akn/ug/act/ord/1939/12/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -480,13 +502,14 @@ Used for land with a title and a lease. **Critical: a problem here means "Stop".
 
 ### 20. Has an advocate prepared or reviewed the sale agreement, with witnesses?
 
-Used for every land. **Critical: a problem here means "Stop".** Based on practice. (`written_agreement`)
+Used for every land. **Critical: a problem here means "Stop".** Based on law. (`written_agreement`)
 
-**Why:** The agreement is your main proof if something goes wrong.
+**Why:** The agreement is your main proof if something goes wrong. The agreement does not make you the owner of titled land. The transfer must also be registered.
 
 **How:**
 
 - Choose your own advocate, not the seller's.
+- Do not pay a broker to write the agreement. Only an advocate may do this for a fee.
 - Check that the agreement describes the land, the price and what happens if the sale fails.
 - Sign with witnesses from both sides, and keep an original copy.
 - Pay in a way that leaves a record.
@@ -495,7 +518,32 @@ Used for every land. **Critical: a problem here means "Stop".** Based on practic
 
 **If there is a problem:** Do not sign or pay until your advocate is satisfied.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Contracts Act, Cap 284](https://ulii.org/en/akn/ug/act/2010/7/eng@2023-12-31); [Advocates Act, Cap 295](https://ulii.org/akn/ug/act/1970/22/eng@2023-12-31); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
+### 21. Are you a citizen of Uganda?
+
+Used for every land. **Critical: a problem here means "Stop".** Based on law. (`buyer_citizenship`)
+
+**Why:** If you are not, you cannot own mailo or freehold land. You can only take a lease, for up to 99 years (Land Act, Cap 236, section 41).
+
+**How:**
+
+- If you are a citizen, choose Checked OK. Your answer is enough: do not add your ID or passport.
+- If you have taken another citizenship, ask an advocate if you are still a citizen of Uganda.
+- If a company is buying, ask an advocate if it counts as a non-citizen. This depends on who controls it.
+- If you are buying for someone else, answer for the person who will own the land.
+
+**Who to see:** An advocate, if you are not sure.
+
+**If there is a problem:** Do not pay. Ask an advocate about a lease first.
+
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Constitution, article 237](https://www.uggovagent.ug/constitution/article-237)
 
 **Correct as written?** yes / no
 
@@ -511,7 +559,9 @@ The five things people sell, and how to tell which one it is.
 
 **Title on mailo or freehold land**
 
-The seller is the registered owner and holds a title. The land has no end date.
+The seller is the registered owner and holds a title. Mailo has no end date. Freehold usually has none, but read the title for conditions.
+
+Only Ugandan citizens can own mailo or freehold land.
 
 Mailo land is common in central Uganda. Other people may have rights to live on it, so always check who is there.
 
@@ -519,15 +569,17 @@ Mailo land is common in central Uganda. Other people may have rights to live on 
 
 The seller lives on or uses land that someone else holds the title to. You are buying the right to occupy, not the title.
 
-The registered owner matters as much as the seller. You need the owner's written consent.
+The registered owner matters as much as the seller. You need the owner's written consent, and the seller must offer it to the registered owner first.
 
 **Lease**
 
 The seller holds the land for a fixed number of years. Ask how many are left, and what rent is due.
 
+A non-citizen can lease land for up to 99 years.
+
 **Customary land**
 
-The land is held under the customs of a family or clan. There is often no title. Some people have a Certificate of Customary Ownership (CCO).
+The land is held under the customs of a family or clan. There is often no title. Some people have a Certificate of Customary Ownership (CCO). If there is a certificate, the sale must be registered with the recorder.
 
 The people who must agree may be more than the person selling.
 
@@ -538,7 +590,7 @@ The people who must agree may be more than the person selling.
 - If there is no title at all, ask the LC1 how the land is held.
 - If you still do not know, ask an advocate before you go further.
 
-**Sources:** [Land Act, Cap 236](https://media.ulii.org/media/legislation/111703/source_file/b7f68ebe63ab0f71/1998-16.pdf)
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Constitution, article 237](https://www.uggovagent.ug/constitution/article-237)
 
 **Correct as written?** yes / no
 
@@ -554,12 +606,12 @@ Search the land registry through UgNLIS, the government's land portal.
 
 - The title details: volume and folio, or county, block and plot. Ask the seller for them.
 - A phone or computer, and a way to pay.
-- The Ministry of Lands says each search costs UGX 10,000. Check the price on the portal before you pay.
+- The Ministry of Lands says each search on the portal costs UGX 10,000. The search letter may have a different price. Check before you pay. Search credits are not refunded.
 
 **Steps**
 
 - Open the official portal, or the UgNLIS app from the Ministry of Lands.
-- Create your own account, or sign in. LandTracker never needs your UgNLIS password.
+- Create your own account, or sign in. Ttaka never needs your UgNLIS password.
 - Pay the search fee as the portal explains.
 - Choose Search letter and enter the title details.
 - Save the letter on your phone.
@@ -579,7 +631,7 @@ The portal copies its records once a day, and there can be delays.
 
 It does not show who lives on the land, or whether a spouse agreed to the sale. Do the other checks too.
 
-**Sources:** [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf); [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public); [What a search letter does not show](https://globallawexperts.com/how-to-check-land-title-in-uganda-online/)
+**Sources:** [Ministry of Lands: how to search on UgNLIS](https://mlhud.go.ug/wp-content/uploads/2025/06/UgNlis-Poster-2.pdf); [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -600,6 +652,8 @@ What to do before, during and after a visit.
 **On the land**
 
 - Walk the whole boundary, not only the road side.
+- Look for a road that a vehicle can use.
+- Look for water, papyrus, a river or a lake within about 100 metres.
 - Take photos in the app. It works without internet.
 - Save the location while you are standing there.
 - Speak to the neighbours without the seller, if you can.
@@ -608,6 +662,7 @@ What to do before, during and after a visit.
 
 - Fill in the checks the same day.
 - Do not let anyone rush you into paying a deposit.
+- Do not visit or survey land that is in dispute without asking your advocate.
 
 **Sources:** [UgNLIS public portal](https://ugnlis.mlhud.go.ug/public)
 
@@ -617,14 +672,28 @@ What to do before, during and after a visit.
 
 ---
 
-## What people agree to when they sign up (2026-12-24)
+## What people agree to when they sign up (2026-12-25)
 
-- We store what you add to your land files: details of the land, photos, documents, and the people you record.
-- We use it only to run LandTracker for you. We do not sell it or show it to other users.
-- Your files are private. Someone else can see a report only if you share it, and you can cancel it.
-- The information is stored on servers in Ireland, outside Uganda.
-- Add only what you need about other people. They have not signed up.
-- You can download everything or delete your account at any time in Settings.
+Square brackets are facts the company must supply.
+
+- Ttaka is run by [legal name], [address]. Contact us about your data at [email or phone].
+- We store what you add: your account details, details of the land, its location, photos, documents, and the people you record.
+- You must give your name and contact details to have an account. Everything else is your choice, but a check may stay incomplete without it.
+- We use your information only to run Ttaka for you. We never sell it.
+- If you are buying, your files are private. Someone else can see a report only if you share it, and you can cancel it.
+- If you list land for sale, buyers will see parts of what you add. The seller agreement explains which parts.
+- Companies that host our service handle your information for us: [names].
+- We keep your files until you delete them or close your account. We keep sellers' ID records for longer when the law says we must.
+- You can see, correct, download or delete your information in Settings. You can also complain to the Personal Data Protection Office.
+- Add only what you need about other people, and tell them you have done so. Do not add details of children.
+- You must be 18 or older to use Ttaka.
+
+Two boxes, both empty at first:
+
+- I agree to Ttaka using my information as described above.
+- I agree to my information being stored in Ireland, outside Uganda.
+
+**Sources:** [Data Protection and Privacy Act, Cap 97](https://ulii.org/akn/ug/act/2019/9/eng@2023-12-31); [Data Protection and Privacy Regulations 2021](https://www.dataguidance.com/sites/default/files/uganda_data_protection_regulations_small.pdf)
 
 **Is this enough for consent under the Data Protection and Privacy Act, including storage outside Uganda?** yes / no
 
@@ -632,19 +701,42 @@ What to do before, during and after a visit.
 
 ---
 
-## What sellers agree to (draft-1)
+## What users send to the people they record
 
-A draft. Please write the real agreement, including commission, refunds, complaints and how to appeal when a listing is removed.
+A draft written for the app, not taken from the draft answers. The app does not show this one yet. Square brackets are facts the company must supply.
 
-- You own this land, or you have written authority to sell it.
-- What you have shown is true, and you will tell us at once if anything changes.
-- Buyers can see your answers, your photos, the price, the size and the general area.
-- A buyer whose visit you accept can also see the exact place and your papers. Buyers never see your ID.
-- A person reviews your listing. We may send it back, pause it or remove it, and we will tell you why.
-- You will not ask for a deposit before the buyer's checks are done.
-- The buyer pays you outside LandTracker. We never hold the price of the land.
+Hello. I am checking a piece of land before a sale, and I have recorded your name, how you are connected to the land and, if you gave it, your phone number. I keep this in Ttaka, an app run by [legal name], [address]. It is stored in Ireland, outside Uganda, until I delete it or close my account. Someone else can see it only if I share a report. You can ask me to show, correct or delete what I wrote about you. You can also contact Ttaka at [email or phone], or complain to the Personal Data Protection Office.
 
-**Sources:** **None. Please give one, or say that this is practice and not law.**
+**Sources:** [Data Protection and Privacy Act, Cap 97](https://ulii.org/akn/ug/act/2019/9/eng@2023-12-31)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
+## What sellers agree to (draft-2)
+
+A draft. Square brackets are business decisions that nobody has made yet.
+
+- Your right to sell. You own this land or right to land, or you have written authority to sell it. If the owner has died, you have the court document and the family's written consent.
+- Consents. You will get every consent the law requires before you accept payment. This includes your spouse, co-owners, the registered owner of a kibanja, tenants with the right to a first offer, and the family or clan.
+- Truth. What you have shown is true and complete. You will tell us within [2] days if anything changes. This includes a dispute, loan, caveat or other sale.
+- What buyers see. Buyers see your answers, photos, price, size and general area. A buyer whose visit you accept also sees the exact place and your papers. Buyers never see your ID in the app. A buyer may ask to see it when you meet.
+- Your ID. We check your ID and keep a record of it. We may have to keep it for at least ten years after our dealings end, and give it to the authorities when the law requires.
+- Review. A person reviews your listing. We may send it back, pause it or remove it. We will tell you why in writing unless the law stops us.
+- What our review means. A listing on Ttaka is not a promise that the land is safe or that you own it. You may not tell buyers that it is.
+- Deposits. You will not ask for or accept a deposit before the buyer's checks are done.
+- Payment for the land. The buyer pays you outside Ttaka. We never hold the price of the land.
+- Commission. You pay us [rate]% of the final price, or [fixed amount], including any tax. It is due within [14] days after [the transfer is registered / the agreement is signed]. Nothing is due if the sale does not happen.
+- Refunds. If the sale is cancelled by a court or fails because of a legal problem with the land, we refund the commission within [30] days, unless [exception].
+- Sale agreement. We do not write sale agreements. You and the buyer should each use your own advocate.
+- Complaints. Write to [contact]. We reply within [7] days and decide within [21] days.
+- Appeals. If we remove your listing, you may appeal within [14] days. Someone who did not make the first decision will look at it and reply within [14] days.
+- Ending this agreement. You can remove your listing at any time. Commission is still due if you sell to a buyer we introduced within [6] months.
+- Law. The law of Uganda applies. Disputes go first to [mediation], then to the courts of Uganda.
+
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Contracts Act, Cap 284](https://ulii.org/en/akn/ug/act/2010/7/eng@2023-12-31); [Advocates Act, Cap 295](https://ulii.org/akn/ug/act/1970/22/eng@2023-12-31)
 
 **Correct as written?** yes / no
 
@@ -654,7 +746,14 @@ A draft. Please write the real agreement, including commission, refunds, complai
 
 ## Questions
 
-- Does bringing buyers and sellers together and earning commission make LandTracker a real estate agent? Must it register with the Financial Intelligence Authority before the first commission?
-- Has the Real Estate Bill become law, and does LandTracker need a licence to be paid?
+- Plot size: can a Ministry circular set a binding minimum of 450 square metres? Is it right to stop a buyer of a new, smaller plot, and only to warn when the plot already has a title or lawful permission?
+- How old may a search letter be? The app warns after 14 days.
+- Should the app say "licensed surveyor", as the Survey Act does, or "registered surveyor"?
+- Has the July 2026 notice that stopped LC1 chairpersons witnessing land deals ended?
+- Citizenship: what should the app tell a non-citizen who is taking a lease of 99 years or less, or buying a kibanja or customary land? Today the answer is always "Stop".
+- Three points have no check of their own: a road that a vehicle can use, a kibanja left unused for three years or more, and registering the transfer after payment. Should they?
+- Has Mary Sentamu v Mwedde been appealed?
+- Does bringing buyers and sellers together and earning commission make Ttaka a real estate agent? Must it register with the Financial Intelligence Authority before the first commission?
+- Has the Real Estate Bill become law, and does Ttaka need a licence to be paid?
 - How long must records of a seller's ID be kept, and how long may they be kept?
 - When a buyer skips the checks, may the same amount go to a fund that pays for searches for people who cannot afford them? How should it be set up?

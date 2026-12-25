@@ -80,6 +80,7 @@ function Details({ listing }: { listing: Listing }) {
                         <Row key={fact} icon="document-text-outline" label={fact} />
                     ))}
                     {checkNames(t("listing.open"), "todo", checks.filter((check) => check.status === "todo"), t("listing.openHelp"))}
+                    {checkNames(t("listing.warning"), "warning", checks.filter((check) => check.status === "warning"))}
                     {checkNames(t("listing.told"), "no_proof", checks.filter((check) => check.status === "ok" && !check.has_proof))}
                     {checkNames(t("listing.done"), "ok", checks.filter((check) => check.status === "ok" && check.has_proof))}
                     {checkNames(t("listing.na"), "not_applicable", checks.filter((check) => check.status === "not_applicable"))}

@@ -12,7 +12,7 @@ answers as (
     left join public.check_results c on c.land_file_id = f.id and c.check_id = r.id
 ),
 results as (
-    select id, bool_and(status in ('ok', 'not_applicable')) as complete, bool_or(status = 'problem') as problem, bool_and(status <> 'todo') as answered
+    select id, bool_and(status in ('ok', 'warning', 'not_applicable')) as complete, bool_or(status = 'problem') as problem, bool_and(status <> 'todo') as answered
     from answers group by id
 )
 select

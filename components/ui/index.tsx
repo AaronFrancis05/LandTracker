@@ -350,6 +350,7 @@ export const statusLook: Record<DisplayStatus, { icon: IconName; color: Color; t
     todo: { icon: "ellipse-outline", color: "mutedForeground", text: "text-muted-foreground" },
     ok: { icon: "checkmark-circle", color: "success", text: "text-success" },
     no_proof: { icon: "chatbubble-ellipses", color: "warning", text: "text-warning" },
+    warning: { icon: "alert-circle", color: "warning", text: "text-warning" },
     problem: { icon: "warning", color: "destructive", text: "text-destructive" },
     not_applicable: { icon: "remove-circle", color: "mutedForeground", text: "text-muted-foreground" },
 };

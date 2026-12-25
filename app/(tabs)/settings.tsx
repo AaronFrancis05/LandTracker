@@ -31,7 +31,7 @@ export default function Settings() {
 
     const download = async () => {
         const json = JSON.stringify(await exportMyData(), null, 2);
-        await shareText(`landtracker-${today()}.json`, json, "application/json");
+        await shareText(`ttaka-${today()}.json`, json, "application/json");
     };
     const askWithdraw = async () => {
         if (await confirm(t("settings.withdrawConfirm"), t("settings.withdraw"))) await withdrawConsent();

@@ -31,9 +31,10 @@ export function effectiveStatus(answer: CheckAnswer | undefined): CheckStatus {
 
 export function fileResult(rules: readonly CheckRule[], land: LandType, answers: readonly CheckAnswer[]): FileResult {
     const byId = new Map(answers.map((answer) => [answer.checkId, answer]));
-    const critical = applicableRules(rules, land).filter((rule) => rule.critical);
-    const withStatus = (status: CheckStatus) =>
-        critical.filter((rule) => effectiveStatus(byId.get(rule.id)) === status).map((rule) => rule.id);
+    const applicable = applicableRules(rules, land);
+    const critical = applicable.filter((rule) => rule.critical);
+    const withStatus = (status: CheckStatus, among = critical) =>
+        among.filter((rule) => effectiveStatus(byId.get(rule.id)) === status).map((rule) => rule.id);
 
     const problems = withStatus("problem");
     if (problems.length > 0) return { kind: "stop", problems };
@@ -42,7 +43,7 @@ export function fileResult(rules: readonly CheckRule[], land: LandType, answers:
     const typeSettled = isSettled(land);
     if (left.length > 0 || !typeSettled) return { kind: "not_ready", left, typeSettled };
 
-    return { kind: "complete" };
+    return { kind: "complete", warnings: withStatus("warning", applicable) };
 }
 
 export type DisplayStatus = CheckStatus | "no_proof";

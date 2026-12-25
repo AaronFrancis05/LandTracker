@@ -2,7 +2,7 @@ import * as Network from "expo-network";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState } from "react-native";
 
-import { CONSENT_VERSION } from "@/content/consent";
+import { consent as consentText } from "@/content/consent";
 import { setLanguage as setTextLanguage, type Language } from "@/i18n";
 import { deleteAllLocalCopies } from "@/lib/files";
 import { remote } from "@/lib/remote";
@@ -79,7 +79,7 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
 function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     // The last signed-in user is remembered, because the session cannot be renewed without internet.
     const [user, setUser] = useState<User | null>(() => store.meta<User>("user") ?? null);
-    const [hasConsent, setHasConsent] = useState(() => store.meta<string>("consent") === CONSENT_VERSION);
+    const [hasConsent, setHasConsent] = useState(() => store.meta<string>("consent") === consentText.version);
     const [language, setLanguageState] = useState<Language>(() => store.meta<Language>("language") ?? "en");
     const [syncState, setSyncState] = useState<SyncState>("idle");
     const [features, setFeatures] = useState<Features>(() => store.meta<Features>("features") ?? ALL_OFF);
@@ -105,7 +105,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     }, [store]);
 
     const syncNow = useCallback(async () => {
-        if (!isBackendConfigured || !store.meta("user") || store.meta("consent") !== CONSENT_VERSION) return;
+        if (!isBackendConfigured || !store.meta("user") || store.meta("consent") !== consentText.version) return;
         running.current ??= runSync()
             .catch(() => setSyncState("error"))
             .finally(() => {
@@ -141,11 +141,11 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
                 const consent = await supabase
                     .from("consents")
                     .select("id")
-                    .eq("text_version", CONSENT_VERSION)
+                    .eq("text_version", consentText.version)
                     .is("withdrawn_at", null)
                     .limit(1);
                 if (consent.data?.length) {
-                    await store.setMeta("consent", CONSENT_VERSION);
+                    await store.setMeta("consent", consentText.version);
                     setHasConsent(true);
                 }
                 setUser(next);
@@ -193,9 +193,9 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
             },
             async giveConsent() {
                 if (!user) return;
-                const { error } = await supabase.from("consents").insert({ user_id: user.id, text_version: CONSENT_VERSION });
+                const { error } = await supabase.from("consents").insert({ user_id: user.id, text_version: consentText.version });
                 if (error) throw new Error(error.message);
-                await store.setMeta("consent", CONSENT_VERSION);
+                await store.setMeta("consent", consentText.version);
                 setHasConsent(true);
             },
             async withdrawConsent() {

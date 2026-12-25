@@ -4,10 +4,11 @@ import { customaryChecks } from "./customary.ts";
 import { registeredChecks } from "./registered.ts";
 
 /** Raise this, and the check's own version, whenever the meaning of a check changes. */
-export const CONTENT_VERSION = 1;
+export const CONTENT_VERSION = 2;
 
-/** In the order people should do them: papers and people first, then the visit, then the agreement. */
+/** In the order people should do them: the buyer, papers and people first, then the visit, then the agreement. */
 const ORDER = [
+    "buyer_citizenship",
     "seller_identity",
     "authority_to_sell",
     "registry_search",

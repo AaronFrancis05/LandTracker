@@ -1,10 +1,10 @@
-# LandTracker
+# Ttaka
 
-LandTracker helps people in Uganda check land before they pay for it. Each piece of land gets one land file: the type of ownership, the people involved, the documents, the checks, and a plain result that can be shared.
+Ttaka helps people in Uganda check land before they pay for it. Each piece of land gets one land file: the type of ownership, the people involved, the documents, the checks, and a plain result that can be shared.
 
-LandTracker is not the land registry and cannot guarantee ownership. It shows what was checked, by whom, and when.
+Ttaka is not the land registry and cannot guarantee ownership. It shows what was checked, by whom, and when.
 
-**Status:** land files, checks, offline saving, reports and sharing work. The marketplace, commission and Growth Map are built and switched off (`app_settings` in the database). An advocate has not reviewed the legal text yet, so the live app hides it. Nothing has been tested on a real phone yet.
+**Status:** land files, checks, offline saving, reports and sharing work. The marketplace, commission and Growth Map are built and switched off (`app_settings` in the database). The app was called LandTracker until December 2026. The folder, the saved data and the database keep the old name inside. An advocate has not reviewed the legal text yet, so the app labels it as a draft. `SHOW_DRAFTS` in `lib/content.ts` hides it again. Nothing has been tested on a real phone yet.
 
 What people still have to do is in [review/PILOT.md](review/PILOT.md).
 

@@ -1,16 +1,17 @@
 {
   "expo": {
-    "name": "LandTracker",
-    "slug": "landtracker",
+    "name": "Ttaka",
+    "slug": "ttaka",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "landtracker",
+    "scheme": "ttaka",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.ttaka.app",
       "adaptiveIcon": {
         "backgroundColor": "#0f4c3a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -49,15 +50,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "LandTracker needs your photos so you can add one as proof.",
-          "cameraPermission": "LandTracker needs the camera so you can take photos as proof.",
+          "photosPermission": "Ttaka needs your photos so you can add one as proof.",
+          "cameraPermission": "Ttaka needs the camera so you can take photos as proof.",
           "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "LandTracker saves where the land is, only when you ask it to."
+          "locationWhenInUsePermission": "Ttaka saves where the land is, only when you ask it to."
         }
       ],
       "expo-secure-store"

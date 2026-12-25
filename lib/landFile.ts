@@ -37,7 +37,7 @@ export interface CheckLine {
 export interface FileSummary {
     result: FileResult;
     lines: CheckLine[];
-    counts: { ok: number; noProof: number; problem: number; todo: number };
+    counts: { ok: number; noProof: number; warning: number; problem: number; todo: number };
     /** The first critical check still to do, or null. */
     next: CheckLine | null;
 }
@@ -54,7 +54,7 @@ export function summarize(land: LandType, saved: SavedAnswer[], proofFor: Readon
     return {
         result: fileResult(checks, land, answers),
         lines,
-        counts: { ok: count("ok", "not_applicable"), noProof: count("no_proof"), problem: count("problem"), todo: count("todo") },
+        counts: { ok: count("ok", "not_applicable"), noProof: count("no_proof"), warning: count("warning"), problem: count("problem"), todo: count("todo") },
         next: lines.find((line) => line.status === "todo" && line.check.critical) ?? null,
     };
 }
@@ -62,13 +62,20 @@ export function summarize(land: LandType, saved: SavedAnswer[], proofFor: Readon
 export const proofIds = (documents: { check_id: string | null }[]) =>
     new Set(documents.flatMap((doc) => (doc.check_id ? [doc.check_id] : [])));
 
-export function resultText(result: FileResult): { title: string; body: string } {
-    if (result.kind === "stop") return { title: t("result.stop"), body: t("result.stopBody") };
-    if (result.kind === "complete") return { title: t("result.complete"), body: t("app.notGuarantee") };
+/** How a result is shown. "careful" is complete, with warnings to act on. */
+export type ResultLook = FileResult["kind"] | "careful";
+
+export function resultText(result: FileResult): { look: ResultLook; title: string; body: string } {
+    if (result.kind === "stop") return { look: "stop", title: t("result.stop"), body: t("result.stopBody") };
+    if (result.kind === "complete") {
+        return result.warnings.length > 0
+            ? { look: "careful", title: t("result.careful"), body: t("result.carefulBody") }
+            : { look: "complete", title: t("result.complete"), body: t("app.notGuarantee") };
+    }
     const count = result.left.length;
     const title =
         count === 0 ? t("result.notReadyType") : count === 1 ? t("result.notReadyOne") : t("result.notReady", { count });
-    return { title, body: t("result.notReadyBody") };
+    return { look: "not_ready", title, body: t("result.notReadyBody") };
 }
 
 type PlaceParts = Partial<Pick<LandFile, "village" | "parish" | "subcounty" | "county" | "district">>;

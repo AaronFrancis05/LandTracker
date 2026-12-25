@@ -1,9 +1,9 @@
 import { isReviewed, type Reviewable } from "@/content/types";
 
 /**
- * Draft legal text is visible while developing, or when a test build asks for it.
- * The live app shows only what an advocate has reviewed.
+ * Aaron decided on 25 December 2026 to show the draft legal text, labelled as a draft, before an
+ * advocate has reviewed it. Set this to false to hide everything that has no reviewer.
  */
-export const showDrafts = __DEV__ || process.env.EXPO_PUBLIC_SHOW_DRAFT_CONTENT === "true";
+const SHOW_DRAFTS: boolean = true;
 
-export const isVisible = (item: Reviewable) => showDrafts || isReviewed(item);
+export const isVisible = (item: Reviewable) => SHOW_DRAFTS || isReviewed(item);

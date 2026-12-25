@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
 import { formatDate } from "@/lib/format";
-import { checkName, numbersText, placeText, proofIds, resultText, summarize } from "@/lib/landFile";
+import { checkName, numbersText, placeText, proofIds, resultText, summarize, type ResultLook } from "@/lib/landFile";
 import type { CheckResult, LandDocument, LandFile, Relation } from "@/lib/store/types";
 
 /** The frozen copy made by create_report() in the database. */
@@ -15,7 +15,7 @@ export interface ReportSnapshot {
 export interface ReportView {
     title: string;
     madeOn: string;
-    resultKind: "stop" | "not_ready" | "complete";
+    resultLook: ResultLook;
     resultTitle: string;
     resultBody: string;
     /** Always shown, whatever the result. */
@@ -28,6 +28,7 @@ export interface ReportView {
 
 const SECTIONS: { status: DisplayStatus; title: Parameters<typeof t>[0] }[] = [
     { status: "problem", title: "report.sectionProblem" },
+    { status: "warning", title: "report.sectionWarning" },
     { status: "todo", title: "report.sectionTodo" },
     { status: "no_proof", title: "report.sectionTold" },
     { status: "ok", title: "report.sectionOk" },
@@ -60,7 +61,7 @@ export function buildReport({ file, checks, documents, people }: ReportSnapshot,
     return {
         title: file.title,
         madeOn: t("report.madeOn", { date: formatDate(createdAt) }),
-        resultKind: result.kind,
+        resultLook: text.look,
         resultTitle: text.title,
         resultBody: text.body,
         notice: t("app.notGuarantee"),

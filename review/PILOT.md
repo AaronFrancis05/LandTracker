@@ -5,10 +5,11 @@ The app is built. These steps need people. The full reasons are in [HANDOVER.md]
 ## Before anyone uses it
 
 - [ ] Choose the pilot area and the advocate.
-- [ ] Send the advocate [ADVOCATE.md](ADVOCATE.md). For each approved item, set `reviewedBy` and `reviewedOn` in `content/`. The live app then shows it.
+- [ ] Send the advocate [ADVOCATE.md](ADVOCATE.md). For each approved item, set `reviewedBy` and `reviewedOn` in `content/`. The draft label then goes away.
+- [ ] Fill in the square brackets in the sign-up text (`content/consent.ts`): the company's legal name, address, contact, and the companies that host the service. Do this before real people sign up.
 - [ ] Register with the Personal Data Protection Office.
-- [ ] Give a Luganda translator [luganda.csv](luganda.csv). A person translates it, not a machine alone. Luganda appears in Settings when every line is done.
-- [ ] Choose the Android package name, then make a build and test it on a low-cost phone:
+- [ ] Give a Luganda translator [luganda.csv](luganda.csv). A person translates it, not a machine alone. Lines with a note can still change: translate those last. Luganda appears in Settings when every line is done.
+- [ ] Make a build (Android package `com.ttaka.app`) and test it on a low-cost phone:
   - [ ] sign in, sign out and sign in again
   - [ ] make a full land file in flight mode, with photos, then reconnect: nothing is lost
   - [ ] read the screens in bright sun
@@ -35,8 +36,8 @@ If people stop halfway, fix the checks. Do not add features.
 
 ## Before the first public listing
 
-- [ ] Written legal advice: is LandTracker a real estate agent, and must it register with the Financial Intelligence Authority? The questions are at the end of ADVOCATE.md.
-- [ ] The seller agreement, written by an advocate. Tax and invoices, checked by an accountant.
+- [ ] Written legal advice: is Ttaka a real estate agent, and must it register with the Financial Intelligence Authority? The questions are at the end of ADVOCATE.md.
+- [ ] The seller agreement, finished by an advocate. The square brackets in `content/seller-terms.ts` are business decisions: rate, time limits, refunds, contact. Tax and invoices, checked by an accountant.
 - [ ] Published terms, a complaints process and a way to appeal.
 - [ ] Who reviews listings, and how many a day. Set `role` to `reviewer` in `profiles` for each of them, by hand.
 - [ ] How long seller ID records are kept.

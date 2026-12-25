@@ -75,6 +75,9 @@ export default function Settings() {
                     </Group>
                 </Section>
             ) : null}
+            <Section title={t("about.title")}>
+                <Body>{t("about.notGovernment")}</Body>
+            </Section>
             {error ? <ErrorState message={t("common.offline")} /> : null}
         </Screen>
     );

@@ -238,6 +238,8 @@ export const en = {
     "growthSure.highWhy": "In the test on the past, areas like this were usually right.", "growthSure.mediumWhy": "In the test on the past, areas like this were often right, but not always.",
     "growthSure.lowWhy": "In the test on the past, areas like this were often wrong.",
 
+    "about.title": "About Ttaka",
+    "about.notGovernment": "Ttaka is a private app. It is not the land registry and not part of the government. Each check and guide shows where its information comes from.",
     "settings.title": "Settings", "settings.account": "Account", "settings.language": "Language", "settings.signedInAs": "Signed in as {email}",
     "settings.signOut": "Sign out", "settings.signOutConfirm": "Sign out and remove your land files from this phone? They stay saved online.",
     "settings.signOutUnsaved": "{count} changes are not saved online yet. If you sign out now, you will lose them.",

@@ -25,8 +25,8 @@ const answer = (item: Reviewable) => [
 const pack = [
     "# Ttaka: text for an advocate to review", "",
     "Made by `npm run review:pack`. Do not edit the wording here: write your changes under each item, and they will be made in the app.", "",
-    "Ttaka helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The live app hides the",
-    "checks, the guides, the seller agreement and the sign-up text until an advocate has approved them, and nobody can sign in before then.** Your name and the date appear beside each item you approve.", "",
+    "Ttaka helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The app already shows",
+    "these texts, with a label that says an advocate has not reviewed them.** Your name and the date appear beside each item you approve.", "",
     "The wording follows the document \"LandTracker legal review: draft answers for the advocate\". No advocate has signed that document. LandTracker is the old name of Ttaka.", "",
     "For each item, please say:", "", "1. Is it correct under Ugandan law today? Is anything missing or misleading?", "2. Which law or official document supports it?",
     "3. Is a check marked \"critical\" really one that should stop a buyer from paying?", "", "Name:", "", "Date:", "", "## The checks", "",
@@ -42,7 +42,7 @@ const pack = [
         ...answer(guide),
     ]),
     `## What people agree to when they sign up (${consent.version})`, "", "Square brackets are facts the company must supply.", "", ...lines(consent.en.points), "", "Two boxes, both empty at first:", "", ...lines(consent.en.agree), "", `**Sources:** ${sourcesOf(consent)}`, "", "**Is this enough for consent under the Data Protection and Privacy Act, including storage outside Uganda?** yes / no", "", "**Changes:**", "", "---", "",
-    "## What users send to the people they record", "", "A draft written for the app, not taken from the draft answers. Square brackets are facts the company must supply.", "", peopleNotice.en, "", ...answer(peopleNotice),
+    "## What users send to the people they record", "", "A draft written for the app, not taken from the draft answers. The app does not show this one yet. Square brackets are facts the company must supply.", "", peopleNotice.en, "", ...answer(peopleNotice),
     `## What sellers agree to (${sellerTerms.version})`, "", "A draft. Square brackets are business decisions that nobody has made yet.", "", ...lines(sellerTerms.en), "", ...answer(sellerTerms),
     "## Questions", "",
     ...lines([

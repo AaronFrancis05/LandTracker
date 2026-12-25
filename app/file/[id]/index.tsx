@@ -7,6 +7,7 @@ import { LandResult } from "@/components/LandResult";
 import { NotFound } from "@/components/NotFound";
 import { SyncStatus } from "@/components/SyncStatus";
 import { Body, Button, Card, Group, Heading, Notice, Row, Screen, Section } from "@/components/ui";
+import { isReviewed } from "@/content/types";
 import { t } from "@/i18n";
 import { isSettled } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -69,6 +70,7 @@ export default function LandFileScreen() {
                 </Section>
             ) : null}
             {hidden > 0 ? <Notice>{t("file.hiddenNote", { count: hidden })}</Notice> : null}
+            {summary.lines.some((line) => isVisible(line.check) && !isReviewed(line.check)) ? <Notice tone="warning">{t("file.draftNote")}</Notice> : null}
             <CheckList lines={summary.lines} onOpen={openCheck} />
             <Section title={t("file.more")}>
                 <Group>

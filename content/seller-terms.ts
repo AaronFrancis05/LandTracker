@@ -2,9 +2,9 @@ import { sources } from "./sources.ts";
 import type { Reviewable } from "./types.ts";
 
 /**
- * A draft. Square brackets are business decisions that nobody has made yet. An advocate must
- * finish the agreement, and nobody can send a listing until then: unreviewed text is hidden in
- * the live app. Change the version whenever the meaning changes.
+ * A draft, shown with a label that says so. Square brackets are business decisions that nobody has
+ * made yet: an advocate must finish the agreement before the marketplace is turned on. Change the
+ * version whenever the meaning changes.
  */
 export const sellerTerms: Reviewable & { version: string; en: string[]; lg?: string[] } = {
     version: "draft-2",

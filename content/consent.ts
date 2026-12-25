@@ -2,10 +2,9 @@ import { sources } from "./sources.ts";
 import type { Reviewable } from "./types.ts";
 
 /**
- * A draft. Square brackets are facts only the company can supply. Until an advocate has reviewed
- * the finished text it is hidden in the live app, and nobody can sign in, because we may not
- * collect personal information before telling people these things.
- * Change the version whenever the meaning changes. Everyone is then asked again.
+ * A draft, shown with a label that says so. Square brackets are facts only the company can supply:
+ * fill them in before real people sign up. Change the version whenever the meaning changes.
+ * Everyone is then asked again.
  */
 export const consent: Reviewable & { version: string; en: ConsentText; lg?: ConsentText } = {
     version: "2026-12-25",

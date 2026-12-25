@@ -105,7 +105,7 @@ export const en = {
     "file.unsureLink": "Help me find out",
     "file.delete": "Delete this land file",
     "file.deleteConfirm": "Delete this land file with its photos and history? You cannot undo this.",
-    "file.draftNote": "Draft guidance. An advocate has not reviewed it yet.",
+    "file.draftNote": "Draft guidance. An advocate has not reviewed it yet, so ask one before you pay.",
     "file.hiddenNote": "An advocate is still reviewing {count} checks. They count as not done.",
 
     "interest.title": "Land with a title",

@@ -2,8 +2,8 @@
 
 Made by `npm run review:pack`. Do not edit the wording here: write your changes under each item, and they will be made in the app.
 
-Ttaka helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The live app hides the
-checks, the guides, the seller agreement and the sign-up text until an advocate has approved them, and nobody can sign in before then.** Your name and the date appear beside each item you approve.
+Ttaka helps people in Uganda check land before they pay. It is not the land registry and never says that land is safe. **The app already shows
+these texts, with a label that says an advocate has not reviewed them.** Your name and the date appear beside each item you approve.
 
 The wording follows the document "LandTracker legal review: draft answers for the advocate". No advocate has signed that document. LandTracker is the old name of Ttaka.
 
@@ -703,7 +703,7 @@ Two boxes, both empty at first:
 
 ## What users send to the people they record
 
-A draft written for the app, not taken from the draft answers. Square brackets are facts the company must supply.
+A draft written for the app, not taken from the draft answers. The app does not show this one yet. Square brackets are facts the company must supply.
 
 Hello. I am checking a piece of land before a sale, and I have recorded your name, how you are connected to the land and, if you gave it, your phone number. I keep this in Ttaka, an app run by [legal name], [address]. It is stored in Ireland, outside Uganda, until I delete it or close my account. Someone else can see it only if I share a report. You can ask me to show, correct or delete what I wrote about you. You can also contact Ttaka at [email or phone], or complain to the Personal Data Protection Office.
 

@@ -5,8 +5,8 @@ The app is built. These steps need people. The full reasons are in [HANDOVER.md]
 ## Before anyone uses it
 
 - [ ] Choose the pilot area and the advocate.
-- [ ] Send the advocate [ADVOCATE.md](ADVOCATE.md). For each approved item, set `reviewedBy` and `reviewedOn` in `content/`. The live app then shows it.
-- [ ] Fill in the square brackets in the sign-up text (`content/consent.ts`): the company's legal name, address, contact, and the companies that host the service. Nobody can sign in to the live app until the text is approved.
+- [ ] Send the advocate [ADVOCATE.md](ADVOCATE.md). For each approved item, set `reviewedBy` and `reviewedOn` in `content/`. The draft label then goes away.
+- [ ] Fill in the square brackets in the sign-up text (`content/consent.ts`): the company's legal name, address, contact, and the companies that host the service. Do this before real people sign up.
 - [ ] Register with the Personal Data Protection Office.
 - [ ] Give a Luganda translator [luganda.csv](luganda.csv). A person translates it, not a machine alone. Lines with a note can still change: translate those last. Luganda appears in Settings when every line is done.
 - [ ] Make a build (Android package `com.ttaka.app`) and test it on a low-cost phone:

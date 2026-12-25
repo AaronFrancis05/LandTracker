@@ -3,8 +3,8 @@ import type { Reviewable } from "./types.ts";
 
 /**
  * A draft. What a user can send to somebody they recorded in a file, because the law says that
- * person must be told. Square brackets are facts only the company can supply. Hidden in the live
- * app until an advocate has reviewed it.
+ * person must be told. Square brackets are facts only the company can supply. It stays hidden
+ * until an advocate has reviewed it, because it is sent to people outside the app.
  */
 export const peopleNotice: Reviewable & { en: string; lg?: string } = {
     sources: [sources.dataAct],

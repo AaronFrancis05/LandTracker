@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { Linking, View } from "react-native";
 
-import { Sources, Steps } from "@/components/Sources";
+import { DraftNote, Sources, Steps } from "@/components/Sources";
 import { Body, Button, ErrorState, Heading, Screen } from "@/components/ui";
 import { guideById } from "@/content/guides";
 import { localized, t } from "@/i18n";
@@ -21,6 +21,7 @@ export default function Guide() {
     const { link } = guide;
     return (
         <Screen back title={text.title}>
+            <DraftNote item={guide} />
             {text.sections.map((section) => (
                 <View key={section.heading} className="gap-3">
                     <Heading>{section.heading}</Heading>

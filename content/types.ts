@@ -5,7 +5,7 @@ export interface Source {
     url: string;
 }
 
-/** Legal content is hidden in the live app until an advocate has reviewed it. */
+/** Legal content is labelled as a draft until an advocate has reviewed it. See lib/content.ts. */
 export interface Reviewable {
     sources: Source[];
     /** The advocate's name, or null while this is a draft. */

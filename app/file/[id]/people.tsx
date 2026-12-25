@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, Small, TextField } from "@/components/ui";
+import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, TextField } from "@/components/ui";
 import { peopleNotice } from "@/content/people-notice";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
-import { isVisible } from "@/lib/content";
 import { newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import { RELATIONS, type Person, type Relation } from "@/lib/store/types";
@@ -83,7 +82,7 @@ export default function People() {
                     <TextField label={t("people.note")} optional multiline maxLength={500} value={form.note} onChangeText={(note) => setForm({ ...form, note })} />
                 </View>
             ) : null}
-            {land.people.length > 0 && !form && isVisible(peopleNotice) ? <TellThem /> : null}
+            {land.people.length > 0 && !form && isReviewed(peopleNotice) ? <TellThem /> : null}
             {error ? <ErrorState /> : null}
         </Screen>
     );
@@ -106,7 +105,6 @@ function TellThem() {
             <Group>
                 <View className="gap-2 p-4">
                     <Body>{message}</Body>
-                    {isReviewed(peopleNotice) ? null : <Small>{t("consent.draft")}</Small>}
                 </View>
                 <Row icon="share-outline" label={t("people.tellShare")} disabled={busy} onPress={() => void run(share)} />
             </Group>

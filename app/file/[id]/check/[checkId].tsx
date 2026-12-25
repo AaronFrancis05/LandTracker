@@ -6,7 +6,7 @@ import { DateField } from "@/components/DateField";
 import { FromSeller } from "@/components/market/FromSeller";
 import { NotFound } from "@/components/NotFound";
 import { ProofList } from "@/components/ProofList";
-import { Sources, Steps } from "@/components/Sources";
+import { DraftNote, Sources, Steps } from "@/components/Sources";
 import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, Heading, Notice, Screen, Section, Small, StatusLabel, statusLook, TextField } from "@/components/ui";
 import { checkById } from "@/content/checks";
 import type { CheckContent } from "@/content/types";
@@ -44,6 +44,7 @@ export default function CheckScreen() {
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
             {saved?.status === "warning" && text.warning ? <Notice tone="warning">{text.warning.then}</Notice> : null}
+            <DraftNote item={check} />
             <Section title={t("check.how")}>
                 <Steps steps={text.howTo} />
             </Section>

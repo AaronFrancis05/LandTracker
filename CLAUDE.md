@@ -10,7 +10,8 @@ The full plan is in HANDOVER.md. Work on one phase at a time.
 2. Ttaka is not the land registry. Do not scrape UgNLIS, automate its login,
    or store anyone's UgNLIS password.
 3. Never invent a law, fee, notice period or office. Legal content lives in
-   `content/` with a source, a review date and a reviewer. Unreviewed = not shown.
+   `content/` with a source, a review date and a reviewer. Unreviewed text is
+   shown only with a label that says an advocate has not reviewed it (Aaron, 25 Dec 2026).
 4. Land files are private by default. The only public view is a listing the seller chose
    to publish, and it shows an approximate area. No search of people or owners.
 5. Never ask buyers for a National ID. Seller ID (Phase 5 only) sits in separate,

@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 
 import { consent as consentText } from "@/content/consent";
 import { setLanguage as setTextLanguage, type Language } from "@/i18n";
+import { canAgree } from "@/lib/content";
 import { deleteAllLocalCopies } from "@/lib/files";
 import { remote } from "@/lib/remote";
 import { deviceStore } from "@/lib/store/deviceStore";
@@ -192,7 +193,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
                 if (user) await supabase.from("profiles").update({ language: next }).eq("id", user.id);
             },
             async giveConsent() {
-                if (!user) return;
+                if (!user || !canAgree) return;
                 const { error } = await supabase.from("consents").insert({ user_id: user.id, text_version: consentText.version });
                 if (error) throw new Error(error.message);
                 await store.setMeta("consent", consentText.version);

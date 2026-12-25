@@ -212,7 +212,7 @@ Used for a kibanja. **Critical: a problem here means "Stop".** Based on law. (`g
 
 **If there is a problem:** Do not pay if the owner says the seller is not a tenant or has started to end the tenancy. Ask an advocate.
 
-**Only a warning, not "Stop":** Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant. Ask the registered owner in writing how much is owed.
+**Only a warning, not "Stop":** Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant and has not started to end the tenancy. Ask the registered owner in writing how much is owed.
 
 **Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Land Regulations 2004](https://mlhud.go.ug/wp-content/uploads/2019/03/The-Land-Regulations-2004.pdf)
 
@@ -672,19 +672,19 @@ What to do before, during and after a visit.
 
 ---
 
-## What people agree to when they sign up (2026-12-25)
+## What people agree to when they sign up (2026-12-25.2)
 
 Square brackets are facts the company must supply.
 
 - Ttaka is run by [legal name], [address]. Contact us about your data at [email or phone].
 - We store what you add: your account details, details of the land, its location, photos, documents, and the people you record.
-- You must give your name and contact details to have an account. Everything else is your choice, but a check may stay incomplete without it.
+- You must give an email address to have an account. Everything else is your choice, but a check may stay incomplete without it.
 - We use your information only to run Ttaka for you. We never sell it.
 - If you are buying, your files are private. Someone else can see a report only if you share it, and you can cancel it.
 - If you list land for sale, buyers will see parts of what you add. The seller agreement explains which parts.
 - Companies that host our service handle your information for us: [names].
 - We keep your files until you delete them or close your account. We keep sellers' ID records for longer when the law says we must.
-- You can see, correct, download or delete your information in Settings. You can also complain to the Personal Data Protection Office.
+- You can download or delete your information in Settings. To correct a land file, open it and change it. To correct anything else, contact us. You can also complain to the Personal Data Protection Office.
 - Add only what you need about other people, and tell them you have done so. Do not add details of children.
 - You must be 18 or older to use Ttaka.
 

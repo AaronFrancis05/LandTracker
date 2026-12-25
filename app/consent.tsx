@@ -6,7 +6,7 @@ import { Button, Card, ErrorState, Group, Notice, Screen, Small, Toggle } from "
 import { consent } from "@/content/consent";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
-import { isVisible } from "@/lib/content";
+import { canAgree, isVisible } from "@/lib/content";
 import { useApp } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
 
@@ -15,10 +15,20 @@ export default function Consent() {
     const [ticked, setTicked] = useState<string[]>([]);
     const { busy, error, run } = useAction();
     if (!user || hasConsent) return <Redirect href="/" />;
-    if (!isVisible(consent)) {
+    if (!canAgree) {
         return (
             <Screen title={t("consent.title")} footer={<Button label={t("settings.signOut")} busy={busy} onPress={() => void run(signOut)} />}>
-                <ConsentPoints />
+                {isVisible(consent) ? (
+                    <>
+                        <Notice tone="warning">{t("consent.incomplete")}</Notice>
+                        {isReviewed(consent) ? null : <Notice tone="warning">{t("consent.draft")}</Notice>}
+                        <Card>
+                            <ConsentPoints />
+                        </Card>
+                    </>
+                ) : (
+                    <ConsentPoints />
+                )}
             </Screen>
         );
     }

@@ -3,9 +3,12 @@ import { useCallback } from "react";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
 import { SyncStatus } from "@/components/SyncStatus";
-import { Body, Button, Choices, Disclosure, ErrorState, Group, Row, Screen, Section } from "@/components/ui";
+import { Body, Button, Choices, Disclosure, ErrorState, Group, Notice, Row, Screen, Section } from "@/components/ui";
+import { consent } from "@/content/consent";
+import { isReviewed } from "@/content/types";
 import { languages, t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
+import { isVisible } from "@/lib/content";
 import { exportMyData } from "@/lib/exportData";
 import { shareText } from "@/lib/files";
 import { today } from "@/lib/format";
@@ -60,6 +63,7 @@ export default function Settings() {
             <Section title={t("settings.data")}>
                 <Group>
                     <Disclosure title={t("settings.privacy")}>
+                        {isVisible(consent) && !isReviewed(consent) ? <Notice tone="warning">{t("consent.draft")}</Notice> : null}
                         <ConsentPoints />
                     </Disclosure>
                     {user ? <Row icon="download-outline" label={t("settings.download")} disabled={busy} onPress={() => void run(download)} /> : null}

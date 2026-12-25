@@ -56,6 +56,7 @@ export const en = {
     "consent.decline": "I do not agree",
     "consent.tickBoth": "Tick both boxes to go on.",
     "consent.hidden": "Accounts are not open yet. An advocate is still reviewing how we use your information.",
+    "consent.incomplete": "Accounts are not open yet. We must first add who runs Ttaka, how to contact them, and who stores your information.",
     "consent.draft": "Draft text. An advocate has not reviewed it yet.",
 
     "land.title": "My land",

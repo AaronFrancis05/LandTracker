@@ -7,6 +7,7 @@ import { guides } from "@/content/guides";
 import { peopleNotice } from "@/content/people-notice";
 import { sellerTerms } from "@/content/seller-terms";
 import { isReviewed } from "@/content/types";
+import { canAgree, hasBlanks } from "@/lib/content";
 
 const text = JSON.stringify([checks, guides]);
 
@@ -28,7 +29,17 @@ describe("content", () => {
     });
 
     it("has no blanks left in anything an advocate has reviewed", () => {
-        for (const item of legal.filter(isReviewed)) expect(JSON.stringify(item.en)).not.toMatch(/\[[^\]"]+\]/);
+        for (const item of legal.filter(isReviewed)) expect(hasBlanks(item)).toBe(false);
+    });
+
+    it("finds a blank in either language", () => {
+        expect(hasBlanks({ en: { points: ["Run by [legal name]."] } })).toBe(true);
+        expect(hasBlanks({ en: ["Run by a company."], lg: ["[erinnya]"] })).toBe(true);
+        expect(hasBlanks({ en: { points: ["Run by a company."], agree: ["I agree."] } })).toBe(false);
+    });
+
+    it("lets nobody agree to the sign-up text while it has blanks", () => {
+        if (hasBlanks(consent)) expect(canAgree).toBe(false);
     });
 
     it("explains a warning only on checks that can also stop a buyer", () => {

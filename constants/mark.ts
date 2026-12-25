@@ -6,7 +6,7 @@
 export const MARK = {
     /** `r` is the middle of the ring. */
     glass: { x: 43.5, y: 43.5, r: 31, ring: 7.5 },
-    handle: { d: "M71 71L84.5 84.5", width: 13 },
+    handle: { d: "M67.6 67.6L84.5 84.5", width: 13 },
     house: "M30.5 36L42 25.5Q43.5 24 45 25.5L56.5 36V60H30.5Z",
     /** The house has round corners because its edge is drawn too. */
     houseEdge: 4,

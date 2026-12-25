@@ -1,101 +1,70 @@
-# Welcome to your Expo app 👋
+# Ttaka
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ttaka helps people in Uganda check land before they pay for it. Each piece of land gets one land file: the type of ownership, the people involved, the documents, the checks, and a plain result that can be shared.
 
-## Get started
+Ttaka is not the land registry and cannot guarantee ownership. It shows what was checked, by whom, and when.
 
-1. Install dependencies
+**Status:** land files, checks, offline saving, reports and sharing work. The marketplace, commission and Growth Map are built and switched off (`app_settings` in the database). The app was called LandTracker until December 2026. The folder, the saved data and the database keep the old name inside. An advocate has not reviewed the legal text yet, so the app labels it as a draft. `SHOW_DRAFTS` in `lib/content.ts` hides it again. Nothing has been tested on a real phone yet.
 
-   ```bash
-   npm install
-   ```
+What people still have to do is in [review/PILOT.md](review/PILOT.md).
 
-2. Start the app
+- [HANDOVER.md](HANDOVER.md): the full plan, land rules and phases
+- [DESIGN.md](DESIGN.md): how it should look, and why
+- [CLAUDE.md](CLAUDE.md): the short rules for anyone, or any AI tool, working on the code
 
-   ```bash
-   npx expo start
-   ```
+## Run it
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need Node.js 22 and, to see it on a phone, an Android phone with Expo Go or an Android emulator.
 
 ```bash
-npm run reset-project
+npm ci
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with the phone, or press `a` for an emulator.
 
-## Learn more
+Copy `.env.example` to `.env` and fill in the two Supabase values, or the app opens without sign-in. Never commit `.env`.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Sign-in codes
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The app asks for a code, but Supabase emails a link by default. In the Supabase dashboard, open Authentication > Emails and put `{{ .Token }}` in both the "Magic link" and "Confirm signup" templates. Add your own email server (SMTP) before real users sign in: the built-in one sends only a few emails an hour.
 
-## Join the community
+## Check it
 
+```bash
+npm run verify
+```
 
-PROMPT: CLERK AUTH FLOW
-Study whole codebase and attached Clerk documentation to implement a complete custom Clerk auth flow for this Expo app with production-grade sign up and sign in screen with logic, validation, and navigation.
+This runs the type check, lint, tests, a style compile and an Android bundle. It also runs on every pull request. Do not use `expo export` alone as proof that the app builds: it can report success without producing a bundle.
 
-The UI must strictly match the existing app design system and NativeWind patterns and no generic “Clerk” wording.
+The database has its own tests. They need Postgres with PostGIS, build a throwaway database and never touch the live one:
 
-Use the attached design only as layout inspiration, but keep the auth polished, brand-native, and focused on conversion, clarity, and trust.
+```bash
+npm run test:db
+```
 
+## Change the database
 
+1. Add a file to `supabase/migrations/`. Never edit one that has already been applied.
+2. Turn on row level security for every new table, and add tests for what a stranger must not see.
+3. Run `npm run test:db`, then apply it.
 
+If you change which checks apply, edit `content/checks/`, raise the versions, and run `npm run rules:sql` for the matching SQL.
 
-PROMPT: SUBSCRIPTION LIST
-implement a searchable subscription list using the existing SubscriptionCard component and the dummy data from constants.
+## Where things are
 
-PROMPT: CREATE SUBSCRIPTION
-Study the entire codebase, paying close attention to the existing design system in global.css (especially the modal-, picker-, category-, and auth- component classes), the existing components in src/components/, the constants in src/constants/data.ts and src/constants/icons.ts, and the home screen at src/app/(tabs)/index.tsx.
-
-Create a src/components/CreateSubscriptionModal.tsx component that:
-
-Is a React Native <Modal> that slides up from the bottom with a transparent overlay
-
-Has a header with "New Subscription" title and a close button
-
-Has four form fields:
-
-Name: TextInput (use auth-input class)
-
-Price: TextInput with keyboardType="decimal-pad" (use auth-input class)
-
-Frequency: Two toggle buttons for Monthly/Yearly (use picker-option / picker-option-active classes)
-
-Category: Chip selection from these options: Entertainment, AI Tools, Developer Tools, Design, Productivity, Cloud, Music, Other (use category-chip / category-chip-active classes)
-
-Has a submit button (use auth-button / auth-button-disabled classes) that validates name is not empty and price is a positive number
-
-On submit: creates a subscription object with id, name, price, frequency, category, status ("active"), startDate, renewalDate (calculated from frequency), icon (use icons.wallet), billing (same as frequency), and a color based on category
-
-Uses KeyboardAvoidingView for iOS
-
-Resets form and closes modal after successful creation
-
-Then hook it up to the home screen:
-
-The "+" icon (icons.add) in the home header should open this modal when tapped (wrap in a Pressable)
-
-When a subscription is created, add it to the beginning of the subscriptions list on the home screen
-
-The new subscription should immediately appear in both the "All Subscriptions" FlatList and the home screen state
-
-Use clsx for conditional class toggling (already installed). Use dayjs for date calculations (already installed). Match the visual style of the existing auth screens. Do NOT install any new packages.
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Folder | Contents |
+|---|---|
+| `app/` | Screens and navigation (Expo Router) |
+| `components/` | Parts shared by screens |
+| `content/` | The checks and guides, with sources and who reviewed them |
+| `i18n/` | Every other piece of text. `lg.ts` is waiting for a Luganda translator |
+| `lib/checks/` | The rules that decide a result. No screens, fully tested |
+| `lib/store/` | Saving on the phone and sending online |
+| `lib/report/` | Reports and PDFs |
+| `supabase/` | Database changes, server functions and database tests |
+| `constants/theme.ts` | The only place colours, sizes and spacing are defined |
+| `lib/market/`, `lib/commission/` | The marketplace, and when commission is due |
+| `ml/` | The Growth Map batch job, its test result and its data. Never part of the app |
+| `review/` | What the advocate, the translator and the pilot need |
+| `scripts/` | Build checks, icons and SQL for the check rules |

@@ -1,0 +1,199 @@
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { Linking, ScrollView, View } from "react-native";
+
+import { DateField } from "@/components/DateField";
+import { openInMaps } from "@/components/LandForm";
+import { StoredPhoto } from "@/components/market/StoredPhoto";
+import { Body, Button, Card, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small, StatusLabel, TextField } from "@/components/ui";
+import { t, type TextKey } from "@/i18n";
+import { displayStatus } from "@/lib/checks";
+import { confirm } from "@/lib/confirm";
+import { formatDate, formatNumber } from "@/lib/format";
+import { checkName, describeLand, numbersText, placeText } from "@/lib/landFile";
+import { decideListing, decideReport, recordPlatformSearch, recordSellerCheck, reviewListing, signedUrl } from "@/lib/market/api";
+import type { ListingReport, Review } from "@/lib/market/types";
+import { useAction } from "@/lib/useAction";
+import { useLoad } from "@/lib/useLoad";
+
+interface PartProps {
+    review: Review;
+    busy: boolean;
+    act(work: () => Promise<unknown>): void;
+}
+
+const MISSING: Partial<Record<string, TextKey>> = {
+    type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId", duplicate: "missing.duplicate",
+    identity_not_seen: "missing.identity_not_seen", organisation: "missing.organisation", platform_search: "missing.platform_search",
+    open_report: "missing.open_report", agreement: "missing.agreement",
+};
+const missingText = (code: string) => {
+    const [kind, checkId] = code.split(":");
+    if (checkId) return t(kind === "problem" ? "sell.needProblem" : "sell.needProof", { check: checkName(checkId) });
+    const key = MISSING[code];
+    return key ? t(key) : code;
+};
+const open = async (bucket: "seller-id" | "land-documents", path: string) => Linking.openURL(await signedUrl(bucket, path));
+
+export default function ReviewScreen() {
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const { data: review, failed, reload } = useLoad(useCallback(() => reviewListing(id), [id]));
+    const { busy, error, run } = useAction();
+    if (!review) return <Screen back>{failed ? <ErrorState onRetry={() => void reload()} /> : <Loading />}</Screen>;
+    const act = (work: () => Promise<unknown>) =>
+        void run(async () => {
+            await work();
+            await reload();
+        });
+    const parts = { review, busy, act };
+    const { file } = review;
+    return (
+        <Screen back title={review.area_name}>
+            <Body strong>{t(`listingStatus.${review.status}`)}</Body>
+            {error ? <ErrorState message={error} /> : null}
+            {review.reports.filter((report) => report.status === "open").map((report) => (
+                <Report key={report.id} report={report} {...parts} />
+            ))}
+            <Section title={t("review.land")}>
+                <Group>
+                    <Row label={describeLand(file)} detail={`${t("listing.size", { size: formatNumber(review.size_m2) })}. ${t(`purpose.${review.purpose}`)}.`} />
+                    <Row label={placeText(file) || t("file.noLocation")} detail={numbersText(file) || t("listing.noNumbers")} />
+                    {file.latitude !== null && file.longitude !== null ? (
+                        <Row icon="navigate-outline" label={t("file.locationOpen")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
+                    ) : null}
+                    {review.people.map((person, index) => (
+                        <Row key={index} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
+                    ))}
+                </Group>
+                {review.description ? <Body>{review.description}</Body> : null}
+            </Section>
+            <Section title={t("review.photos")}>
+                <ScrollView horizontal contentContainerClassName="gap-2">
+                    {review.photos.map((path, index) => (
+                        <View key={path} className="overflow-hidden rounded-panel">
+                            <StoredPhoto path={path} label={t("listing.photo", { number: index + 1 })} width={280} height={200} />
+                        </View>
+                    ))}
+                </ScrollView>
+                {review.documents.filter((document) => document.captured_in_app && document.check_id === "site_visit").map((document) => (
+                    <Small key={document.id}>
+                        {document.metres_from_pin === null ? t("review.noPlace") : t("review.metres", { metres: formatNumber(document.metres_from_pin) })}
+                    </Small>
+                ))}
+            </Section>
+            <Checks {...parts} />
+            <SellerPapers {...parts} />
+            <OwnSearch {...parts} />
+            {review.status === "in_review" ? <Decision {...parts} /> : null}
+        </Screen>
+    );
+}
+
+function Checks({ review, act }: PartProps) {
+    return (
+        <Section title={t("review.checks")}>
+            <Group>
+                {review.checks.map((check) => {
+                    const papers = review.documents.filter((document) => document.check_id === check.check_id);
+                    return (
+                        <View key={check.check_id} className="gap-2 p-4">
+                            <Body strong>{checkName(check.check_id)}</Body>
+                            <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
+                            {check.reason ? <Body>{check.reason}</Body> : null}
+                            {check.note ? <Body>{check.note}</Body> : null}
+                            {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
+                            {papers.map((paper, index) => (
+                                <Button key={paper.id} kind="quiet" icon="open-outline" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
+                            ))}
+                        </View>
+                    );
+                })}
+            </Group>
+        </Section>
+    );
+}
+
+function SellerPapers({ review, busy, act }: PartProps) {
+    const types = ["identity", ...(review.organisation ? ["registration", "contact_authority", "owns_or_authorised"] : [])];
+    return (
+        <Section title={t("review.id")}>
+            {review.organisation ? <Body>{`${review.organisation.name}, ${review.organisation.registration_no}`}</Body> : null}
+            {review.id_files.length === 0 ? <Notice tone="warning">{t("review.idNone")}</Notice> : null}
+            {review.id_files.map((path) => (
+                <Button key={path} kind="secondary" icon="open-outline" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
+            ))}
+            {types.map((type) => {
+                const last = review.seller_checks.filter((check) => check.check_type === type).at(-1);
+                return (
+                    <Card key={type}>
+                        <Body strong>{t(`review.${type}` as TextKey)}</Body>
+                        {last ? <Small>{t(last.result === "ok" ? "review.seen" : "review.seenProblem", { date: formatDate(last.seen_on) })}</Small> : null}
+                        <Button kind="secondary" label={t("review.ok")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, true))} />
+                        <Button kind="danger" label={t("review.notOk")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, false))} />
+                    </Card>
+                );
+            })}
+        </Section>
+    );
+}
+
+function OwnSearch({ review, busy, act }: PartProps) {
+    const [date, setDate] = useState<string | null>(null);
+    const [note, setNote] = useState("");
+    const save = (matches: boolean) => date && act(() => recordPlatformSearch(review.id, date, matches, note));
+    return (
+        <Section title={t("review.search")}>
+            <Body muted>{t("review.searchHelp")}</Body>
+            {review.searches.map((search, index) => (
+                <Small key={index}>{`${t("check.letterDate", { date: formatDate(search.issued_on) })}. ${t(search.matches ? "review.matches" : "review.differs")}. ${search.note ?? ""}`}</Small>
+            ))}
+            <Card>
+                <DateField label={t("review.searchDate")} value={date} onChange={setDate} />
+                <TextField label={t("review.note")} optional value={note} onChangeText={setNote} maxLength={500} />
+                <Button kind="secondary" label={t("review.matches")} disabled={busy || !date} onPress={() => save(true)} />
+                <Button kind="danger" label={t("review.differs")} disabled={busy || !date} onPress={() => save(false)} />
+            </Card>
+        </Section>
+    );
+}
+
+function Decision({ review, busy, act }: PartProps) {
+    const [reason, setReason] = useState("");
+    const [wrong, setWrong] = useState<string | null>(null);
+    const approve = async () => {
+        if (await confirm(t("review.approveConfirm"), t("review.approve"))) act(() => decideListing(review.id, true, ""));
+    };
+    const reject = () => {
+        if (!reason.trim()) return setWrong(t("review.reasonNeeded"));
+        setWrong(null);
+        act(() => decideListing(review.id, false, reason));
+    };
+    return (
+        <Section title={t("review.decide")}>
+            {review.missing.length > 0 ? (
+                <Notice tone="warning">{`${t("review.stillMissing")}: ${review.missing.map(missingText).join(". ")}.`}</Notice>
+            ) : (
+                <Button label={t("review.approve")} busy={busy} onPress={() => void approve()} />
+            )}
+            <TextField label={t("review.reason")} multiline value={reason} onChangeText={setReason} error={wrong} maxLength={500} />
+            <Button kind="secondary" label={t("review.reject")} disabled={busy} onPress={reject} />
+        </Section>
+    );
+}
+
+function Report({ report, busy, act }: PartProps & { report: ListingReport }) {
+    const [message, setMessage] = useState("");
+    const uphold = async () => {
+        if (await confirm(t("review.upholdConfirm"), t("review.uphold"))) act(() => decideReport(report.id, true, message));
+    };
+    return (
+        <Card>
+            <Body strong>{t(`reportLand.${report.reason}`)}</Body>
+            {report.detail ? <Body>{report.detail}</Body> : null}
+            {report.seller_reply ? <Body>{t("review.sellerReply", { reply: report.seller_reply })}</Body> : null}
+            <TextField label={t("review.reason")} optional value={message} onChangeText={setMessage} maxLength={500} />
+            <Button kind="secondary" label={t("review.uphold")} disabled={busy} onPress={() => void uphold()} />
+            <Button kind="quiet" label={t("review.dismiss")} disabled={busy} onPress={() => act(() => decideReport(report.id, false, ""))} />
+        </Card>
+    );
+}

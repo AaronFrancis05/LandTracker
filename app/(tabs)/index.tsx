@@ -126,7 +126,7 @@ function Welcome() {
                         <Button kind="secondary" label={t("land.sample")} onPress={() => router.push("/sample")} />
                     </View>
                     {isBackendConfigured ? null : <Notice tone="warning">{t("app.notConfigured")}</Notice>}
-                    <View 
+                    <View
                         onLayout={({ nativeEvent: { layout } }) => {
                             how.current = layout.y;
                             // On a tall screen the steps are in view without scrolling.

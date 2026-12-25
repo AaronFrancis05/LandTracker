@@ -1,15 +1,8 @@
-import type { ImageSourcePropType } from "react-native";
+import type { IconName } from "@/components/ui";
+import type { TextKey } from "@/i18n";
 
-import { icons } from "./icons";
-
-interface AppTab {
-    name: string;
-    title: string;
-    icon: ImageSourcePropType;
-}
-
-export const tabs: AppTab[] = [
-    { name: "index", title: "Home", icon: icons.home },
-    { name: "search", title: "Search", icon: icons.search },
-    { name: "profile", title: "Settings", icon: icons.setting },
+export const tabs: { name: string; title: TextKey; icon: IconName; activeIcon: IconName }[] = [
+    { name: "index", title: "tab.land", icon: "map-outline", activeIcon: "map" },
+    { name: "learn", title: "tab.learn", icon: "book-outline", activeIcon: "book" },
+    { name: "settings", title: "tab.settings", icon: "settings-outline", activeIcon: "settings" },
 ];

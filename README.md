@@ -4,9 +4,10 @@ LandTracker helps people in Uganda check land before they pay for it. Each piece
 
 LandTracker is not the land registry and cannot guarantee ownership. It shows what was checked, by whom, and when.
 
-**Status:** early development. The project has been cleaned and builds, but no land feature exists yet and sign-in is a placeholder.
+**Status:** land files, checks, offline saving, reports and sharing work. An advocate has not reviewed the legal text yet, so the live app hides it. Nothing has been tested on a real phone yet.
 
 - [HANDOVER.md](HANDOVER.md): the full plan, land rules and phases
+- [DESIGN.md](DESIGN.md): how it should look, and why
 - [CLAUDE.md](CLAUDE.md): the short rules for anyone, or any AI tool, working on the code
 
 ## Run it
@@ -20,7 +21,11 @@ npm start
 
 Scan the QR code with the phone, or press `a` for an emulator.
 
-No environment variables are needed yet. When they are, copy `.env.example` to `.env`. Never commit `.env`.
+Copy `.env.example` to `.env` and fill in the two Supabase values, or the app opens without sign-in. Never commit `.env`.
+
+### Sign-in codes
+
+The app asks for a code, but Supabase emails a link by default. In the Supabase dashboard, open Authentication > Emails and put `{{ .Token }}` in both the "Magic link" and "Confirm signup" templates. Add your own email server (SMTP) before real users sign in: the built-in one sends only a few emails an hour.
 
 ## Check it
 
@@ -30,12 +35,31 @@ npm run verify
 
 This runs the type check, lint, tests, a style compile and an Android bundle. It also runs on every pull request. Do not use `expo export` alone as proof that the app builds: it can report success without producing a bundle.
 
+The database has its own tests. They need Postgres with PostGIS, build a throwaway database and never touch the live one:
+
+```bash
+npm run test:db
+```
+
+## Change the database
+
+1. Add a file to `supabase/migrations/`. Never edit one that has already been applied.
+2. Turn on row level security for every new table, and add tests for what a stranger must not see.
+3. Run `npm run test:db`, then apply it.
+
+If you change which checks apply, edit `content/checks/`, raise the versions, and run `npm run rules:sql` for the matching SQL.
+
 ## Where things are
 
 | Folder | Contents |
 |---|---|
 | `app/` | Screens and navigation (Expo Router) |
-| `constants/theme.ts` | The only place colours and spacing are defined |
-| `global.css` | Shared style classes (NativeWind) |
-| `scripts/` | The style and bundle checks used by `verify` |
-| `__tests__/` | Tests |
+| `components/` | Parts shared by screens |
+| `content/` | The checks and guides, with sources and who reviewed them |
+| `i18n/` | Every other piece of text. `lg.ts` is waiting for a Luganda translator |
+| `lib/checks/` | The rules that decide a result. No screens, fully tested |
+| `lib/store/` | Saving on the phone and sending online |
+| `lib/report/` | Reports and PDFs |
+| `supabase/` | Database changes, server functions and database tests |
+| `constants/theme.ts` | The only place colours, sizes and spacing are defined |
+| `scripts/` | Build checks, icons and SQL for the check rules |

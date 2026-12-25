@@ -19,7 +19,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 /** Pages a signed-in person can still open before agreeing to the consent text. */
-const OPEN_PAGES = /^\/(consent|learn|settings|sample|r)(\/|$)/;
+const OPEN_PAGES = /^\/(consent|learn|settings|sample|r|privacy|delete-account)(\/|$)/;
 
 function Pages() {
     const { user, hasConsent, language } = useApp();

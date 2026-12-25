@@ -26,6 +26,8 @@ export default function SignIn() {
     const { user } = useApp();
     const [email, setEmail] = useState("");
     const [code, setCode] = useState("");
+    const [password, setPassword] = useState("");
+    const [usesPassword, setUsesPassword] = useState(false);
     const [sent, setSent] = useState(false);
     const [resent, setResent] = useState(false);
     const [wait, setWait] = useState(0);
@@ -68,14 +70,31 @@ export default function SignIn() {
         });
     };
 
+    /** For store reviewers, who cannot open the email with the code. Nobody can make a password in the app. */
+    const enter = () => {
+        if (!EMAIL.test(address)) return setError(t("signIn.emailWrong"));
+        void run(async () => {
+            const { error: failure } = await supabase.auth.signInWithPassword({ email: address, password });
+            if (failure) throw new Error(explain(failure, t("signIn.wrongPassword")));
+        });
+    };
+    const submit = () => (usesPassword ? enter() : send(false));
+
     if (!sent) {
         return (
             <Screen
                 back
                 title={t("signIn.title")}
-                footer={<Button label={t("signIn.send")} busy={busy} disabled={!isBackendConfigured || !address} onPress={() => send(false)} />}
+                footer={
+                    <Button
+                        label={t(usesPassword ? "signIn.verify" : "signIn.send")}
+                        busy={busy}
+                        disabled={!isBackendConfigured || !address || (usesPassword && !password)}
+                        onPress={submit}
+                    />
+                }
             >
-                <Body>{t("signIn.subtitle")}</Body>
+                <Body>{t(usesPassword ? "signIn.passwordHelp" : "signIn.subtitle")}</Body>
                 {isBackendConfigured ? null : <ErrorState message={t("app.notConfigured")} />}
                 <TextField
                     label={t("signIn.email")}
@@ -89,8 +108,33 @@ export default function SignIn() {
                     autoCorrect={false}
                     autoComplete="email"
                     keyboardType="email-address"
-                    returnKeyType="send"
-                    onSubmitEditing={() => send(false)}
+                    returnKeyType={usesPassword ? "next" : "send"}
+                    onSubmitEditing={usesPassword ? undefined : submit}
+                />
+                {usesPassword ? (
+                    <TextField
+                        label={t("signIn.password")}
+                        value={password}
+                        onChangeText={(text) => {
+                            setPassword(text);
+                            setError(null);
+                        }}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="current-password"
+                        onSubmitEditing={submit}
+                    />
+                ) : null}
+                <Button
+                    kind="quiet"
+                    label={t(usesPassword ? "signIn.useCode" : "signIn.usePassword")}
+                    disabled={busy}
+                    onPress={() => {
+                        setUsesPassword(!usesPassword);
+                        setPassword("");
+                        setError(null);
+                    }}
                 />
             </Screen>
         );

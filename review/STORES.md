@@ -4,8 +4,8 @@ Rules read on 25 December 2026. Check the links again before you submit, because
 
 ## Before you submit to either store
 - [ ] Fill in the company blanks in `content/consent.ts`. Apple says placeholder text must be removed.
-- [ ] Put a privacy policy on a public web page. Both stores ask for the link, and it must also be easy to find in the app.
-- [ ] Give the reviewers a way to sign in. Ttaka sends a code by email, which a reviewer cannot receive, so this needs building.
+- [ ] Put the web version of Ttaka online. Use its `/privacy` page as the privacy link. Both stores ask for one. Settings in the app shows the same text.
+- [ ] Make a test account for the reviewers in the Supabase dashboard, with a long password. Give them its email and password in the store form, and tell them to press "I was given a password" on the sign-in screen. Put only made-up land files in it, and never make it a reviewer in Ttaka.
 - [ ] Set up email sending in Supabase, with the code in the message.
 - [ ] Test on real phones.
 - [ ] Say in the store description that Ttaka is a private app, not the land registry and not part of the government. List the main sources with links.
@@ -14,7 +14,7 @@ Rules read on 25 December 2026. Check the links again before you submit, because
 ## Google Play
 - [ ] Open an organization account. Google says to choose one for business use. It needs a D-U-N-S number, which is free.
 - [ ] With a personal account instead: run a closed test with at least 12 people for 14 days in a row before applying to publish.
-- [ ] Put a web page online where people can ask for their account to be deleted. The button in the app is not enough.
+- [ ] Give the `/delete-account` page of the web version as the account deletion link. The button in the app is not enough.
 - [ ] Fill in the Data safety form and the Government apps declaration.
 
 ## App Store

@@ -8,11 +8,11 @@ import { SyncStatus } from "@/components/SyncStatus";
 import { Button, EmptyState, Group, Notice, Row, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
-import { placeText, proofIds, resultText, summarize } from "@/lib/landFile";
+import { placeText, proofIds, resultText, summarize, type ResultLook } from "@/lib/landFile";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { isBackendConfigured } from "@/lib/supabase";
 
-const resultColor = { stop: "text-destructive", not_ready: "text-warning", complete: "text-success" } as const;
+const resultColor: Record<ResultLook, string> = { stop: "text-destructive", not_ready: "text-warning", careful: "text-warning", complete: "text-success" };
 
 export default function MyLand() {
     const { user } = useApp();
@@ -31,6 +31,7 @@ export default function MyLand() {
                 <Group>
                     {files.map((file) => {
                         const { result, lines } = summarize(file, store.checks(file.id), proofIds(store.documents(file.id)));
+                        const { look, title } = resultText(result);
                         return (
                             <Row
                                 key={file.id}
@@ -39,7 +40,7 @@ export default function MyLand() {
                                 leading={<PlotBoundary statuses={lines.map((line) => line.status)} size={52} />}
                                 onPress={() => router.push({ pathname: "/file/[id]", params: { id: file.id } })}
                             >
-                                <Text className={`text-sm font-sans-semibold ${resultColor[result.kind]}`}>{resultText(result).title}</Text>
+                                <Text className={`text-sm font-sans-semibold ${resultColor[look]}`}>{title}</Text>
                             </Row>
                         );
                     })}

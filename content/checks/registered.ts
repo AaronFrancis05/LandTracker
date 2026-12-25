@@ -151,7 +151,7 @@ export const registeredChecks: CheckContent[] = [
             whoToSee: "The registered owner or their agent.",
             ifProblem: "Do not pay if the owner says the seller is not a tenant or has started to end the tenancy. Ask an advocate.",
             warning: {
-                when: "Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant.",
+                when: "Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant and has not started to end the tenancy.",
                 then: "Ask the registered owner in writing how much is owed.",
             },
         },

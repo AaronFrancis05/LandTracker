@@ -3,7 +3,9 @@ import { router } from "expo-router";
 import { CheckList } from "@/components/CheckList";
 import { LandResult } from "@/components/LandResult";
 import { Body, Button, Notice, Screen } from "@/components/ui";
+import { isReviewed } from "@/content/types";
 import { t } from "@/i18n";
+import { isVisible } from "@/lib/content";
 import { describeLand, summarize } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 
@@ -29,6 +31,7 @@ export default function Sample() {
             <Notice>{t("sample.note")}</Notice>
             <Body muted>{describeLand({ tenure: "mailo", interest: "kibanja" })}</Body>
             <LandResult summary={summary} />
+            {summary.lines.some((line) => isVisible(line.check) && !isReviewed(line.check)) ? <Notice tone="warning">{t("file.draftNote")}</Notice> : null}
             <CheckList lines={summary.lines} />
         </Screen>
     );

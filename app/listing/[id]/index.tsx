@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { StoredPhoto } from "@/components/market/StoredPhoto";
-import { Body, Button, EmptyState, ErrorState, Group, Heading, Icon, Loading, Notice, Row, Screen, Section, Small, statusLook } from "@/components/ui";
+import { Body, Button, EmptyState, ErrorState, Group, Heading, Icon, Loading, Notice, Row, Screen, Section, Small, statusLook, type IconName } from "@/components/ui";
 import { checkById } from "@/content/checks";
 import { t } from "@/i18n";
 import { formatDate, formatNumber, formatUgx } from "@/lib/format";
@@ -37,33 +37,22 @@ function Details({ listing }: { listing: Listing }) {
     const ask = () => signedIn(async () => router.push({ pathname: "/enquiry/[id]", params: { id: await startEnquiry(listing.id) } }));
 
     // Facts only. Never a badge or a score.
-    const facts = [
-        listing.identity_seen_on && t("listing.idSeen", { date: formatDate(listing.identity_seen_on) }),
-        listing.platform_search_on && t("listing.ourSearch", { date: formatDate(listing.platform_search_on) }),
-        listing.reviewer_name && listing.reviewed_at && t("listing.reviewedBy", { name: listing.reviewer_name, date: formatDate(listing.reviewed_at) }),
-        listing.organisation_name && t("listing.company", { name: listing.organisation_name }),
-    ].filter((fact): fact is string => Boolean(fact));
+    const facts: { icon: IconName; text: string }[] = [];
+    if (listing.identity_seen_on) facts.push({ icon: "identification-card", text: t("listing.idSeen", { date: formatDate(listing.identity_seen_on) }) });
+    if (listing.platform_search_on) facts.push({ icon: "file-magnifying-glass", text: t("listing.ourSearch", { date: formatDate(listing.platform_search_on) }) });
+    if (listing.reviewer_name && listing.reviewed_at) facts.push({ icon: "user", text: t("listing.reviewedBy", { name: listing.reviewer_name, date: formatDate(listing.reviewed_at) }) });
+    if (listing.organisation_name) facts.push({ icon: "buildings", text: t("listing.company", { name: listing.organisation_name }) });
 
     return (
         <Screen
             back
-            footer={listing.is_mine ? undefined : <Button icon="chatbubble-ellipses-outline" label={t("listing.ask")} busy={busy} onPress={ask} />}
-            top={
-                listing.photos.length > 0 ? (
-                    <ScrollView horizontal className="-mx-5 mb-5" contentContainerClassName="gap-2 px-5" showsHorizontalScrollIndicator={false}>
-                        {listing.photos.map((path, index) => (
-                            <View key={path} className="overflow-hidden rounded-panel">
-                                <StoredPhoto path={path} label={t("listing.photo", { number: index + 1 })} width={listing.photos.length > 1 ? 300 : 350} height={220} />
-                            </View>
-                        ))}
-                    </ScrollView>
-                ) : undefined
-            }
+            footer={listing.is_mine ? undefined : <Button icon="chat-circle-text" label={t("listing.ask")} busy={busy} onPress={ask} />}
+            photo={listing.photos.length > 0 ? <Photos paths={listing.photos} /> : undefined}
             title={formatUgx(listing.price_ugx)}
         >
             {listing.is_mine ? <Notice>{t("listing.mine")}</Notice> : null}
             <View className="gap-1">
-                <Body strong>{listing.area_name}</Body>
+                <Heading>{listing.area_name}</Heading>
                 <Body muted>{`${t("listing.size", { size: formatNumber(listing.size_m2) })}. ${describeLand(listing)}. ${t(`purpose.${listing.purpose}`)}.`}</Body>
                 {listing.status === "under_offer" ? <Body strong>{t("listingStatus.under_offer")}</Body> : null}
             </View>
@@ -77,7 +66,7 @@ function Details({ listing }: { listing: Listing }) {
             <Section title={t("listing.facts")}>
                 <Group>
                     {facts.map((fact) => (
-                        <Row key={fact} icon="document-text-outline" label={fact} />
+                        <Row key={fact.text} icon={fact.icon} label={fact.text} />
                     ))}
                     {checkNames(t("listing.open"), "todo", checks.filter((check) => check.status === "todo"), t("listing.openHelp"))}
                     {checkNames(t("listing.warning"), "warning", checks.filter((check) => check.status === "warning"))}
@@ -91,16 +80,43 @@ function Details({ listing }: { listing: Listing }) {
 
             <Group>
                 {numbers ? (
-                    <Row icon="reader-outline" label={numbersText(numbers) || t("listing.noNumbers")} detail={numbers.county ?? undefined} />
+                    <Row icon="certificate" label={numbersText(numbers) || t("listing.noNumbers")} detail={numbers.county ?? undefined} />
                 ) : (
-                    <Row icon="reader-outline" label={t("listing.numbers")} detail={t("listing.numbersHelp")} disabled={busy} onPress={() => signedIn(async () => setNumbers(await requestPlotNumbers(listing.id)))} />
+                    <Row icon="certificate" label={t("listing.numbers")} detail={t("listing.numbersHelp")} disabled={busy} onPress={() => signedIn(async () => setNumbers(await requestPlotNumbers(listing.id)))} />
                 )}
                 {listing.is_mine ? null : (
-                    <Row danger icon="flag-outline" label={t("listing.report")} onPress={() => (user ? router.push({ pathname: "/listing/[id]/report", params: { id: listing.id } }) : router.push("/sign-in"))} />
+                    <Row danger icon="flag" label={t("listing.report")} onPress={() => (user ? router.push({ pathname: "/listing/[id]/report", params: { id: listing.id } }) : router.push("/sign-in"))} />
                 )}
             </Group>
             {listing.commission_rate !== null ? <Small>{t("listing.commission", { rate: listing.commission_rate * 100 })}</Small> : null}
         </Screen>
+    );
+}
+
+/** One photo at a time, from edge to edge. */
+function Photos({ paths }: { paths: string[] }) {
+    const { width: screen } = useWindowDimensions();
+    const width = Math.min(screen, 640);
+    const [shown, setShown] = useState(1);
+    return (
+        <View>
+            <ScrollView
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onScroll={({ nativeEvent }) => setShown(Math.round(nativeEvent.contentOffset.x / width) + 1)}
+                scrollEventThrottle={32}
+            >
+                {paths.map((path, index) => (
+                    <StoredPhoto key={path} path={path} label={t("listing.photo", { number: index + 1 })} width={width} height={300} />
+                ))}
+            </ScrollView>
+            {paths.length > 1 ? (
+                <View className="absolute bottom-4 right-4 rounded-full bg-foreground px-4 py-1">
+                    <Text className="text-sm font-sans-semibold text-on-primary">{t("result.progress", { done: shown, total: paths.length })}</Text>
+                </View>
+            ) : null}
+        </View>
     );
 }
 
@@ -109,15 +125,19 @@ function checkNames(title: string, status: keyof typeof statusLook, checks: List
     const known = checks.filter((check) => checkById.has(check.check_id));
     if (known.length === 0) return null;
     return (
-        <View key={status} className="gap-2 px-4 py-4">
-            <View className="flex-row items-center gap-2">
+        <View key={status} className="gap-2 py-5">
+            <View className="flex-row items-center gap-4">
                 <Icon name={statusLook[status].icon} color={statusLook[status].color} />
-                <Heading>{`${title} (${known.length})`}</Heading>
+                <View className="flex-1">
+                    <Body strong>{`${title} (${known.length})`}</Body>
+                </View>
             </View>
-            {help ? <Small>{help}</Small> : null}
-            {known.map((check) => (
-                <Body key={check.check_id}>{checkName(check.check_id)}</Body>
-            ))}
+            <View className="gap-2 pl-10">
+                {help ? <Small>{help}</Small> : null}
+                {known.map((check) => (
+                    <Body key={check.check_id}>{checkName(check.check_id)}</Body>
+                ))}
+            </View>
         </View>
     );
 }

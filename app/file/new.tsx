@@ -10,7 +10,7 @@ import { emptyFile, newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
 
-const STEPS = ["what", "tenure", "where", "who"] as const;
+const STEPS = ["what", "tenure", "where", "numbers", "who"] as const;
 
 /** One question on each screen. "I am not sure" is always allowed. */
 export default function NewFile() {
@@ -54,7 +54,7 @@ export default function NewFile() {
     const name = STEPS[step];
     const steps = skipTenure ? STEPS.length - 1 : STEPS.length;
     const position = skipTenure && step > 1 ? step : step + 1;
-    const titles = { what: "file.what", tenure: "file.tenure", where: "file.where", who: "file.who" } as const;
+    const titles = { what: "file.what", tenure: "file.tenure", where: "file.where", numbers: "file.numbers", who: "file.who" } as const;
     return (
         <Screen
             key={name}
@@ -79,8 +79,11 @@ export default function NewFile() {
             ) : null}
             {name === "tenure" ? <TenurePart draft={draft} change={change} /> : null}
             {name === "where" ? (
+                <PlacePart draft={draft} change={change} error={titleError} />
+            ) : null}
+            {name === "numbers" ? (
                 <>
-                    <PlacePart draft={draft} change={change} error={titleError} />
+                    <Body muted>{t("file.numbersHelp")}</Body>
                     <NumbersPart draft={draft} change={change} />
                 </>
             ) : null}
@@ -97,10 +100,10 @@ export default function NewFile() {
 
 function Progress({ step, total }: { step: number; total: number }) {
     return (
-        <View className="gap-2 pb-4" accessible accessibilityLabel={t("file.step", { step, total })}>
-            <View className="flex-row gap-1">
+        <View className="gap-3 pb-6" accessible accessibilityLabel={t("file.step", { step, total })}>
+            <View className="flex-row gap-2">
                 {Array.from({ length: total }, (_, index) => (
-                    <View key={index} className={clsx("h-1 flex-1", index < step ? "bg-primary" : "bg-border")} />
+                    <View key={index} className={clsx("h-1 flex-1 rounded-full", index < step ? "bg-primary" : "bg-border")} />
                 ))}
             </View>
             <Small>{t("file.step", { step, total })}</Small>

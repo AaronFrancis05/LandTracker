@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
 import { NotFound } from "@/components/NotFound";
-import { Button, ErrorState, Heading, Screen } from "@/components/ui";
+import { Button, ErrorState, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/lib/session/AppProvider";
 import type { LandFile } from "@/lib/store/types";
@@ -38,16 +38,18 @@ function Form({ file }: { file: LandFile }) {
     return (
         <Screen back title={t("file.edit")} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
             {error ? <ErrorState /> : null}
-            <Heading>{t("file.what")}</Heading>
-            <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
-            {draft.interest === "customary" ? null : (
-                <>
-                    <Heading>{t("file.tenure")}</Heading>
-                    <TenurePart draft={draft} change={change} />
-                </>
-            )}
             <PlacePart draft={draft} change={change} error={titleError} />
-            <NumbersPart draft={draft} change={change} />
+            <Section title={t("file.what")}>
+                <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
+            </Section>
+            {draft.interest === "customary" ? null : (
+                <Section title={t("file.tenure")}>
+                    <TenurePart draft={draft} change={change} />
+                </Section>
+            )}
+            <Section title={t("file.numbers")} help={t("file.numbersHelp")}>
+                <NumbersPart draft={draft} change={change} />
+            </Section>
         </Screen>
     );
 }

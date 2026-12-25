@@ -25,7 +25,7 @@ export default function GrowthAreaScreen() {
         <Screen back title={`${area.area}, ${area.district}`} footer={<Button label={t("growth.check")} onPress={() => router.push("/file/new")} />}>
             <GrowthBand band={area.band} />
             <Body>{t(`growth.${area.band}Says`)}</Body>
-            {area.band === "high" || area.band === "medium" ? <Notice icon="home">{t("growth.resident")}</Notice> : null}
+            {area.band === "high" || area.band === "medium" ? <Notice icon="house-line">{t("growth.resident")}</Notice> : null}
             {area.constraints.map((constraint) => <Notice key={constraint} tone="warning">{t(`growth.${constraint}`)}</Notice>)}
             {area.reasons.length > 0 ? (
                 <Section title={t("growth.why")}>

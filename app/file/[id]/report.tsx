@@ -5,7 +5,7 @@ import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
 import { ReportBody } from "@/components/ReportBody";
-import { Body, Button, Card, Choices, ErrorState, Group, Heading, Notice, Screen, Toggle } from "@/components/ui";
+import { Body, Button, Chips, ErrorState, Group, Notice, Row, Screen, Section, Toggle } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { formatDate } from "@/lib/format";
@@ -81,26 +81,34 @@ export default function ReportScreen() {
         <Screen back title={t("report.title")} footer={<Button label={t("report.create")} busy={busy} onPress={() => void create()} />}>
             {error ? <ErrorState message={error} /> : null}
             <Body>{t("report.intro")}</Body>
-            <Heading>{t("report.days")}</Heading>
-            <Choices value={days} onChange={(next) => setDays(next)} options={DAYS.map((value) => ({ value, label: t("report.dayCount", { count: value }) }))} />
+            <Section title={t("report.days")}>
+                <Chips label={t("report.days")} value={days} onChange={(next) => setDays(next)} options={DAYS.map((value) => ({ value, label: t("report.dayCount", { count: value }) }))} />
+            </Section>
             <Group>
                 {land.file.latitude !== null ? <Toggle label={t("report.includePin")} value={pin} onChange={setPin} /> : null}
                 {land.people.some((person) => person.phone) ? <Toggle label={t("report.includePhones")} value={phones} onChange={setPhones} /> : null}
             </Group>
             <Notice>{t("app.notGuarantee")}</Notice>
-            {links.length > 0 ? <Heading>{t("report.existing")}</Heading> : null}
-            {links.map((link) => {
-                const active = !link.revoked_at && new Date(link.expires_at) > new Date();
-                return (
-                    <Card key={link.id}>
-                        <Body>{t("report.madeOn", { date: formatDate(link.created_at) })}</Body>
-                        <Body muted>
-                            {link.revoked_at ? t("report.cancelled") : t(active ? "report.active" : "report.expired", { date: formatDate(link.expires_at) })}
-                        </Body>
-                        {active ? <Button kind="danger" disabled={busy} label={t("report.cancel")} onPress={() => void cancel(link.id)} /> : null}
-                    </Card>
-                );
-            })}
+            {links.length > 0 ? (
+                <Section title={t("report.existing")}>
+                    <Group>
+                        {links.map((link) => {
+                            const active = !link.revoked_at && new Date(link.expires_at) > new Date();
+                            return (
+                                <View key={link.id}>
+                                    <Row
+                                        icon="link-simple"
+                                        iconColor={active ? "foreground" : "mutedForeground"}
+                                        label={t("report.madeOn", { date: formatDate(link.created_at) })}
+                                        detail={link.revoked_at ? t("report.cancelled") : t(active ? "report.active" : "report.expired", { date: formatDate(link.expires_at) })}
+                                    />
+                                    {active ? <Row danger icon="prohibit" disabled={busy} label={t("report.cancel")} onPress={() => void cancel(link.id)} /> : null}
+                                </View>
+                            );
+                        })}
+                    </Group>
+                </Section>
+            ) : null}
         </Screen>
     );
 }
@@ -130,12 +138,12 @@ function Made({ made, onClose }: { made: MadeReport; onClose(): void }) {
                 {link ? (
                     <>
                         <Notice>{t("report.linkOnce")}</Notice>
-                        <Button icon="link-outline" label={t("report.shareLink")} busy={busy} onPress={() => void shareLink()} />
+                        <Button icon="link-simple" label={t("report.shareLink")} busy={busy} onPress={() => void shareLink()} />
                     </>
                 ) : (
                     <Notice>{t("report.noHosting")}</Notice>
                 )}
-                <Button kind="secondary" icon="document-outline" label={t("report.sharePdf")} disabled={busy} onPress={() => void sharePdf()} />
+                <Button kind="secondary" icon="file-pdf" label={t("report.sharePdf")} disabled={busy} onPress={() => void sharePdf()} />
                 <Body muted>{t("report.pdfNote")}</Body>
                 {error ? <ErrorState /> : null}
             </View>

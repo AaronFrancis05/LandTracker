@@ -28,8 +28,8 @@ export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props
         // The link changes every hour but the photo does not, so it is kept under its path.
         <Image source={{ uri: url, cacheKey: path }} style={{ width, height }} contentFit="cover" accessibilityLabel={label} />
     ) : (
-        <View className="items-center justify-center bg-primary-soft" style={{ width, height }}>
-            <Icon name="image-outline" color="control" />
+        <View className="items-center justify-center bg-surface" style={{ width, height }}>
+            <Icon name="image" color="control" />
         </View>
     );
 }

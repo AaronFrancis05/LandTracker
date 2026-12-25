@@ -14,10 +14,10 @@ import { useApp } from "@/lib/session/AppProvider";
 import type { LandDocument } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
 
-const SOURCES: { source: ProofSource; label: "check.takePhoto" | "check.choosePhoto" | "check.choosePdf"; icon: "camera-outline" | "image-outline" | "document-outline" }[] = [
-    { source: "camera", label: "check.takePhoto", icon: "camera-outline" },
-    { source: "library", label: "check.choosePhoto", icon: "image-outline" },
-    { source: "pdf", label: "check.choosePdf", icon: "document-outline" },
+const SOURCES: { source: ProofSource; label: "check.takePhoto" | "check.choosePhoto" | "check.choosePdf"; icon: "camera" | "image" | "file-pdf" }[] = [
+    { source: "camera", label: "check.takePhoto", icon: "camera" },
+    { source: "library", label: "check.choosePhoto", icon: "image" },
+    { source: "pdf", label: "check.choosePdf", icon: "file-pdf" },
 ];
 
 export function ProofList({ landFileId, checkId, documents }: { landFileId: string; checkId: string; documents: LandDocument[] }) {
@@ -30,9 +30,8 @@ export function ProofList({ landFileId, checkId, documents }: { landFileId: stri
             if (document) await store.saveDocument(document);
         });
     return (
-        <Section title={t("check.proof")}>
-            <Body muted>{t("check.proofHelp")}</Body>
-            {checkId === "seller_identity" ? <Notice icon="lock-closed-outline">{t("check.idWarning")}</Notice> : null}
+        <Section title={t("check.proof")} help={t("check.proofHelp")}>
+            {checkId === "seller_identity" ? <Notice icon="lock-simple">{t("check.idWarning")}</Notice> : null}
             {documents.map((document) => (
                 <Proof key={document.id} document={document} />
             ))}
@@ -74,12 +73,14 @@ function Proof({ document }: { document: LandDocument }) {
     };
     return (
         <Group>
-            <View className="gap-3 p-4">
+            <View className="gap-3 pb-4">
                 {document.mime_type.startsWith("image/") && url ? (
-                    <Image source={{ uri: url }} style={{ width: "100%", height: 200 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
+                    <View className="overflow-hidden rounded-control bg-surface">
+                        <Image source={{ uri: url }} style={{ width: "100%", height: 240 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
+                    </View>
                 ) : (
                     <View className="flex-row items-center gap-2">
-                        <Icon name="document-outline" color="primary" />
+                        <Icon name="file-text" />
                         <Body strong>{document.mime_type === "application/pdf" ? "PDF" : t("check.proof")}</Body>
                     </View>
                 )}
@@ -87,8 +88,8 @@ function Proof({ document }: { document: LandDocument }) {
                 {failed ? <Body muted>{t("common.offline")}</Body> : null}
                 {isLetter ? <LetterDate document={document} /> : null}
             </View>
-            {document.mime_type === "application/pdf" ? <Row icon="open-outline" label={t("check.openPdf")} onPress={() => void open()} /> : null}
-            <Row danger icon="trash-outline" label={t("common.delete")} onPress={() => void remove()} />
+            {document.mime_type === "application/pdf" ? <Row icon="arrow-square-out" label={t("check.openPdf")} onPress={() => void open()} /> : null}
+            <Row danger icon="trash" label={t("common.delete")} onPress={() => void remove()} />
         </Group>
     );
 }
@@ -101,7 +102,7 @@ function LetterDate({ document }: { document: LandDocument }) {
             <DateField label={t("check.issuedOn")} value={issuedOn} onChange={(issued_on) => void store.saveDocument({ ...document, issued_on })} />
             {issuedOn === null ? <Notice tone="warning">{t("check.letterNoDate")}</Notice> : null}
             {issuedOn && isSearchLetterOld(issuedOn, today()) ? (
-                <Notice icon="time-outline" tone="warning">
+                <Notice icon="clock" tone="warning">
                     {t("check.letterOld", { days: daysBetween(issuedOn, today()) })}
                 </Notice>
             ) : null}

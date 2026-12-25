@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path, Polygon } from "react-native-svg";
 
 import { colors } from "@/constants/theme";
 import type { DisplayStatus } from "@/lib/checks";
@@ -32,12 +32,12 @@ export function PlotBoundary({ statuses, size, onGreen = false, children }: Prop
     // Done first, so the closed part of the boundary grows as the checks are done.
     const ordered = [...statuses].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
     const small = size < 80;
-    const width = small ? 7 : 3.5;
+    const width = small ? 6 : 3;
     const paths = boundaryStretches(Math.max(ordered.length, 1), small ? 0 : 3);
-    const beacon = small ? 0 : 6;
     return (
         <View style={{ width: size, height: size }} className="items-center justify-center" accessible={false} importantForAccessibility="no-hide-descendants">
             <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute" }}>
+                {small || onGreen ? null : <Polygon points={CORNERS.map((corner) => corner.join(",")).join(" ")} fill={colors.background} />}
                 {paths.map((d, index) => {
                     const status = ordered[index] ?? "todo";
                     const todo = status === "todo";
@@ -54,20 +54,19 @@ export function PlotBoundary({ statuses, size, onGreen = false, children }: Prop
                         />
                     );
                 })}
-                {beacon > 0
-                    ? CORNERS.map(([x, y]) => (
-                          <Rect
+                {small
+                    ? null
+                    : CORNERS.map(([x, y]) => (
+                          <Circle
                               key={`${x}-${y}`}
-                              x={x - beacon / 2}
-                              y={y - beacon / 2}
-                              width={beacon}
-                              height={beacon}
-                              fill={onGreen ? colors.beacon : colors.card}
+                              cx={x}
+                              cy={y}
+                              r={2.8}
+                              fill={onGreen ? colors.beacon : colors.background}
                               stroke={onGreen ? colors.beacon : colors.foreground}
                               strokeWidth={1.2}
                           />
-                      ))
-                    : null}
+                      ))}
             </Svg>
             {children}
         </View>

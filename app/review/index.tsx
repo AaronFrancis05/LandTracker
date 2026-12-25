@@ -32,8 +32,8 @@ export default function ReviewList() {
                     {data.rows.map((row) => (
                         <Row
                             key={row.id}
-                            icon={row.open_reports > 0 ? "flag-outline" : "document-text-outline"}
-                            iconColor={row.open_reports > 0 ? "destructive" : "primary"}
+                            icon={row.open_reports > 0 ? "flag" : "file-text"}
+                            iconColor={row.open_reports > 0 ? "destructive" : "foreground"}
                             label={row.area_name}
                             detail={[
                                 t(`listingStatus.${row.status}`),

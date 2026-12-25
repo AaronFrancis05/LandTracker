@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Button, Icon, Body } from "@/components/ui";
+import { Body, Button, Icon, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 
@@ -14,9 +14,9 @@ export function SyncStatus() {
 
     if (failed > 0) {
         return (
-            <View className="gap-2">
+            <View className="gap-3">
                 <View className="flex-row items-center gap-2">
-                    <Icon name="alert-circle-outline" color="destructive" size={18} />
+                    <Icon name="warning-circle-fill" color="destructive" size={20} />
                     <Body>{t("sync.failed", { count: failed })}</Body>
                 </View>
                 <Button kind="secondary" label={t("settings.retry")} onPress={() => void store.retryFailed().then(syncNow)} />
@@ -28,8 +28,8 @@ export function SyncStatus() {
     if (!text) return null;
     return (
         <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2">
-            <Icon name={entries.length > 0 ? "phone-portrait-outline" : "cloud-done-outline"} color="mutedForeground" size={18} />
-            <Body muted>{text}</Body>
+            <Icon name={entries.length > 0 ? "device-mobile" : "cloud-check"} color="mutedForeground" size={20} />
+            <Small>{text}</Small>
         </View>
     );
 }

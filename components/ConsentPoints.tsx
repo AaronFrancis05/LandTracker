@@ -6,17 +6,16 @@ import { localized, t } from "@/i18n";
 import { isVisible } from "@/lib/content";
 
 const icons: IconName[] = [
-    "business-outline", "folder-outline", "create-outline", "shield-outline", "lock-closed-outline", "storefront-outline",
-    "server-outline", "time-outline", "download-outline", "people-outline", "person-outline",
+    "buildings", "folder-simple", "pencil-simple", "prohibit", "lock-simple", "storefront", "hard-drives", "clock", "download-simple", "users", "user",
 ];
 
 export function ConsentPoints() {
-    if (!isVisible(consent)) return <Notice icon="time-outline">{t("consent.hidden")}</Notice>;
+    if (!isVisible(consent)) return <Notice icon="clock">{t("consent.hidden")}</Notice>;
     return (
-        <View className="gap-4">
+        <View className="gap-6">
             {localized(consent).points.map((point, index) => (
-                <View key={point} className="flex-row gap-3">
-                    <Icon name={icons[index] ?? "ellipse-outline"} color="primary" />
+                <View key={point} className="flex-row gap-4">
+                    <Icon name={icons[index] ?? "circle"} />
                     <View className="flex-1">
                         <Body>{point}</Body>
                     </View>

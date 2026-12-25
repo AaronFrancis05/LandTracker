@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { openListing } from "@/components/market/ListingRow";
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Card, Choices, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small, TextField, Toggle } from "@/components/ui";
+import { Body, Button, Card, Choices, ErrorState, Group, Heading, Loading, Notice, Row, Screen, Section, Small, TextField, Toggle } from "@/components/ui";
 import { sellerTerms } from "@/content/seller-terms";
 import { localized, t, type TextKey } from "@/i18n";
 import { confirm } from "@/lib/confirm";
@@ -74,9 +74,9 @@ export default function Sell() {
             <State listing={listing} busy={busy} act={act} />
             <Reports reports={reports} busy={busy} act={act} />
             <Group>
-                <Row label={formatUgx(listing.price_ugx)} detail={`${listing.area_name}. ${t(`purpose.${listing.purpose}`)}.`} icon="pricetag-outline" />
+                <Row label={formatUgx(listing.price_ugx)} detail={`${listing.area_name}. ${t(`purpose.${listing.purpose}`)}.`} icon="tag" />
                 {listing.status === "sold" || listing.status === "removed" ? null : (
-                    <Row icon="create-outline" label={t("sell.edit")} detail={isDraft ? undefined : t("sell.changeWarning")} onPress={() => setEditing(true)} />
+                    <Row icon="pencil-simple" label={t("sell.edit")} detail={isDraft ? undefined : t("sell.changeWarning")} onPress={() => setEditing(true)} />
                 )}
             </Group>
             {isDraft ? (
@@ -105,8 +105,8 @@ function State({ listing, busy, act }: PartProps & { listing: MyListing }) {
     const published = status === "live" || status === "under_offer";
     return (
         <>
-            <Body strong>{t(`listingStatus.${status}`)}</Body>
-            {status === "in_review" ? <Notice icon="time-outline">{t("sell.sent")}</Notice> : null}
+            <Heading>{t(`listingStatus.${status}`)}</Heading>
+            {status === "in_review" ? <Notice icon="clock">{t("sell.sent")}</Notice> : null}
             {status === "paused" && reason ? <Notice tone="problem">{PAUSE_REASONS.includes(reason) ? t(`pause.${reason}` as TextKey) : reason}</Notice> : null}
             {status === "draft" && reason ? <Notice tone="warning">{t("sell.returned", { reason })}</Notice> : null}
             {status === "removed" ? <Notice tone="problem">{t("sell.removedBody", { reason: reason ?? "" })}</Notice> : null}
@@ -205,24 +205,23 @@ function DetailsForm({ file, listing, organisations, onDone }: { file: LandFile;
 function Photos({ listing, documents, photos, busy, act }: PartProps & { listing: MyListing; documents: LandDocument[]; photos: PublishedPhoto[] }) {
     const usable = documents.filter((document) => document.kind === "site_photo" && document.captured_in_app);
     return (
-        <Section title={t("sell.photos")}>
-            <Body muted>{t("sell.photosHelp")}</Body>
+        <Section title={t("sell.photos")} help={t("sell.photosHelp")}>
             {usable.map((document) => {
                 const shown = photos.find((photo) => photo.document_id === document.id);
                 return (
                     <Group key={document.id}>
                         <SitePhoto document={document} />
                         {shown ? (
-                            <Row icon="checkmark-circle" iconColor="success" label={t("sell.photosShown")} detail={t("sell.photosRemove")} disabled={busy} onPress={() => act(() => unpublishPhoto(shown))} />
+                            <Row icon="check-circle-fill" iconColor="success" label={t("sell.photosShown")} detail={t("sell.photosRemove")} disabled={busy} onPress={() => act(() => unpublishPhoto(shown))} />
                         ) : (
-                            <Row icon="eye-outline" label={t("sell.photosAdd")} disabled={busy || photos.length >= MAX_PHOTOS} onPress={() => act(() => publishPhoto(listing.id, document))} />
+                            <Row icon="eye" label={t("sell.photosAdd")} disabled={busy || photos.length >= MAX_PHOTOS} onPress={() => act(() => publishPhoto(listing.id, document))} />
                         )}
                     </Group>
                 );
             })}
             <Button
                 kind="secondary"
-                icon="camera-outline"
+                icon="camera"
                 label={t("sell.photosTake")}
                 onPress={() => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id: listing.land_file_id, checkId: "site_visit" } })}
             />
@@ -232,21 +231,24 @@ function Photos({ listing, documents, photos, busy, act }: PartProps & { listing
 
 function SitePhoto({ document }: { document: LandDocument }) {
     const { data: url } = useLoad(useCallback(async () => document.local_uri ?? (await documentUrl(document.storage_path)), [document]));
-    return <Image source={url ? { uri: url } : undefined} style={{ width: "100%", height: 180 }} contentFit="cover" accessibilityLabel={t("sell.photos")} />;
+    return (
+        <View className="mb-2 overflow-hidden rounded-panel bg-surface">
+            <Image source={url ? { uri: url } : undefined} style={{ width: "100%", height: 220 }} contentFit="cover" accessibilityLabel={t("sell.photos")} />
+        </View>
+    );
 }
 
 function SellerId({ needed, busy, act }: PartProps & { needed: boolean }) {
     const { user } = useApp();
     return (
-        <Section title={t("sell.id")}>
-            <Body muted>{t("sell.idHelp")}</Body>
+        <Section title={t("sell.id")} help={t("sell.idHelp")}>
             {needed && user ? (
                 <Group>
-                    <Row icon="camera-outline" label={t("sell.idSend")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "camera"))} />
-                    <Row icon="image-outline" label={t("sell.idChoose")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "library"))} />
+                    <Row icon="camera" label={t("sell.idSend")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "camera"))} />
+                    <Row icon="image" label={t("sell.idChoose")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "library"))} />
                 </Group>
             ) : (
-                <Notice icon="lock-closed-outline">{t("sell.idSent")}</Notice>
+                <Notice icon="lock-simple">{t("sell.idSent")}</Notice>
             )}
         </Section>
     );
@@ -255,7 +257,7 @@ function SellerId({ needed, busy, act }: PartProps & { needed: boolean }) {
 const SIMPLE_NEEDS: Partial<Record<string, TextKey>> = { type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId" };
 
 function Missing({ todo, fileId }: { todo: string[]; fileId: string }) {
-    if (todo.length === 0) return <Notice icon="checkmark-circle">{t("sell.missingNone")}</Notice>;
+    if (todo.length === 0) return <Notice icon="check-circle-fill">{t("sell.missingNone")}</Notice>;
     return (
         <Section title={`${t("sell.missing")} (${todo.length})`}>
             <Group>
@@ -264,12 +266,12 @@ function Missing({ todo, fileId }: { todo: string[]; fileId: string }) {
                     const simple = SIMPLE_NEEDS[code];
                     if (!checkId) {
                         const edit = code === "type" || code === "place" ? () => router.push({ pathname: "/file/[id]/edit", params: { id: fileId } }) : undefined;
-                        return <Row key={code} icon="ellipse-outline" iconColor="mutedForeground" label={simple ? t(simple) : code} onPress={edit} />;
+                        return <Row key={code} icon="circle-dashed" iconColor="mutedForeground" label={simple ? t(simple) : code} onPress={edit} />;
                     }
                     return (
                         <Row
                             key={code}
-                            icon={kind === "problem" ? "warning" : "ellipse-outline"}
+                            icon={kind === "problem" ? "warning-fill" : "circle-dashed"}
                             iconColor={kind === "problem" ? "destructive" : "mutedForeground"}
                             label={t(kind === "problem" ? "sell.needProblem" : "sell.needProof", { check: checkName(checkId) })}
                             onPress={() => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id: fileId, checkId } })}
@@ -290,19 +292,18 @@ function Terms({ listing, ready, busy, act }: PartProps & { listing: MyListing; 
             if (features.commission_enabled) setRate(await commissionRate());
         }, [features.commission_enabled]),
     );
-    if (!isVisible(sellerTerms)) return <Notice icon="time-outline">{t("sell.termsHidden")}</Notice>;
+    if (!isVisible(sellerTerms)) return <Notice icon="clock">{t("sell.termsHidden")}</Notice>;
     return (
         <Section title={t("sell.terms")}>
-            <Card>
+            {sellerTerms.reviewedBy ? null : <Notice icon="scales" iconColor="warning">{t("consent.draft")}</Notice>}
+            <View className="gap-4">
                 {localized(sellerTerms).map((point) => (
                     <Body key={point}>{point}</Body>
                 ))}
                 <Body strong>{features.commission_enabled ? (rate === null ? t("common.loading") : t("sell.commissionOn", { rate: rate * 100 })) : t("sell.commissionOff")}</Body>
-                <Small>{sellerTerms.reviewedBy ? t("learn.reviewed", { name: sellerTerms.reviewedBy, date: formatDate(sellerTerms.reviewedOn ?? "") }) : t("consent.draft")}</Small>
-            </Card>
-            <View className="rounded-panel bg-card">
-                <Toggle label={t("sell.agree")} value={agreed} onChange={setAgreed} />
+                {sellerTerms.reviewedBy ? <Small>{t("learn.reviewed", { name: sellerTerms.reviewedBy, date: formatDate(sellerTerms.reviewedOn ?? "") })}</Small> : null}
             </View>
+            <Toggle label={t("sell.agree")} value={agreed} onChange={setAgreed} />
             <Button
                 label={t("sell.submit")}
                 busy={busy}

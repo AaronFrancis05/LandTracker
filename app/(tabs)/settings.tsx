@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useCallback } from "react";
+import { View } from "react-native";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
 import { SyncStatus } from "@/components/SyncStatus";
@@ -43,10 +44,10 @@ export default function Settings() {
     return (
         <Screen title={t("settings.title")}>
             {user ? (
-                <>
-                    <Body>{t("settings.signedInAs", { email: user.email ?? "" })}</Body>
+                <View className="gap-2">
+                    <Body muted>{t("settings.signedInAs", { email: user.email ?? "" })}</Body>
                     <SyncStatus />
-                </>
+                </View>
             ) : (
                 <Button label={t("land.signIn")} onPress={() => router.push("/sign-in")} />
             )}
@@ -59,19 +60,19 @@ export default function Settings() {
 
             <Section title={t("settings.data")}>
                 <Group>
-                    <Disclosure title={t("settings.privacy")}>
+                    <Disclosure icon="lock-simple" title={t("settings.privacy")}>
                         <ConsentPoints />
                     </Disclosure>
-                    {user ? <Row icon="download-outline" label={t("settings.download")} disabled={busy} onPress={() => void run(download)} /> : null}
-                    {user && hasConsent ? <Row icon="hand-left-outline" label={t("settings.withdraw")} disabled={busy} onPress={() => void run(askWithdraw)} /> : null}
+                    {user ? <Row icon="download-simple" label={t("settings.download")} disabled={busy} onPress={() => void run(download)} /> : null}
+                    {user && hasConsent ? <Row icon="hand-palm" label={t("settings.withdraw")} disabled={busy} onPress={() => void run(askWithdraw)} /> : null}
                 </Group>
             </Section>
             {user ? (
                 <Section title={t("settings.account")}>
                     <Group>
-                        {profile?.role === "reviewer" ? <Row icon="clipboard-outline" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
-                        <Row icon="log-out-outline" label={t("settings.signOut")} disabled={busy} onPress={() => void run(askSignOut)} />
-                        <Row danger icon="trash-outline" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
+                        {profile?.role === "reviewer" ? <Row icon="clipboard-text" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
+                        <Row icon="sign-out" label={t("settings.signOut")} disabled={busy} onPress={() => void run(askSignOut)} />
+                        <Row danger icon="trash" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
                     </Group>
                 </Section>
             ) : null}

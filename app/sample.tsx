@@ -26,8 +26,8 @@ export default function Sample() {
             title={t("sample.title")}
             footer={<Button label={t("land.start")} onPress={() => router.push(user ? "/file/new" : "/sign-in")} />}
         >
-            <Notice>{t("sample.note")}</Notice>
             <Body muted>{describeLand({ tenure: "mailo", interest: "kibanja" })}</Body>
+            <Notice>{t("sample.note")}</Notice>
             <LandResult summary={summary} />
             <CheckList lines={summary.lines} />
         </Screen>

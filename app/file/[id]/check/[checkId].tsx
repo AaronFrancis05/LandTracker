@@ -7,7 +7,7 @@ import { FromSeller } from "@/components/market/FromSeller";
 import { NotFound } from "@/components/NotFound";
 import { ProofList } from "@/components/ProofList";
 import { DraftNote, Sources, Steps } from "@/components/Sources";
-import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, Heading, Notice, Screen, Section, Small, StatusLabel, statusLook, TextField } from "@/components/ui";
+import { Body, Button, Card, Choices, Disclosure, ErrorState, Fact, Group, Heading, Notice, Screen, Section, StatusLabel, statusLook, TextField } from "@/components/ui";
 import { checkById } from "@/content/checks";
 import type { CheckContent } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -29,7 +29,7 @@ export default function CheckScreen() {
     if (!isVisible(check)) {
         return (
             <Screen back title={checkName(checkId)}>
-                <Notice icon="time-outline">{t("check.notReviewed")}</Notice>
+                <Notice icon="clock">{t("check.notReviewed")}</Notice>
             </Screen>
         );
     }
@@ -39,7 +39,7 @@ export default function CheckScreen() {
     const text = localized(check);
     const intro = (
         <>
-            <Body strong>{text.question}</Body>
+            <Body>{text.question}</Body>
             <StatusLabel status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
@@ -49,13 +49,10 @@ export default function CheckScreen() {
                 <Steps steps={text.howTo} />
             </Section>
             {checkId === "registry_search" ? (
-                <Button kind="secondary" icon="book-outline" label={t("check.guide")} onPress={() => router.push({ pathname: "/learn/[id]", params: { id: "search-letter" } })} />
+                <Button kind="secondary" icon="book-open" label={t("check.guide")} onPress={() => router.push({ pathname: "/learn/[id]", params: { id: "search-letter" } })} />
             ) : null}
             <Group>
-                <View className="gap-1 px-4 py-3">
-                    <Small>{t("check.whoToSee")}</Small>
-                    <Body>{text.whoToSee}</Body>
-                </View>
+                <Fact label={t("check.whoToSee")}>{text.whoToSee}</Fact>
                 <Disclosure title={t("check.why")}>
                     <Body>{text.why}</Body>
                 </Disclosure>
@@ -165,7 +162,7 @@ function Conflict({ mine, theirs }: { mine: CheckResult; theirs: CheckResult }) 
     const { store } = useApp();
     const keep = (which: "mine" | "theirs") => void store.resolveConflict(mine.land_file_id, mine.check_id, which);
     return (
-        <View className="gap-3">
+        <View className="gap-4">
             <Heading>{t("check.conflictTitle")}</Heading>
             <Body>{t("check.conflictBody")}</Body>
             {([["mine", mine], ["theirs", theirs]] as const).map(([which, answer]) => (

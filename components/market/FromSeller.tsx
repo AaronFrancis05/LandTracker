@@ -27,7 +27,7 @@ export function FromSeller({ landFileId, checkId }: { landFileId: string; checkI
                         <Button
                             key={document.path}
                             kind="secondary"
-                            icon="open-outline"
+                            icon="arrow-square-out"
                             busy={busy}
                             label={t("sellerProof.open")}
                             onPress={() => void run(async () => Linking.openURL(await signedUrl("land-documents", document.path)))}

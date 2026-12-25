@@ -1,6 +1,4 @@
-import { Text } from "react-native";
-
-import { Group, Row, Section, statusLook } from "@/components/ui";
+import { Group, Row, Section, StatusLabel, statusLook } from "@/components/ui";
 import type { CheckContent } from "@/content/types";
 import { localized, t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
@@ -36,7 +34,7 @@ export function CheckList({ lines, onOpen }: { lines: CheckLine[]; onOpen?(check
                             detail={advice(check, status)}
                             onPress={onOpen && (() => onOpen(check.id))}
                         >
-                            {title === "group.done" ? <Text className={`text-sm font-sans-semibold ${statusLook[status].text}`}>{t(`status.${status}`)}</Text> : null}
+                            {title === "group.done" ? <StatusLabel status={status} /> : null}
                         </Row>
                     ))}
                 </Group>

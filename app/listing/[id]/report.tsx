@@ -23,7 +23,7 @@ export default function ReportLand() {
     if (sent) {
         return (
             <Screen title={t("reportLand.title")} footer={<Button label={t("common.close")} onPress={() => router.dismissTo("/find")} />}>
-                <Notice icon="checkmark-circle">{t("reportLand.thanks")}</Notice>
+                <Notice icon="check-circle-fill">{t("reportLand.thanks")}</Notice>
             </Screen>
         );
     }

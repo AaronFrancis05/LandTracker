@@ -49,7 +49,7 @@ export default function ReviewScreen() {
     const { file } = review;
     return (
         <Screen back title={review.area_name}>
-            <Body strong>{t(`listingStatus.${review.status}`)}</Body>
+            <Body muted>{t(`listingStatus.${review.status}`)}</Body>
             {error ? <ErrorState message={error} /> : null}
             {review.reports.filter((report) => report.status === "open").map((report) => (
                 <Report key={report.id} report={report} {...parts} />
@@ -59,7 +59,7 @@ export default function ReviewScreen() {
                     <Row label={describeLand(file)} detail={`${t("listing.size", { size: formatNumber(review.size_m2) })}. ${t(`purpose.${review.purpose}`)}.`} />
                     <Row label={placeText(file) || t("file.noLocation")} detail={numbersText(file) || t("listing.noNumbers")} />
                     {file.latitude !== null && file.longitude !== null ? (
-                        <Row icon="navigate-outline" label={t("file.locationOpen")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
+                        <Row icon="map-pin" label={t("file.locationOpen")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
                     ) : null}
                     {review.people.map((person, index) => (
                         <Row key={index} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
@@ -68,7 +68,7 @@ export default function ReviewScreen() {
                 {review.description ? <Body>{review.description}</Body> : null}
             </Section>
             <Section title={t("review.photos")}>
-                <ScrollView horizontal contentContainerClassName="gap-2">
+                <ScrollView horizontal contentContainerClassName="gap-3">
                     {review.photos.map((path, index) => (
                         <View key={path} className="overflow-hidden rounded-panel">
                             <StoredPhoto path={path} label={t("listing.photo", { number: index + 1 })} width={280} height={200} />
@@ -96,14 +96,14 @@ function Checks({ review, act }: PartProps) {
                 {review.checks.map((check) => {
                     const papers = review.documents.filter((document) => document.check_id === check.check_id);
                     return (
-                        <View key={check.check_id} className="gap-2 p-4">
+                        <View key={check.check_id} className="gap-3 py-5">
                             <Body strong>{checkName(check.check_id)}</Body>
                             <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
                             {check.reason ? <Body>{check.reason}</Body> : null}
                             {check.note ? <Body>{check.note}</Body> : null}
                             {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
                             {papers.map((paper, index) => (
-                                <Button key={paper.id} kind="quiet" icon="open-outline" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
+                                <Row key={paper.id} icon="file-text" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
                             ))}
                         </View>
                     );
@@ -120,7 +120,7 @@ function SellerPapers({ review, busy, act }: PartProps) {
             {review.organisation ? <Body>{`${review.organisation.name}, ${review.organisation.registration_no}`}</Body> : null}
             {review.id_files.length === 0 ? <Notice tone="warning">{t("review.idNone")}</Notice> : null}
             {review.id_files.map((path) => (
-                <Button key={path} kind="secondary" icon="open-outline" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
+                <Button key={path} kind="secondary" icon="arrow-square-out" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
             ))}
             {types.map((type) => {
                 const last = review.seller_checks.filter((check) => check.check_type === type).at(-1);
@@ -142,8 +142,7 @@ function OwnSearch({ review, busy, act }: PartProps) {
     const [note, setNote] = useState("");
     const save = (matches: boolean) => date && act(() => recordPlatformSearch(review.id, date, matches, note));
     return (
-        <Section title={t("review.search")}>
-            <Body muted>{t("review.searchHelp")}</Body>
+        <Section title={t("review.search")} help={t("review.searchHelp")}>
             {review.searches.map((search, index) => (
                 <Small key={index}>{`${t("check.letterDate", { date: formatDate(search.issued_on) })}. ${t(search.matches ? "review.matches" : "review.differs")}. ${search.note ?? ""}`}</Small>
             ))}

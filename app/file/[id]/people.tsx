@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, TextField } from "@/components/ui";
+import { Body, Button, Card, Choices, EmptyState, ErrorState, Group, Icon, Notice, Row, Screen, Section, TextField } from "@/components/ui";
 import { peopleNotice } from "@/content/people-notice";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -48,24 +48,22 @@ export default function People() {
                         <Button kind="quiet" label={t("common.cancel")} onPress={() => setForm(null)} />
                     </>
                 ) : (
-                    <Button icon="person-add-outline" label={t("people.add")} onPress={() => setForm(blank)} />
+                    <Button icon="user-plus" label={t("people.add")} onPress={() => setForm(blank)} />
                 )
             }
         >
-            <Notice icon="lock-closed-outline">{t("people.privacy")}</Notice>
-            {land.people.length === 0 && !form ? <EmptyState title={t("people.none")}><Icon name="people-outline" size={40} color="mutedForeground" /></EmptyState> : null}
+            <Notice icon="lock-simple">{t("people.privacy")}</Notice>
+            {land.people.length === 0 && !form ? <EmptyState title={t("people.none")}><Icon name="users" size={48} color="mutedForeground" /></EmptyState> : null}
             {land.people.map((person) => (
                 <Group key={person.id}>
-                    <View className="gap-1 px-4 py-3">
-                        <Body strong>{person.name}</Body>
-                        <Body muted>{[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}</Body>
+                    <Row icon="user" label={person.name} detail={[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}>
                         {person.note ? <Body>{person.note}</Body> : null}
-                    </View>
-                    <Row danger icon="trash-outline" label={t("common.delete")} onPress={() => void remove(person)} />
+                    </Row>
+                    <Row danger icon="trash" label={t("common.delete")} onPress={() => void remove(person)} />
                 </Group>
             ))}
             {form ? (
-                <View className="gap-4">
+                <View className="gap-6">
                     <TextField
                         label={t("people.name")}
                         maxLength={80}
@@ -76,8 +74,9 @@ export default function People() {
                             setForm({ ...form, name });
                         }}
                     />
-                    <Heading>{t("people.relation")}</Heading>
-                    <Choices value={form.relation} onChange={(relation) => setForm({ ...form, relation })} options={RELATIONS.map((value) => ({ value, label: t(`relation.${value}`) }))} />
+                    <Section title={t("people.relation")}>
+                        <Choices value={form.relation} onChange={(relation) => setForm({ ...form, relation })} options={RELATIONS.map((value) => ({ value, label: t(`relation.${value}`) }))} />
+                    </Section>
                     <TextField label={t("people.phone")} optional maxLength={30} keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} />
                     <TextField label={t("people.note")} optional multiline maxLength={500} value={form.note} onChangeText={(note) => setForm({ ...form, note })} />
                 </View>
@@ -100,15 +99,14 @@ function TellThem() {
         } else await Share.share({ message });
     };
     return (
-        <Section title={t("people.tell")}>
-            <Body muted>{t("people.tellHelp")}</Body>
+        <Section title={t("people.tell")} help={t("people.tellHelp")}>
             <Group>
-                <View className="gap-2 p-4">
+                <Card>
                     <Body>{message}</Body>
-                </View>
-                <Row icon="share-outline" label={t("people.tellShare")} disabled={busy} onPress={() => void run(share)} />
+                </Card>
+                <Row icon="share-network" label={t("people.tellShare")} disabled={busy} onPress={() => void run(share)} />
             </Group>
-            {copied ? <Notice icon="checkmark-circle">{t("people.tellCopied")}</Notice> : null}
+            {copied ? <Notice icon="check-circle-fill">{t("people.tellCopied")}</Notice> : null}
             {error ? <ErrorState /> : null}
         </Section>
     );

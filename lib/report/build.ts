@@ -45,7 +45,7 @@ export function buildReport({ file, checks, documents, people }: ReportSnapshot,
         const proof = documents.filter((doc) => doc.check_id === checkId);
         const by = [
             row?.checked_by_name ? t("report.checkedBy", { name: row.checked_by_name }) : "",
-            row?.checked_on ? t("report.checkedOn", { date: formatDate(row.checked_on) }) : "",
+            row?.checked_on ? t(row.checked_by_name ? "report.checkedOn" : "report.checkedOnly", { date: formatDate(row.checked_on) }) : "",
         ].filter(Boolean).join(" ");
         const letterDates = proof.flatMap((doc) => (doc.issued_on ? [t("check.letterDate", { date: formatDate(doc.issued_on) })] : []));
         return [

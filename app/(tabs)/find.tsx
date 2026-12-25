@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { AreaMap } from "@/components/map/AreaMap";
 import { ListingRow, openListing } from "@/components/market/ListingRow";
-import { Body, Button, Choices, Disclosure, EmptyState, ErrorState, Group, Icon, Loading, Screen, Segments, Small, TextField } from "@/components/ui";
+import { Body, Button, Card, Chips, Choices, EmptyState, ErrorState, IconButton, Loading, Screen, Segments, Small, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import type { Tenure } from "@/lib/checks";
 import { formatUgx, parseAmount } from "@/lib/format";
@@ -24,6 +24,7 @@ export default function FindLand() {
     const [filters, setFilters] = useState<SearchFilters>(NO_FILTERS);
     const [area, setArea] = useState("");
     const [view, setView] = useState<"list" | "map">("list");
+    const [open, setOpen] = useState(false);
     const [pages, setPages] = useState(1);
     const read = useCallback(
         async () => (await Promise.all(Array.from({ length: pages }, (_, page) => searchListings(filters, page * PAGE_SIZE)))).flat(),
@@ -38,22 +39,20 @@ export default function FindLand() {
 
     return (
         <Screen title={t("find.title")}>
-            <View className="flex-row items-end gap-2">
+            <View className="flex-row items-end gap-3">
                 <View className="flex-1">
-                    <TextField label={t("find.area")} value={area} onChangeText={setArea} onSubmitEditing={search} onBlur={search} returnKeyType="search" maxLength={80} />
+                    <TextField label={t("find.area")} icon="magnifying-glass" value={area} onChangeText={setArea} onSubmitEditing={search} onBlur={search} returnKeyType="search" maxLength={80} />
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel={t("find.search")} onPress={search} className="h-14 w-14 items-center justify-center rounded-control bg-primary active:opacity-85">
-                    <Icon name="search" color="onPrimary" />
-                </Pressable>
+                <IconButton kind="outline" icon={open ? "x" : "sliders-horizontal"} label={t("find.filters")} expanded={open} onPress={() => setOpen(!open)} />
             </View>
-            <Group>
-                <Disclosure title={t("find.filters")}>
-                    <Body strong>{t("find.purpose")}</Body>
-                    <Choices<Purpose | "any">
-                        value={filters.purpose ?? "any"}
-                        onChange={(purpose) => change({ purpose: purpose === "any" ? null : purpose })}
-                        options={[{ value: "any", label: t("find.any") }, ...PURPOSES.map((value) => ({ value, label: t(`purpose.${value}`) }))]}
-                    />
+            <Chips<Purpose | "any">
+                label={t("find.purpose")}
+                value={filters.purpose ?? "any"}
+                onChange={(purpose) => change({ purpose: purpose === "any" ? null : purpose })}
+                options={[{ value: "any", label: t("find.any") }, ...PURPOSES.map((value) => ({ value, label: t(`purpose.${value}`) }))]}
+            />
+            {open ? (
+                <Card>
                     <Body strong>{t("file.tenure")}</Body>
                     <Choices<Tenure | "any">
                         value={filters.tenure ?? "any"}
@@ -61,10 +60,10 @@ export default function FindLand() {
                         options={[{ value: "any", label: t("find.any") }, ...TENURES.map((value) => ({ value, label: t(`tenure.${value}`) }))]}
                     />
                     {(["minPrice", "maxPrice", "minSize", "maxSize"] as const).map((name) => (
-                        <TextField key={name} label={t(`find.${name}`)} keyboardType="number-pad" onEndEditing={(event) => change({ [name]: parseAmount(event.nativeEvent.text) })} />
+                        <TextField key={name} label={t(`find.${name}`)} keyboardType="number-pad" defaultValue={filters[name] ? String(filters[name]) : ""} onEndEditing={(event) => change({ [name]: parseAmount(event.nativeEvent.text) })} />
                     ))}
-                </Disclosure>
-            </Group>
+                </Card>
+            ) : null}
             <Segments value={view} onChange={(next) => setView(next)} options={[{ value: "list", label: t("find.list") }, { value: "map", label: t("find.map") }]} />
             {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : null}
             {!found && !failed ? <Loading /> : null}

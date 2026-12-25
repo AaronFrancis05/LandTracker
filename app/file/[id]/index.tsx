@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { View } from "react-native";
 
 import { CheckList } from "@/components/CheckList";
 import { openInMaps } from "@/components/LandForm";
@@ -42,15 +41,11 @@ export default function LandFileScreen() {
             title={file.title}
             footer={
                 settled && nextId ? (
-                    <Button label={`${t(problems.length > 0 ? "result.solve" : "result.next")}: ${checkName(nextId)}`} onPress={() => openCheck(nextId)} />
+                    <Button over={t(problems.length > 0 ? "result.solve" : "result.next")} label={checkName(nextId)} onPress={() => openCheck(nextId)} />
                 ) : undefined
             }
         >
-            <View className="gap-1">
-                {placeText(file) ? <Body>{placeText(file)}</Body> : null}
-                <Body muted>{describeLand(file)}</Body>
-            </View>
-            <SyncStatus />
+            <Body muted>{[placeText(file), describeLand(file)].filter(Boolean).join(". ")}</Body>
             <LandResult summary={summary} />
             {settled ? null : (
                 <Card>
@@ -64,27 +59,28 @@ export default function LandFileScreen() {
                 <Section title={t("check.conflictTitle")}>
                     <Group>
                         {conflicts.map((check) => (
-                            <Row key={check.check_id} icon="git-compare-outline" iconColor="warning" label={checkName(check.check_id)} onPress={() => openCheck(check.check_id)} />
+                            <Row key={check.check_id} icon="arrows-left-right" iconColor="warning" label={checkName(check.check_id)} onPress={() => openCheck(check.check_id)} />
                         ))}
                     </Group>
                 </Section>
             ) : null}
+            <SyncStatus />
             {hidden > 0 ? <Notice>{t("file.hiddenNote", { count: hidden })}</Notice> : null}
-            {summary.lines.some((line) => isVisible(line.check) && !isReviewed(line.check)) ? <Notice tone="warning">{t("file.draftNote")}</Notice> : null}
+            {summary.lines.some((line) => isVisible(line.check) && !isReviewed(line.check)) ? <Notice icon="scales" iconColor="warning">{t("file.draftNote")}</Notice> : null}
             <CheckList lines={summary.lines} onOpen={openCheck} />
             <Section title={t("file.more")}>
                 <Group>
-                    <Row icon="document-text-outline" label={t("report.make")} detail={t("report.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/report", params: { id } })} />
-                    <Row icon="people-outline" label={t("people.title")} detail={people.length ? people.map((person) => person.name).join(", ") : t("people.none")} onPress={() => router.push({ pathname: "/file/[id]/people", params: { id } })} />
+                    <Row icon="file-text" label={t("report.make")} detail={t("report.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/report", params: { id } })} />
+                    <Row icon="users" label={t("people.title")} detail={people.length ? people.map((person) => person.name).join(", ") : t("people.none")} onPress={() => router.push({ pathname: "/file/[id]/people", params: { id } })} />
                     {file.latitude !== null && file.longitude !== null ? (
-                        <Row icon="navigate-outline" label={t("file.locationOpen")} detail={t("file.locationSketch")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
+                        <Row icon="map-pin" label={t("file.locationOpen")} detail={t("file.locationSketch")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
                     ) : null}
                     {features.marketplace_enabled ? (
-                        <Row icon="pricetag-outline" label={t("sell.row")} detail={t("sell.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/sell", params: { id } })} />
+                        <Row icon="tag" label={t("sell.row")} detail={t("sell.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/sell", params: { id } })} />
                     ) : null}
-                    <Row icon="create-outline" label={t("file.edit")} detail={numbersText(file) || undefined} onPress={() => router.push({ pathname: "/file/[id]/edit", params: { id } })} />
-                    <Row icon="time-outline" label={t("history.title")} onPress={() => router.push({ pathname: "/file/[id]/history", params: { id } })} />
-                    <Row danger icon="trash-outline" label={t("file.delete")} onPress={() => void remove()} />
+                    <Row icon="pencil-simple" label={t("file.edit")} detail={numbersText(file) || undefined} onPress={() => router.push({ pathname: "/file/[id]/edit", params: { id } })} />
+                    <Row icon="clock" label={t("history.title")} onPress={() => router.push({ pathname: "/file/[id]/history", params: { id } })} />
+                    <Row danger icon="trash" label={t("file.delete")} onPress={() => void remove()} />
                 </Group>
             </Section>
         </Screen>

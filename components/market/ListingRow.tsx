@@ -1,8 +1,8 @@
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { StoredPhoto } from "@/components/market/StoredPhoto";
-import { Icon, Small } from "@/components/ui";
+import { Body, Heading, Icon } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatNumber, formatUgx } from "@/lib/format";
 import { describeLand } from "@/lib/landFile";
@@ -12,16 +12,20 @@ export const openListing = (id: string) => router.push({ pathname: "/listing/[id
 
 export function ListingRow({ listing }: { listing: ListingCard }) {
     return (
-        <Pressable accessibilityRole="button" onPress={() => openListing(listing.id)} className="overflow-hidden rounded-panel bg-card active:opacity-85">
-            {listing.photo ? <StoredPhoto path={listing.photo} label={t("listing.photo", { number: 1 })} height={168} /> : null}
-            <View className="gap-1 p-4">
-                <Text className="text-lg font-sans-bold text-foreground">{formatUgx(listing.price_ugx)}</Text>
-                <Text className="text-base font-sans-semibold text-foreground">{listing.area_name}</Text>
-                <Small>{`${t("listing.size", { size: formatNumber(listing.size_m2) })}. ${describeLand(listing)}.`}</Small>
+        <Pressable accessibilityRole="button" onPress={() => openListing(listing.id)} className="gap-4 pb-6 active:opacity-85">
+            {listing.photo ? (
+                <View className="overflow-hidden rounded-panel">
+                    <StoredPhoto path={listing.photo} label={t("listing.photo", { number: 1 })} height={240} />
+                </View>
+            ) : null}
+            <View className="gap-1">
+                <Heading>{formatUgx(listing.price_ugx)}</Heading>
+                <Body>{listing.area_name}</Body>
+                <Body muted>{`${t("listing.size", { size: formatNumber(listing.size_m2) })}. ${describeLand(listing)}.`}</Body>
                 {listing.status === "under_offer" ? (
                     <View className="flex-row items-center gap-2 pt-1">
-                        <Icon name="hourglass-outline" color="warning" size={18} />
-                        <Text className="text-sm font-sans-semibold text-warning">{t("listingStatus.under_offer")}</Text>
+                        <Icon name="handshake" size={20} />
+                        <Body strong>{t("listingStatus.under_offer")}</Body>
                     </View>
                 ) : null}
             </View>

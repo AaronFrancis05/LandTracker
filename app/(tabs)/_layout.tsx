@@ -16,12 +16,13 @@ export default function TabLayout() {
                 headerShown: false,
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.mutedForeground,
-                tabBarLabelStyle: { fontFamily: "sans-semibold", fontSize: 13 },
+                tabBarAllowFontScaling: false,
+                tabBarLabelStyle: { fontFamily: "sans-semibold", fontSize: 13, marginTop: 2 },
                 tabBarStyle: {
                     height: components.tabBar.height + insets.bottom,
                     paddingTop: components.tabBar.itemPaddingVertical,
                     paddingBottom: insets.bottom + components.tabBar.itemPaddingVertical,
-                    backgroundColor: colors.card,
+                    backgroundColor: colors.background,
                     borderTopColor: colors.border,
                 },
             }}

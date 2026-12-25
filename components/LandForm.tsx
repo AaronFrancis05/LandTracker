@@ -1,9 +1,10 @@
 import * as Location from "expo-location";
+import { useState } from "react";
 import { Linking, View } from "react-native";
 
-import { Body, Button, Choices, ErrorState, Heading, TextField } from "@/components/ui";
+import { Body, Button, Choices, Disclosure, ErrorState, Heading, TextField, type IconName } from "@/components/ui";
 import { t } from "@/i18n";
-import { interestsFor, TENURES } from "@/lib/checks";
+import { interestsFor, TENURES, type Interest } from "@/lib/checks";
 import type { LandFile } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
 
@@ -31,6 +32,8 @@ export function fromDraft({ sizeText, ...file }: Draft): LandFile {
     };
 }
 
+const interestIcons: Record<Interest, IconName> = { title: "certificate", kibanja: "house-line", lease: "key", customary: "users-three", unsure: "question" };
+
 export function InterestPart({ draft, change }: PartProps) {
     // What can be sold depends on the type of land, but only once that is known.
     const options = interestsFor(draft.tenure);
@@ -38,7 +41,7 @@ export function InterestPart({ draft, change }: PartProps) {
         <Choices
             value={draft.interest}
             onChange={(interest) => change({ interest })}
-            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`) }))}
+            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`), icon: interestIcons[value] }))}
         />
     );
 }
@@ -54,15 +57,28 @@ export function TenurePart({ draft, change }: PartProps) {
     );
 }
 
+const MORE_PLACE = ["parish", "subcounty", "county"] as const;
+
 function PlaceFields({ draft, change }: PartProps) {
-    return (["village", "parish", "subcounty", "county", "district"] as const).map((name) => (
+    // Few people know these, so they stay closed unless one is already filled in.
+    const [open] = useState(() => MORE_PLACE.some((name) => draft[name]));
+    const field = (name: "village" | "district" | (typeof MORE_PLACE)[number]) => (
         <TextField key={name} label={t(`file.${name}`)} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
-    ));
+    );
+    return (
+        <>
+            {field("village")}
+            {field("district")}
+            <Disclosure title={t("file.morePlace")} open={open}>
+                {MORE_PLACE.map(field)}
+            </Disclosure>
+        </>
+    );
 }
 
 export function PlacePart({ draft, change, error }: PartProps & { error?: string | null }) {
     return (
-        <View className="gap-4">
+        <View className="gap-6">
             <TextField
                 label={t("file.titleLabel")}
                 help={t("file.titleExample")}
@@ -71,21 +87,17 @@ export function PlacePart({ draft, change, error }: PartProps & { error?: string
                 value={draft.title}
                 onChangeText={(title) => change({ title })}
             />
-            <LocationPart draft={draft} change={change} />
             <PlaceFields draft={draft} change={change} />
+            <LocationPart draft={draft} change={change} />
         </View>
     );
 }
 
 export function NumbersPart({ draft, change }: PartProps) {
     return (
-        <View className="gap-4 pt-3">
-            <View className="gap-1">
-                <Heading>{t("file.numbers")}</Heading>
-                <Body muted>{t("file.numbersHelp")}</Body>
-            </View>
+        <View className="gap-6">
             {([["block", "plot"], ["volume", "folio"]] as const).map((pair) => (
-                <View key={pair[0]} className="flex-row gap-3">
+                <View key={pair[0]} className="flex-row gap-4">
                     {pair.map((name) => (
                         <View key={name} className="flex-1">
                             <TextField label={t(`file.${name}`)} maxLength={40} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
@@ -119,10 +131,10 @@ function LocationPart({ draft, change }: PartProps) {
             change({ latitude: position.coords.latitude, longitude: position.coords.longitude });
         });
     return (
-        <View className="gap-3">
+        <View className="gap-4">
             <Heading>{t("file.location")}</Heading>
-            <Body muted>{hasPin ? `${draft.latitude?.toFixed(5)}, ${draft.longitude?.toFixed(5)}. ${t("file.locationSketch")}` : t("file.noLocation")}</Body>
-            <Button kind="secondary" icon="locate" busy={busy} label={t(hasPin ? "file.locationReplace" : "file.locationSave")} onPress={save} />
+            <Body muted>{hasPin ? `${draft.latitude?.toFixed(5)}, ${draft.longitude?.toFixed(5)}. ${t("file.locationSketch")}` : `${t("file.noLocation")} ${t("file.locationHelp")}`}</Body>
+            <Button kind="secondary" icon="crosshair" busy={busy} label={t(hasPin ? "file.locationReplace" : "file.locationSave")} onPress={save} />
             {error ? <ErrorState message={error} /> : null}
         </View>
     );

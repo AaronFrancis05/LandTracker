@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { DateField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
 import { openListing } from "@/components/market/ListingRow";
-import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, Loading, Notice, Row, Screen, Segments, Small, TextField, Title } from "@/components/ui";
+import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, Icon, IconButton, Loading, Notice, Row, Screen, Segments, Small, TextField, type IconName } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { atTime, formatDate, formatTime, parseAmount } from "@/lib/format";
@@ -35,7 +35,7 @@ export default function EnquiryScreen() {
     const { data, failed, reload } = useLoad(read, 10_000);
     const { busy, error, run } = useAction();
     const [text, setText] = useState("");
-    const [part, setPart] = useState<"messages" | "visit" | "sale">("messages");
+    const [part, setPart] = useState<"messages" | "visit" | "sale" | "contact">("messages");
     if (!data || !user) {
         return <Screen back>{failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : <Loading />}</Screen>;
     }
@@ -54,20 +54,17 @@ export default function EnquiryScreen() {
     };
     const parts = { enquiry, busy, act };
     const toAnswer = visits.some((visit) => visit.status === "proposed" && visit.proposed_by !== user.id);
-    const options = [
-        { value: "messages" as const, label: t("messages.title") },
-        { value: "visit" as const, label: toAnswer ? `${t("visit.title")} (1)` : t("visit.title") },
-        { value: "sale" as const, label: t(enquiry.i_am === "buyer" ? "deal.tabChecks" : "deal.tabSale") },
+    const options: { value: typeof part; label: string }[] = [
+        { value: "messages", label: t("messages.title") },
+        { value: "visit", label: toAnswer ? `${t("visit.title")} (1)` : t("visit.title") },
+        { value: "sale", label: t(enquiry.i_am === "buyer" ? "deal.tabChecks" : "deal.tabSale") },
     ];
     return (
         <Screen
             back
-            top={
-                <View className="gap-4 pb-5">
-                    <Title>{enquiry.area_name}</Title>
-                    <Segments value={part} onChange={(next) => setPart(next)} options={options} />
-                </View>
-            }
+            bar={enquiry.area_name}
+            action={<IconButton icon="info" label={t("messages.contact")} expanded={part === "contact"} onPress={() => setPart("contact")} />}
+            under={<Segments value={part} onChange={(next) => setPart(next)} options={options} />}
             startAtEnd={part === "messages"}
             footer={
                 part === "messages" && !enquiry.blocked ? (
@@ -79,11 +76,12 @@ export default function EnquiryScreen() {
             {failed ? <Notice tone="warning">{t("common.offline")}</Notice> : null}
             {part === "sale" ? <Sale {...parts} /> : null}
             {part === "visit" ? <Visits {...parts} visits={visits} userId={user.id} /> : null}
+            {part === "contact" ? <Contact {...parts} /> : null}
             {part === "messages" ? (
                 <>
-                    <Contact {...parts} />
+                    {enquiry.other_phone ? <Phone phone={enquiry.other_phone} /> : <Small>{t("messages.phoneHidden")}</Small>}
                     <Messages messages={messages} userId={user.id} enquiry={enquiry} />
-                    {toAnswer ? <Button kind="secondary" icon="calendar-outline" label={t("visit.answerThis")} onPress={() => setPart("visit")} /> : null}
+                    {toAnswer ? <Button kind="secondary" icon="calendar-blank" label={t("visit.answerThis")} onPress={() => setPart("visit")} /> : null}
                 </>
             ) : null}
         </Screen>
@@ -93,13 +91,13 @@ export default function EnquiryScreen() {
 function Messages({ messages, userId, enquiry }: { messages: Message[]; userId: string; enquiry: Enquiry }) {
     const other = t(enquiry.i_am === "buyer" ? "messages.seller" : "messages.buyer");
     return (
-        <View className="gap-3">
+        <View className="gap-4">
             {messages.length === 0 ? <Body muted>{t("messages.start")}</Body> : null}
             {messages.map((message) => {
                 const mine = message.sender_id === userId;
                 return (
-                    <View key={message.id} className="gap-2">
-                        <View className={`max-w-[85%] gap-1 rounded-panel px-4 py-3 ${mine ? "self-end bg-primary" : "self-start bg-card"}`}>
+                    <View key={message.id} className="gap-3">
+                        <View className={`max-w-[85%] gap-1 rounded-panel px-4 py-3 ${mine ? "self-end bg-primary" : "self-start bg-surface"}`}>
                             <Text className={`text-base font-sans ${mine ? "text-on-primary" : "text-foreground"}`}>{message.body}</Text>
                             <Text className={`text-sm font-sans ${mine ? "text-on-primary" : "text-muted-foreground"}`}>
                                 {`${mine ? t("messages.you") : other}, ${formatDate(message.created_at)} ${formatTime(message.created_at)}`}
@@ -113,6 +111,8 @@ function Messages({ messages, userId, enquiry }: { messages: Message[]; userId: 
         </View>
     );
 }
+
+const visitIcon: Partial<Record<Visit["status"], IconName>> = { proposed: "clock", accepted: "check-circle-fill", declined: "prohibit" };
 
 function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Visit[]; userId: string }) {
     const [day, setDay] = useState<string | null>(null);
@@ -140,14 +140,19 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
         </>
     );
     return (
-        <View className="gap-3">
+        <View className="gap-6">
             {shown.length === 0 ? <Body>{t("visit.none")}</Body> : null}
             {shown.map((visit) => {
                 const toAnswer = visit.status === "proposed" && visit.proposed_by !== userId;
                 return (
                     <Card key={visit.id}>
-                        <Body strong>{t("visit.on", { date: formatDate(visit.visit_at), time: formatTime(visit.visit_at) })}</Body>
-                        <Body muted>{t(`visit.${visit.status}`)}</Body>
+                        <View className="flex-row gap-4">
+                            <Icon name={visitIcon[visit.status] ?? "calendar-blank"} />
+                            <View className="flex-1 gap-1">
+                                <Body strong>{t("visit.on", { date: formatDate(visit.visit_at), time: formatTime(visit.visit_at) })}</Body>
+                                <Body muted>{t(`visit.${visit.status}`)}</Body>
+                            </View>
+                        </View>
                         {toAnswer ? (
                             <>
                                 {enquiry.i_am === "seller" ? <Small>{t("visit.acceptWarning")}</Small> : null}
@@ -155,24 +160,18 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
                                 <Button kind="secondary" label={t("visit.decline")} disabled={busy} onPress={() => act(() => answerVisit(visit.id, "declined"))} />
                             </>
                         ) : visit.status === "proposed" || visit.status === "accepted" ? (
-                            <Button kind="quiet" label={t("visit.cancel")} disabled={busy} onPress={() => void cancel(visit)} />
+                            <Button kind="secondary" label={t("visit.cancel")} disabled={busy} onPress={() => void cancel(visit)} />
                         ) : null}
                     </Card>
                 );
             })}
             {place && place.latitude !== null && place.longitude !== null ? (
                 <Group>
-                    <Row icon="navigate-outline" label={t("visit.openPlace")} detail={t("file.locationSketch")} onPress={() => void openInMaps(place.latitude ?? 0, place.longitude ?? 0)} />
+                    <Row icon="map-pin" label={t("visit.openPlace")} detail={t("file.locationSketch")} onPress={() => void openInMaps(place.latitude ?? 0, place.longitude ?? 0)} />
                 </Group>
             ) : null}
-            {open ? <Notice icon="shield-outline">{t("visit.safety")}</Notice> : null}
-            {enquiry.blocked ? null : open ? (
-                <Group>
-                    <Disclosure title={t("visit.other")}>{form}</Disclosure>
-                </Group>
-            ) : (
-                <Card>{form}</Card>
-            )}
+            {open ? <Notice icon="users">{t("visit.safety")}</Notice> : null}
+            {enquiry.blocked ? null : open ? <Disclosure icon="calendar-blank" title={t("visit.other")}>{form}</Disclosure> : form}
         </View>
     );
 }
@@ -184,7 +183,7 @@ function Sale({ enquiry, busy, act }: PartProps) {
     if (enquiry.i_am === "seller") {
         return (
             <>
-                {finished ? <Notice icon="checkmark-circle">{t("deal.done")}</Notice> : <SellerSale enquiry={enquiry} busy={busy} act={act} />}
+                {finished ? <Notice icon="check-circle-fill">{t("deal.done")}</Notice> : <SellerSale enquiry={enquiry} busy={busy} act={act} />}
                 <Small>{t("deal.pay")}</Small>
             </>
         );
@@ -227,11 +226,11 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
     };
     return (
         <Group>
-            {enquiry.listing_status === "live" ? <Row icon="hourglass-outline" label={t("deal.agree")} disabled={busy} onPress={() => void agree()} /> : null}
+            {enquiry.listing_status === "live" ? <Row icon="handshake" label={t("deal.agree")} disabled={busy} onPress={() => void agree()} /> : null}
             {enquiry.listing_status === "under_offer" ? (
-                <Row icon="refresh-outline" label={t("deal.available")} disabled={busy} onPress={() => act(() => changeListing(enquiry.listing_id, "available"))} />
+                <Row icon="arrows-clockwise" label={t("deal.available")} disabled={busy} onPress={() => act(() => changeListing(enquiry.listing_id, "available"))} />
             ) : null}
-            <Disclosure title={t("deal.finish")}>
+            <Disclosure icon="list-checks" title={t("deal.finish")}>
                 <TextField label={t("deal.price")} value={price} onChangeText={setPrice} error={wrong} keyboardType="number-pad" />
                 <Body strong>{t("deal.proof")}</Body>
                 <Small>{t("deal.proofHelp")}</Small>
@@ -253,6 +252,8 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
     );
 }
 
+const Phone = ({ phone }: { phone: string }) => <Notice icon="phone">{t("messages.theirPhone", { phone })}</Notice>;
+
 function Contact({ enquiry, busy, act }: PartProps) {
     const [phone, setPhone] = useState("");
     const block = async () => {
@@ -260,25 +261,25 @@ function Contact({ enquiry, busy, act }: PartProps) {
         if (await confirm(t("messages.blockConfirm"), t("messages.block"))) act(() => setBlock(enquiry.id, true));
     };
     return (
-        <View className="gap-3">
-            {enquiry.other_phone ? <Notice icon="call-outline">{t("messages.theirPhone", { phone: enquiry.other_phone })}</Notice> : <Small>{t("messages.phoneHidden")}</Small>}
+        <View className="gap-4">
+            {enquiry.other_phone ? <Phone phone={enquiry.other_phone} /> : <Body muted>{t("messages.phoneHidden")}</Body>}
             <Group>
-                <Row icon="home-outline" label={t("messages.see")} onPress={() => openListing(enquiry.listing_id)} />
+                <Row icon="house-line" label={t("messages.see")} onPress={() => openListing(enquiry.listing_id)} />
                 {enquiry.my_phone ? (
                     <Row
-                        icon="call-outline"
+                        icon="phone"
                         label={t("messages.stopSharing")}
                         detail={enquiry.other_phone ? enquiry.my_phone : t("messages.waitingPhone")}
                         disabled={busy}
                         onPress={() => act(() => sharePhone(enquiry.id, ""))}
                     />
                 ) : (
-                    <Disclosure title={t("messages.sharePhone")}>
+                    <Disclosure icon="phone" title={t("messages.sharePhone")}>
                         <TextField label={t("messages.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
                         <Button kind="secondary" label={t("messages.share")} busy={busy} disabled={!phone.trim()} onPress={() => act(() => sharePhone(enquiry.id, phone))} />
                     </Disclosure>
                 )}
-                <Row danger icon="ban-outline" label={t(enquiry.blocked_by_me ? "messages.unblock" : "messages.block")} disabled={busy} onPress={() => void block()} />
+                <Row danger icon="prohibit" label={t(enquiry.blocked_by_me ? "messages.unblock" : "messages.block")} disabled={busy} onPress={() => void block()} />
             </Group>
         </View>
     );

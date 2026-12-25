@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { mapHtml } from "@/lib/map/html";
 
 import type { AreaMapProps } from "./AreaMap";
 
-export function AreaMap({ areas, label, height = 420, onOpen }: AreaMapProps) {
+export function AreaMap({ areas, label, height, onOpen }: AreaMapProps) {
+    // Half the screen at most, so there is always somewhere to scroll the page from.
+    const { height: screen } = useWindowDimensions();
     const frame = useRef<HTMLIFrameElement>(null);
     useEffect(() => {
         const listen = (event: MessageEvent<{ landtrackerArea?: unknown } | null>) => {
@@ -16,7 +18,7 @@ export function AreaMap({ areas, label, height = 420, onOpen }: AreaMapProps) {
         return () => window.removeEventListener("message", listen);
     }, [onOpen]);
     return (
-        <View className="overflow-hidden rounded-panel border border-border" style={{ height }}>
+        <View className="overflow-hidden rounded-panel border border-border" style={{ height: height ?? Math.min(420, screen / 2) }}>
             <iframe ref={frame} title={label} srcDoc={mapHtml(areas)} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />
         </View>
     );

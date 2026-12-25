@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import WebView from "react-native-webview";
 
 import { mapHtml, type MapArea } from "@/lib/map/html";
@@ -10,9 +10,11 @@ export interface AreaMapProps {
     onOpen?(id: string): void;
 }
 
-export function AreaMap({ areas, label, height = 420, onOpen }: AreaMapProps) {
+export function AreaMap({ areas, label, height, onOpen }: AreaMapProps) {
+    // Half the screen at most, so there is always somewhere to scroll the page from.
+    const { height: screen } = useWindowDimensions();
     return (
-        <View className="overflow-hidden rounded-panel border border-border" style={{ height }} accessibilityLabel={label}>
+        <View className="overflow-hidden rounded-panel border border-border" style={{ height: height ?? Math.min(420, screen / 2) }} accessibilityLabel={label}>
             <WebView
                 // OpenStreetMap asks apps to say who they are.
                 source={{ html: mapHtml(areas), baseUrl: "https://landtracker.app" }}

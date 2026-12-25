@@ -13,7 +13,7 @@ export function GrowthSteps({ band }: { band: Band }) {
         <View className="h-6 w-8 flex-row items-end gap-1" importantForAccessibility="no-hide-descendants" aria-hidden>
             {[10, 16, 24].map((height, step) => {
                 const filled = step < FILLED[band];
-                return <View key={height} className="flex-1" style={{ height, borderRadius: 2, borderWidth: 1.5, borderColor: filled ? colors.primary : colors.control, backgroundColor: filled ? colors.primary : colors.card }} />;
+                return <View key={height} className="flex-1" style={{ height, borderRadius: 2, borderWidth: 1.5, borderColor: filled ? colors.primary : colors.control, backgroundColor: filled ? colors.primary : colors.background }} />;
             })}
         </View>
     );

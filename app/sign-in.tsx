@@ -44,7 +44,7 @@ export default function SignIn() {
     if (!isVisible(consent)) {
         return (
             <Screen back title={t("signIn.title")}>
-                <Notice icon="time-outline">{t("consent.hidden")}</Notice>
+                <Notice icon="clock">{t("consent.hidden")}</Notice>
             </Screen>
         );
     }
@@ -149,8 +149,9 @@ export default function SignIn() {
             footer={<Button label={t("signIn.verify")} busy={busy} disabled={code.length < CODE_MIN} onPress={verify} />}
         >
             <Body>{t("signIn.codeSubtitle", { email: address })}</Body>
-            {resent ? <Notice icon="mail-outline">{t("signIn.resent")}</Notice> : null}
+            {resent ? <Notice icon="envelope-simple">{t("signIn.resent")}</Notice> : null}
             <TextField
+                large
                 label={t("signIn.code")}
                 value={code}
                 onChangeText={(text) => {
@@ -164,12 +165,7 @@ export default function SignIn() {
                 maxLength={CODE_MAX}
                 onSubmitEditing={verify}
             />
-            <Button
-                kind="quiet"
-                label={wait > 0 ? t("signIn.resendIn", { seconds: wait }) : t("signIn.resend")}
-                disabled={wait > 0 || busy}
-                onPress={() => send(true)}
-            />
+            {wait > 0 ? <Body muted>{t("signIn.resendIn", { seconds: wait })}</Body> : <Button kind="quiet" label={t("signIn.resend")} disabled={busy} onPress={() => send(true)} />}
         </Screen>
     );
 }

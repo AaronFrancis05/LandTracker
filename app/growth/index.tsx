@@ -52,7 +52,7 @@ export default function Growth() {
                 </>
             ) : (
                 <>
-                    <TextField label={t("growth.search")} value={text} onChangeText={(next) => { setText(next); setShown(PAGE); }} returnKeyType="search" maxLength={80} />
+                    <TextField label={t("growth.search")} icon="magnifying-glass" value={text} onChangeText={(next) => { setText(next); setShown(PAGE); }} returnKeyType="search" maxLength={80} />
                     {found.length === 0 ? <EmptyState title={t("growth.noArea")} body={t("growth.noAreaBody")} /> : (
                         <Group>
                             {found.slice(0, shown).map((area) => (
@@ -63,14 +63,14 @@ export default function Growth() {
                     {found.length > shown ? <Button kind="secondary" label={t("growth.more")} onPress={() => setShown(shown + PAGE)} /> : null}
                 </>
             )}
-            <Notice icon="home">{t("growth.resident")}</Notice>
+            <Notice icon="house-line">{t("growth.resident")}</Notice>
             <Group>
                 <Disclosure title={t("growth.how")}>
                     <Body>{t("growth.howData")}</Body>
                     <Body>{t("growth.howTest")}</Body>
                     <Body>{t("growth.howLimits")}</Body>
                     <Small>{t("growth.credits")}</Small>
-                    <Button kind="quiet" icon="open-outline" label={t("growth.source")} onPress={() => void Linking.openURL("https://sites.research.google/gr/open-buildings/temporal/")} />
+                    <Button kind="quiet" icon="arrow-square-out" label={t("growth.source")} onPress={() => void Linking.openURL("https://sites.research.google/gr/open-buildings/temporal/")} />
                 </Disclosure>
             </Group>
         </Screen>

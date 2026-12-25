@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
-import { Body, Card, Group, Notice, Row, Screen } from "@/components/ui";
+import { Body, Group, Notice, Row, Screen } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { isReviewed } from "@/content/types";
 import { t } from "@/i18n";
@@ -10,13 +10,11 @@ import { t } from "@/i18n";
 export default function Privacy() {
     return (
         <Screen back title={t("settings.privacy")}>
-            {isReviewed(consent) ? null : <Notice tone="warning">{t("consent.draft")}</Notice>}
-            <Card>
-                <ConsentPoints />
-            </Card>
+            {isReviewed(consent) ? null : <Notice icon="scales" iconColor="warning">{t("consent.draft")}</Notice>}
+            <ConsentPoints />
             <Body>{t("about.notGovernment")}</Body>
             <Group>
-                <Row icon="trash-outline" label={t("deleteAccount.title")} onPress={() => router.push("/delete-account")} />
+                <Row icon="trash" label={t("deleteAccount.title")} onPress={() => router.push("/delete-account")} />
             </Group>
         </Screen>
     );

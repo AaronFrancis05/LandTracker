@@ -5,6 +5,7 @@ import { writeFileSync } from "node:fs";
 import { checks } from "../content/checks/index.ts";
 import { consent } from "../content/consent.ts";
 import { guides } from "../content/guides/index.ts";
+import { peopleNotice } from "../content/people-notice.ts";
 import { sellerTerms } from "../content/seller-terms.ts";
 import type { Reviewable } from "../content/types.ts";
 import { en } from "../i18n/en.ts";
@@ -41,6 +42,7 @@ const pack = [
         ...answer(guide),
     ]),
     `## What people agree to when they sign up (${consent.version})`, "", "Square brackets are facts the company must supply.", "", ...lines(consent.en.points), "", "Two boxes, both empty at first:", "", ...lines(consent.en.agree), "", `**Sources:** ${sourcesOf(consent)}`, "", "**Is this enough for consent under the Data Protection and Privacy Act, including storage outside Uganda?** yes / no", "", "**Changes:**", "", "---", "",
+    "## What users send to the people they record", "", "A draft written for the app, not taken from the draft answers. Square brackets are facts the company must supply.", "", peopleNotice.en, "", ...answer(peopleNotice),
     `## What sellers agree to (${sellerTerms.version})`, "", "A draft. Square brackets are business decisions that nobody has made yet.", "", ...lines(sellerTerms.en), "", ...answer(sellerTerms),
     "## Questions", "",
     ...lines([
@@ -62,11 +64,12 @@ writeFileSync("review/ADVOCATE.md", pack.join("\n"));
 const cell = (text: string) => `"${text.replace(/"/g, '""')}"`;
 const MAY_CHANGE = "Please translate this last. The sign-up text may still change: an advocate has not approved it.";
 const DRAFT = "Draft: an advocate may still change this.";
-const note = (name: string) => (name.startsWith("consent.") ? MAY_CHANGE : /^(sellerTerms|guide)\.|^check\.\w+\.\w/.test(name) ? DRAFT : "");
+const note = (name: string) => (name.startsWith("consent.") ? MAY_CHANGE : /^(sellerTerms|guide)\.|^peopleNotice$|^check\.\w+\.\w/.test(name) ? DRAFT : "");
 const rows: [string, string][] = [
     ...Object.entries(en),
     ...consent.en.points.map((text, index): [string, string] => [`consent.point.${index}`, text]),
     ...consent.en.agree.map((text, index): [string, string] => [`consent.box.${index}`, text]),
+    ["peopleNotice", peopleNotice.en],
     ...sellerTerms.en.map((text, index): [string, string] => [`sellerTerms.${index}`, text]),
     ...checks.flatMap(({ id, en: text }): [string, string][] => [
         [`check.${id}.question`, text.question], [`check.${id}.why`, text.why], ...text.howTo.map((step, index): [string, string] => [`check.${id}.howTo.${index}`, step]),

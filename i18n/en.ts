@@ -173,6 +173,8 @@ export const en = {
     "people.title": "People", "people.add": "Add a person", "people.name": "Name", "people.nameNeeded": "Write a name", "people.phone": "Phone",
     "people.note": "Notes", "people.relation": "Who are they?", "people.none": "No people recorded yet.",
     "people.privacy": "Record only what you need. These people have not signed up to Ttaka.",
+    "people.tell": "Tell them you recorded this", "people.tellHelp": "The law says people must be told. Send this message to each person you add.",
+    "people.tellShare": "Share the message", "people.tellCopied": "Copied. Paste it in a message to the person.",
     "people.remove": "Remove {name}?",
     "relation.seller": "Seller", "relation.spouse": "Spouse", "relation.landlord": "Registered owner", "relation.occupant": "Lives or farms here",
     "relation.neighbour": "Neighbour", "relation.lc1": "LC1", "relation.witness": "Witness", "relation.other": "Other",

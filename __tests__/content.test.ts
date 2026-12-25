@@ -4,12 +4,13 @@ import { join } from "path";
 import { checkOrder, checks } from "@/content/checks";
 import { consent } from "@/content/consent";
 import { guides } from "@/content/guides";
+import { peopleNotice } from "@/content/people-notice";
 import { sellerTerms } from "@/content/seller-terms";
 import { isReviewed } from "@/content/types";
 
 const text = JSON.stringify([checks, guides]);
 
-const legal = [...checks, ...guides, consent, sellerTerms];
+const legal = [...checks, ...guides, consent, peopleNotice, sellerTerms];
 
 describe("content", () => {
     it("has the 20 checks from the handover and the citizenship check, each listed once in the order", () => {

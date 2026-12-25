@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, TextField } from "@/components/ui";
-import { t } from "@/i18n";
+import { Body, Button, Choices, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, Small, TextField } from "@/components/ui";
+import { peopleNotice } from "@/content/people-notice";
+import { isReviewed } from "@/content/types";
+import { localized, t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
+import { isVisible } from "@/lib/content";
 import { newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import { RELATIONS, type Person, type Relation } from "@/lib/store/types";
@@ -80,7 +83,35 @@ export default function People() {
                     <TextField label={t("people.note")} optional multiline maxLength={500} value={form.note} onChangeText={(note) => setForm({ ...form, note })} />
                 </View>
             ) : null}
+            {land.people.length > 0 && !form && isVisible(peopleNotice) ? <TellThem /> : null}
             {error ? <ErrorState /> : null}
         </Screen>
+    );
+}
+
+/** The people recorded here did not sign up, so the user is given the words to tell them. */
+function TellThem() {
+    const [copied, setCopied] = useState(false);
+    const { busy, error, run } = useAction();
+    const message = localized(peopleNotice);
+    const share = async () => {
+        if (Platform.OS === "web" && !navigator.share) {
+            await navigator.clipboard.writeText(message);
+            setCopied(true);
+        } else await Share.share({ message });
+    };
+    return (
+        <Section title={t("people.tell")}>
+            <Body muted>{t("people.tellHelp")}</Body>
+            <Group>
+                <View className="gap-2 p-4">
+                    <Body>{message}</Body>
+                    {isReviewed(peopleNotice) ? null : <Small>{t("consent.draft")}</Small>}
+                </View>
+                <Row icon="share-outline" label={t("people.tellShare")} disabled={busy} onPress={() => void run(share)} />
+            </Group>
+            {copied ? <Notice icon="checkmark-circle">{t("people.tellCopied")}</Notice> : null}
+            {error ? <ErrorState /> : null}
+        </Section>
     );
 }

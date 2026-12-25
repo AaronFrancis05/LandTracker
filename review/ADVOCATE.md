@@ -701,6 +701,20 @@ Two boxes, both empty at first:
 
 ---
 
+## What users send to the people they record
+
+A draft written for the app, not taken from the draft answers. Square brackets are facts the company must supply.
+
+Hello. I am checking a piece of land before a sale, and I have recorded your name, how you are connected to the land and, if you gave it, your phone number. I keep this in Ttaka, an app run by [legal name], [address]. It is stored in Ireland, outside Uganda, until I delete it or close my account. Someone else can see it only if I share a report. You can ask me to show, correct or delete what I wrote about you. You can also contact Ttaka at [email or phone], or complain to the Personal Data Protection Office.
+
+**Sources:** [Data Protection and Privacy Act, Cap 97](https://ulii.org/akn/ug/act/2019/9/eng@2023-12-31)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
 ## What sellers agree to (draft-2)
 
 A draft. Square brackets are business decisions that nobody has made yet.

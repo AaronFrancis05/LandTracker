@@ -178,7 +178,7 @@ export default function SignIn() {
 const Cover = () => (
     <Contours green>
         <View className="items-center justify-center pb-6 pt-4" style={{ height: 190 }}>
-            <Mark size={132} dropAt={250} />
+            <Mark size={144} findAt={250} />
         </View>
     </Contours>
 );

@@ -2,32 +2,38 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 
+import { CONTOURS } from "../constants/contours.ts";
 import { MARK } from "../constants/mark.ts";
 import { markColors as c } from "../constants/theme.ts";
 
 // Playwright is not a project dependency. Install it globally to run this script.
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const shade = (id: string, [from, to]: readonly [string, string], turned = false) =>
-    `<linearGradient id="${id}" x1="0" y1="0" x2="${turned ? 1 : 0}" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
-const defs = `<defs>${shade("ground", c.ground)}${shade("grass", c.grass, true)}${shade("field", c.field)}${shade("pin", c.pin)}</defs>`;
+const { glass, handle, furrow } = MARK;
+const defs = `<defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c.ground[0]}"/><stop offset="1" stop-color="${c.ground[1]}"/></linearGradient><clipPath id="glass"><circle cx="${glass.x}" cy="${glass.y}" r="${glass.r}"/></clipPath></defs>`;
+const circle = (look: string) => `<circle cx="${glass.x}" cy="${glass.y}" r="${glass.r}" ${look}/>`;
 
-const ground = `<rect x="-60" y="-60" width="220" height="220" fill="url(#ground)"/>`;
-const land = `<path d="${MARK.side}" fill="${c.side}"/><path d="${MARK.top}" fill="url(#grass)"/><path d="${MARK.field}" fill="url(#field)"/>`;
-const pin = `<ellipse cx="${MARK.foot.x}" cy="${MARK.foot.y + 0.6}" rx="8.5" ry="4" fill="${c.shadow}" opacity="0.4"/><path d="${MARK.pin}" fill="url(#pin)"/><circle cx="${MARK.hole.x}" cy="${MARK.hole.y}" r="${MARK.hole.r}" fill="${c.hole}"/>`;
-const holed = `<path fill-rule="evenodd" fill="#fff" d="${MARK.pin}M${MARK.hole.x - MARK.hole.r} ${MARK.hole.y}a${MARK.hole.r} ${MARK.hole.r} 0 1 0 ${MARK.hole.r * 2} 0a${MARK.hole.r} ${MARK.hole.r} 0 1 0 ${-MARK.hole.r * 2} 0Z"/>`;
+const ground = `<rect width="100" height="100" fill="url(#ground)"/><g transform="translate(-30 -34) scale(0.7)"><path d="${CONTOURS}" fill="none" stroke="${c.iconLine}" stroke-width="1.7"/></g>`;
+const hold = (color: string) => `<path d="${handle.d}" stroke="${color}" stroke-width="${handle.width}" stroke-linecap="round"/>`;
+const ring = (color: string) => circle(`fill="none" stroke="${color}" stroke-width="${glass.ring}"`);
+const house = (color: string, door: string) => `<path d="${MARK.house}" fill="${color}" stroke="${color}" stroke-width="${MARK.houseEdge}" stroke-linejoin="round"/><path d="${MARK.door}" fill="${door}"/>`;
+const empty = hold(c.ring) + circle(`fill="${c.sky}"`) + ring(c.ring);
+const found = `<g clip-path="url(#glass)"><path d="${MARK.back}" fill="${c.back}"/>${house(c.house, c.sky)}<path d="${MARK.front}" fill="${c.front}"/><path d="${furrow.d}" fill="none" stroke="${c.back}" stroke-width="${furrow.width}"/></g>`;
+const mark = hold(c.ring) + circle(`fill="${c.sky}"`) + found + ring(c.ring);
+// One colour, for phones that colour the icons themselves. The door is cut out.
+const single = `<mask id="door"><rect width="100" height="100" fill="#fff"/><path d="${MARK.door}" fill="#000"/></mask>${hold("#fff")}<g clip-path="url(#glass)"><g mask="url(#door)">${house("#fff", "#fff")}</g><path d="${MARK.front}" fill="#fff" opacity="0.55"/></g>${ring("#fff")}`;
 
 const draw = (parts: string, { box = "0 0 100 100", round = 0 } = {}) => `<svg viewBox="${box}" style="width:100%;height:100%;border-radius:${round}%">${defs}${parts}</svg>`;
-// Android shows only the middle two thirds of its picture, and the drawing sits a little low in its square.
-const wide = "-32 -31 164 164";
+// Android shows only the middle two thirds of its picture, in a circle.
+const wide = "-37 -37 174 174";
 const icons: [name: string, size: number, picture: string][] = [
-    ["icon", 1024, draw(ground + land + pin)],
-    ["android-icon-background", 1024, `<div style="width:100%;height:100%;background:linear-gradient(${c.ground[0]},${c.ground[1]})"></div>`],
-    ["android-icon-foreground", 1024, draw(land + pin, { box: wide })],
-    ["android-icon-monochrome", 1024, draw(`<path d="${MARK.top}" fill="#fff" opacity="0.5"/>${holed}`, { box: wide })],
-    // Only the land. components/Opening.tsx goes on from here and drops the pin on it.
-    ["splash", 600, draw(land)],
-    ["favicon", 64, draw(ground + land + pin, { round: 22.5 })],
+    ["icon", 1024, draw(ground + mark)],
+    ["android-icon-background", 1024, draw(ground)],
+    ["android-icon-foreground", 1024, draw(mark, { box: wide })],
+    ["android-icon-monochrome", 1024, draw(single, { box: wide })],
+    // The glass with nothing in it yet. components/Opening.tsx goes on from here and finds the land.
+    ["splash", 600, draw(empty)],
+    ["favicon", 64, draw(ground + mark, { round: 22.5 })],
 ];
 
 const browser = await chromium.launch();

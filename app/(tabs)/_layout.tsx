@@ -17,6 +17,7 @@ export default function TabLayout() {
         <Tabs
             screenOptions={{
                 headerShown: false,
+                sceneStyle: { backgroundColor: colors.background },
                 animation: still ? "none" : "shift",
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.mutedForeground,

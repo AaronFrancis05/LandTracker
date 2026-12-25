@@ -5,10 +5,9 @@ import Animated, { ZoomIn, useReducedMotion } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 
 import { Contours } from "@/components/Contours";
-import { Land, Mark } from "@/components/Mark";
+import { Mark } from "@/components/Mark";
 import { Fill } from "@/components/motion";
 import { RoundIcon } from "@/components/ui";
-import { MARK } from "@/constants/mark";
 import { colors, spacing } from "@/constants/theme";
 import { t, type TextKey } from "@/i18n";
 import { useWalk } from "@/lib/useWalk";
@@ -16,12 +15,11 @@ import { useWalk } from "@/lib/useWalk";
 const STEPS: TextKey[] = ["land.how1", "land.how2", "land.how3"];
 const LAST = STEPS.length - 1;
 const STEP_MS = 3200;
+const SCENE = 212;
 
-/** The edge of the land in short stretches, a little outside it. */
+/** The boundary around the glass, in short stretches. Made up, not the shape of a real plot. */
 const EACH = 5;
-const OUT = 1.13;
-const [cx, cy] = [MARK.corners[0][0], MARK.corners[1][1]];
-const posts = MARK.corners.map(([x, y]) => [cx + (x - cx) * OUT, cy + (y - cy) * OUT] as const);
+const posts = [[8, 12], [91, 5], [96, 90], [4, 95]] as const;
 const stretches = posts.flatMap(([x, y], corner) => {
     const [nextX, nextY] = posts[(corner + 1) % posts.length] ?? [x, y];
     const at = (part: number) => `${(x + (nextX - x) * part).toFixed(2)} ${(y + (nextY - y) * part).toFixed(2)}`;
@@ -61,17 +59,12 @@ export function Workflow({ seen }: { seen: boolean }) {
     return (
         <View className="overflow-hidden rounded-panel bg-surface">
             <Contours>
-                <View className="items-center pb-5 pt-2">
-                    {/* The pin falls again when someone goes back to the first step. */}
-                    {seen ? (
-                        <Mark key={step === 0 ? "start" : "on"} size={200} dropAt={step === 0 ? 150 : undefined}>
-                            <Edge step={step} />
-                        </Mark>
-                    ) : (
-                        <View style={{ width: 200, height: 200 }}>
-                            <Land />
-                        </View>
-                    )}
+                <View className="items-center py-6">
+                    <View style={styles.scene}>
+                        {/* The land is found again when someone goes back to the first step. */}
+                        {seen ? <Edge step={step} /> : null}
+                        <Mark key={seen && step === 0 ? "start" : "on"} size={150} findAt={seen && step === 0 ? 250 : undefined} />
+                    </View>
                     {step === LAST ? (
                         <Animated.View entering={ZoomIn.delay(still ? 0 : 900).duration(260)} style={styles.advocate}>
                             <RoundIcon large icon="scales" />
@@ -108,4 +101,4 @@ export function Workflow({ seen }: { seen: boolean }) {
     );
 }
 
-const styles = StyleSheet.create({ advocate: { position: "absolute", right: spacing[6], top: spacing[6] }, time: { position: "absolute", left: 0, bottom: 0, height: 3, backgroundColor: colors.primary } });
+const styles = StyleSheet.create({ scene: { width: SCENE, height: SCENE, alignItems: "center", justifyContent: "center" }, advocate: { position: "absolute", right: spacing[6], top: spacing[6] }, time: { position: "absolute", left: 0, bottom: 0, height: 3, backgroundColor: colors.primary } });

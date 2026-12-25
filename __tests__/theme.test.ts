@@ -17,10 +17,9 @@ const pairs = (texts: Color[], surfaces: Color[]) => surfaces.flatMap((surface) 
 
 it.each([
     ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface", "soft"]),
-    ...pairs(["foreground", "primary"], ["successSoft", "warningSoft", "destructiveSoft"]),
-    ["success", "successSoft"], ["warning", "warningSoft"], ["destructive", "destructiveSoft"],
+    ["destructive", "destructiveSoft"],
     ...pairs(["onDark", "onDarkMuted", "onDarkSuccess", "onDarkProblem", "beacon"], ["dark"]),
-    ["onPrimary", "primary"], ["beacon", "primary"], ["foreground", "beacon"], ["onPrimary", "destructive"],
+    ["onPrimary", "primary"], ["beacon", "primary"], ["foreground", "beacon"], ["dark", "beacon"], ["onPrimary", "destructive"],
 ] as const)("text %s on %s has a contrast of at least 4.5:1", (text, surface) => {
     expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5);
 });

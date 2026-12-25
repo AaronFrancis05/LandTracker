@@ -569,19 +569,29 @@ export function StatusLabel({ status }: { status: DisplayStatus }) {
     );
 }
 
-type Tone = "info" | "warning" | "problem";
-const noticeLook: Record<Tone, { box: string; color: Color; icon: IconName }> = {
-    info: { box: "bg-surface", color: "primary", icon: "info" },
-    warning: { box: "bg-warning-soft", color: "warning", icon: "warning-circle-fill" },
-    problem: { box: "bg-destructive-soft", color: "destructive", icon: "warning-fill" },
-};
+interface NoticeProps {
+    children: ReactNode;
+    icon?: IconName;
+    iconColor?: Color;
+    /** problem: a solid red sign, only for something wrong with the land or the listing. warning: on the dark ground. */
+    tone?: "info" | "warning" | "problem";
+}
 
-export function Notice({ children, icon, iconColor, tone = "info" }: { children: ReactNode; icon?: IconName; iconColor?: Color; tone?: Tone }) {
-    const look = noticeLook[tone];
+export function Notice({ children, icon, iconColor = "primary", tone = "info" }: NoticeProps) {
+    if (tone === "problem")
+        return (
+            <View accessibilityLiveRegion="polite" className="flex-row items-center gap-4 rounded-panel bg-destructive p-5">
+                <Text className="flex-1 text-base font-sans-semibold text-on-primary">{children}</Text>
+                <Icon name={icon ?? "warning-fill"} color="onPrimary" size={36} />
+            </View>
+        );
+    const dark = tone === "warning";
     return (
-        <View accessibilityLiveRegion="polite" className={clsx("flex-row gap-4 rounded-panel p-5", look.box)}>
-            <Icon name={icon ?? look.icon} color={iconColor ?? look.color} />
-            <Text className="flex-1 text-base font-sans text-foreground">{children}</Text>
+        <View accessibilityLiveRegion="polite" className={clsx("flex-row items-center gap-4 rounded-panel p-5", dark ? "bg-dark" : "bg-surface")}>
+            <View className={clsx("h-11 w-11 items-center justify-center rounded-full", dark ? "bg-beacon" : "bg-soft")}>
+                <Icon name={icon ?? (dark ? "warning-circle-fill" : "info")} color={dark ? "dark" : iconColor} />
+            </View>
+            <Text className={clsx("flex-1 text-base font-sans", dark ? "text-on-dark" : "text-foreground")}>{children}</Text>
         </View>
     );
 }
@@ -612,7 +622,7 @@ export function EmptyState({ title, body, icon, children }: { title: string; bod
     );
 }
 
-/** Something in the app went wrong. The red panel is kept for a problem with land. */
+/** Something in the app went wrong. The red sign is kept for a problem with land. */
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?(): void }) {
     return (
         <View className="gap-3">

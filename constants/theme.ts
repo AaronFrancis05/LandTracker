@@ -28,25 +28,25 @@ export const colors = {
     beacon: "#f3dc93",
 
     success: "#1b6e43",
-    successSoft: "#e2f1e8",
     warning: "#7a4b00",
-    warningSoft: "#fcf0d8",
     destructive: "#a8201a",
+    // Only behind a red button while it is pressed. A problem is a solid red sign, never a pink box.
     destructiveSoft: "#fbe7e4",
 } as const;
 
-/** The app's own mark only: a pin on a piece of land. See components/Mark.tsx. A pair is the start and the end of a soft shade. */
+/** The app's own mark only: a magnifying glass over a home and its land. See components/Mark.tsx. */
 export const markColors = {
-    ground: ["#23694c", "#0f3627"],
+    /** The start and the end of the soft shade behind the app icon. */
+    ground: ["#23694c", "#123a2b"],
+    iconLine: "#2f7355",
     /** The one green under the opening. The phone's own splash screen has the same (app.json). */
     deep: "#174634",
     line: "#235a44",
-    grass: ["#a5d6b4", "#5dab80"],
-    field: ["#f8dd8c", "#ecc25a"],
-    side: "#3c8a63",
-    pin: ["#ffffff", "#eaf1e8"],
-    hole: "#1f5f45",
-    shadow: "#17442f",
+    ring: "#ffffff",
+    sky: "#f8dd8c",
+    house: "#1f5640",
+    back: "#7dbd93",
+    front: "#3f8f67",
 } as const;
 
 /** Milliseconds. Things you press answer at once; only the opening takes longer. */

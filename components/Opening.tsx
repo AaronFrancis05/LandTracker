@@ -5,18 +5,21 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useS
 import { runOnJS } from "react-native-worklets";
 
 import { Contours } from "@/components/Contours";
-import { Mark } from "@/components/Mark";
+import { Mark, Searching } from "@/components/Mark";
 import { MARK } from "@/constants/mark";
 import { colors, fontSizes, markColors, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import { setOpened } from "@/lib/opened";
 
-/** The land is at the same place and size as in the phone's own splash screen (app.json), so one becomes the other. */
+/** The glass is at the same place and size as in the phone's own splash screen (app.json), so one becomes the other. */
 const SIZE = 200;
-const DROP_AT = 180;
-const LETTERS_AT = 640;
-/** Long enough for the pin to land and the name to be read. */
-const LEAST_MS = 2100;
+const SEARCH_AT = 120;
+const SEARCH_MS = 1000;
+/** The land comes up in the glass just before it rests. */
+const FIND_AT = 940;
+const LETTERS_AT = 1080;
+/** Long enough for the land to be found and the name to be read. */
+const LEAST_MS = 2500;
 const LEAST_STILL_MS = 700;
 const LEAVE_MS = 700;
 
@@ -53,8 +56,8 @@ function Name({ still, leaving }: { still: boolean; leaving: SharedValue<number>
 const isLink = () => Platform.OS === "web" && window.location.pathname !== "/";
 
 /**
- * The first thing people see. A piece of land, the pin falls on it and the name comes up.
- * When the app is ready, the page opens from the foot of the pin.
+ * The first thing people see. A glass goes over the land, finds a home on its plot, and the name comes up.
+ * When the app is ready, the page opens out of the glass.
  */
 export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean }) {
     const still = useReducedMotion();
@@ -83,7 +86,7 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
         );
     }, [ready, waited, leaving]);
 
-    // Wide enough to cover the furthest corner from the foot of the pin.
+    // Wide enough to cover the furthest corner from the middle of the glass.
     const reach = Math.hypot(width / 2, height / 2 + SIZE) + SIZE / 4;
     const hills = useAnimatedStyle(() => ({ opacity: lines.get(), transform: [{ scale: 1.14 - lines.get() * 0.14 }] }));
     const drawing = useAnimatedStyle(() => ({ transform: [{ scale: still ? 1 : 1 + leaving.get() * 0.12 }] }));
@@ -98,12 +101,14 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
             </Animated.View>
             <View style={styles.middle}>
                 <Animated.View style={drawing}>
-                    <Mark size={SIZE} dropAt={DROP_AT} />
+                    <Searching size={SIZE} at={SEARCH_AT} ms={SEARCH_MS}>
+                        <Mark size={SIZE} findAt={FIND_AT} />
+                    </Searching>
                 </Animated.View>
                 {hasFonts ? <Name still={still} leaving={leaving} /> : null}
             </View>
             <Animated.View
-                style={[styles.page, { width: reach * 2, height: reach * 2, borderRadius: reach, left: width / 2 - reach, top: height / 2 + SIZE * (MARK.foot.y / 100 - 0.5) - reach }, page]}
+                style={[styles.page, { width: reach * 2, height: reach * 2, borderRadius: reach, left: width / 2 + SIZE * (MARK.glass.x / 100 - 0.5) - reach, top: height / 2 + SIZE * (MARK.glass.y / 100 - 0.5) - reach }, page]}
             />
         </Animated.View>
     );

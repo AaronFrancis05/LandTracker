@@ -4,7 +4,9 @@ LandTracker helps people in Uganda check land before they pay for it. Each piece
 
 LandTracker is not the land registry and cannot guarantee ownership. It shows what was checked, by whom, and when.
 
-**Status:** land files, checks, offline saving, reports and sharing work. An advocate has not reviewed the legal text yet, so the live app hides it. Nothing has been tested on a real phone yet.
+**Status:** land files, checks, offline saving, reports and sharing work. The marketplace, commission and Growth Map are built and switched off (`app_settings` in the database). An advocate has not reviewed the legal text yet, so the live app hides it. Nothing has been tested on a real phone yet.
+
+What people still have to do is in [review/PILOT.md](review/PILOT.md).
 
 - [HANDOVER.md](HANDOVER.md): the full plan, land rules and phases
 - [DESIGN.md](DESIGN.md): how it should look, and why
@@ -62,4 +64,7 @@ If you change which checks apply, edit `content/checks/`, raise the versions, an
 | `lib/report/` | Reports and PDFs |
 | `supabase/` | Database changes, server functions and database tests |
 | `constants/theme.ts` | The only place colours, sizes and spacing are defined |
+| `lib/market/`, `lib/commission/` | The marketplace, and when commission is due |
+| `ml/` | The Growth Map batch job, its test result and its data. Never part of the app |
+| `review/` | What the advocate, the translator and the pilot need |
 | `scripts/` | Build checks, icons and SQL for the check rules |

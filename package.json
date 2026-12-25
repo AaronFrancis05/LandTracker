@@ -14,6 +14,7 @@
     "check:bundle": "node scripts/check-bundle.js",
     "verify": "npm run typecheck && npm run lint && npm test && npm run check:styles && npm run check:bundle",
     "rules:sql": "node --experimental-strip-types scripts/check-rules-sql.mts",
+    "review:pack": "node --experimental-strip-types scripts/review-pack.mts",
     "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {

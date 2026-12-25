@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
+import { Platform } from "react-native";
 
 import { t } from "@/i18n";
 
@@ -94,7 +95,8 @@ export async function addProof({ userId, landFileId, checkId, source }: ProofReq
         sha256: hex(digest),
         mime_type: picked.mimeType,
         issued_on: null,
-        captured_in_app: source === "camera",
+        // In a browser, "camera" can be any file on the computer, so only the phone app counts.
+        captured_in_app: source === "camera" && Platform.OS !== "web",
         captured_latitude: place?.latitude ?? null,
         captured_longitude: place?.longitude ?? null,
         created_at: new Date().toISOString(),

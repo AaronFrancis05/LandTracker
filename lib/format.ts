@@ -2,10 +2,28 @@ import { t } from "@/i18n";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as const;
 
+export const formatNumber = (amount: number): string => Math.round(amount).toString().replace(/\B(?=(\d{3})+$)/g, ",");
+
 /** UGX has no decimals. */
-export function formatUgx(amount: number): string {
-    const digits = Math.round(Math.abs(amount)).toString().replace(/\B(?=(\d{3})+$)/g, ",");
-    return `${amount < 0 ? "-" : ""}UGX ${digits}`;
+export const formatUgx = (amount: number): string => `${amount < 0 ? "-" : ""}UGX ${formatNumber(Math.abs(amount))}`;
+
+/** Reads "50,000,000" or "50 000 000". Null when it is not a whole number above zero. */
+export function parseAmount(text: string): number | null {
+    const digits = text.replace(/[,\s]/g, "");
+    const value = /^\d{1,13}$/.test(digits) ? Number(digits) : 0;
+    return value > 0 ? value : null;
+}
+
+/** "10:05", in the phone's own time. */
+export function formatTime(value: string): string {
+    const date = new Date(value);
+    return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+/** A day (YYYY-MM-DD) and a time such as "9:30" as a moment on this phone. Null when the time is not real. */
+export function atTime(day: string, time: string): Date | null {
+    const parts = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.exec(time.trim());
+    return parts ? new Date(`${day}T${parts[1]?.padStart(2, "0")}:${parts[2]}:00`) : null;
 }
 
 /** "24 Dec 2026", from a date (YYYY-MM-DD) or a full timestamp. */

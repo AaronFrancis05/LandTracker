@@ -1,7 +1,7 @@
 import { documentUrl, unwrap } from "./remote";
 import { supabase } from "./supabase";
 
-const TABLES = ["profiles", "consents", "land_files", "check_results", "people", "documents", "events"] as const;
+const TABLES = ["profiles", "consents", "land_files", "check_results", "people", "documents", "events", "organisations", "listings", "messages", "visits", "plot_requests"] as const;
 const PAGE = 1000;
 
 /** Everything the server holds about the signed-in user. Row level security limits it to their own rows. */

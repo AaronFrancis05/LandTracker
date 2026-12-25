@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { clsx } from "clsx";
 import { router } from "expo-router";
-import { Children, useState, type ComponentProps, type ReactNode } from "react";
+import { Children, useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -26,11 +26,14 @@ interface ScreenProps {
     footer?: ReactNode;
     /** Shown between the back button and the title. */
     top?: ReactNode;
+    /** For conversations: opens at the newest message and stays there. */
+    startAtEnd?: boolean;
 }
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
-export function Screen({ children, title, back = false, onBack, footer, top }: ScreenProps) {
+export function Screen({ children, title, back = false, onBack, footer, top, startAtEnd = false }: ScreenProps) {
+    const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     return (
         <SafeAreaView className="flex-1 bg-background" edges={footer ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}>
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
@@ -45,7 +48,11 @@ export function Screen({ children, title, back = false, onBack, footer, top }: S
                             <Text className="text-base font-sans-semibold text-primary">{t("common.back")}</Text>
                         </Pressable>
                     ) : null}
-                    <ScrollView className="flex-1" contentContainerClassName={clsx("px-5 pb-12", back || onBack ? "pt-2" : "pt-6")} keyboardShouldPersistTaps="handled">
+                    <ScrollView
+                        ref={scroll}
+                        onContentSizeChange={startAtEnd ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
+                        className="flex-1"
+                        contentContainerClassName={clsx("px-5 pb-12", back || onBack ? "pt-2" : "pt-6")} keyboardShouldPersistTaps="handled">
                         {top}
                         {title ? <Title>{title}</Title> : null}
                         <View className={clsx("gap-5", title && "pt-4")}>{children}</View>
@@ -172,6 +179,36 @@ export function Button({ label, onPress, kind = "primary", icon, disabled = fals
     );
 }
 
+/** The message box: one line that grows, with the send button beside it. */
+export function Composer({ label, sendLabel, value, onChangeText, onSend, busy }: { label: string; sendLabel: string; value: string; onChangeText(text: string): void; onSend(): void; busy: boolean }) {
+    const inactive = busy || !value.trim();
+    return (
+        <View className="flex-row items-end gap-2">
+            <TextInput
+                accessibilityLabel={label}
+                placeholder={label}
+                placeholderTextColor={colors.mutedForeground}
+                value={value}
+                onChangeText={onChangeText}
+                multiline
+                rows={1}
+                maxLength={2000}
+                className="max-h-32 min-h-14 flex-1 rounded-control border border-control bg-card px-4 py-3.5 text-base font-sans text-foreground outline-none"
+            />
+            <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={sendLabel}
+                accessibilityState={{ disabled: inactive, busy }}
+                disabled={inactive}
+                onPress={onSend}
+                className={clsx("h-14 w-14 items-center justify-center rounded-control bg-primary active:opacity-85", inactive && "opacity-50")}
+            >
+                {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Icon name="send" color="onPrimary" size={22} />}
+            </Pressable>
+        </View>
+    );
+}
+
 type FieldProps = Omit<ComponentProps<typeof TextInput>, "className"> & { label: string; error?: string | null; help?: string; optional?: boolean };
 
 export function TextField({ label, error, help, optional = false, onFocus, onBlur, ...input }: FieldProps) {
@@ -244,6 +281,29 @@ export function Choices<T extends string>({ options, value, onChange }: ChoicePr
                             {option.help ? <Small>{option.help}</Small> : null}
                         </View>
                         <Icon name={selected ? "checkmark-circle" : "ellipse-outline"} color={selected ? "primary" : "control"} />
+                    </Pressable>
+                );
+            })}
+        </View>
+    );
+}
+
+/** Two or three ways to see the same thing. */
+export function Segments<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange(value: T): void }) {
+    return (
+        <View accessibilityRole="tablist" className="flex-row rounded-control border border-control bg-card">
+            {options.map((option) => {
+                const selected = option.value === value;
+                return (
+                    <Pressable
+                        key={option.value}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected }}
+                        aria-selected={selected}
+                        onPress={() => onChange(option.value)}
+                        className={clsx("min-h-12 flex-1 items-center justify-center rounded-control px-3", selected ? "bg-primary" : "active:bg-primary-soft")}
+                    >
+                        <Text className={clsx("text-base font-sans-semibold", selected ? "text-on-primary" : "text-primary")}>{option.label}</Text>
                     </Pressable>
                 );
             })}

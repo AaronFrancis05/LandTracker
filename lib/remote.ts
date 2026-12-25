@@ -53,8 +53,8 @@ export const remote: Remote = {
         unwrap(await supabase.from("land_files").upsert(file));
     },
     async deleteFile(id, paths) {
-        await removeStored(paths);
         unwrap(await supabase.from("land_files").delete().eq("id", id));
+        await removeStored(paths);
     },
     async saveCheck(check: CheckResult) {
         const answer = unwrap(
@@ -92,8 +92,9 @@ export const remote: Remote = {
         unwrap(await supabase.from("documents").update({ issued_on: doc.issued_on }).eq("id", doc.id));
     },
     async deleteDocument(id, paths) {
-        await removeStored(paths);
+        // The row goes first. That pauses any listing that relies on it, and only then may the file go.
         unwrap(await supabase.from("documents").delete().eq("id", id));
+        await removeStored(paths);
         await deleteLocalCopy(id);
     },
     async pull() {

@@ -16,6 +16,14 @@ export interface User {
     email: string | null;
 }
 
+/** Parts of the app that stay hidden until they are switched on in the database (app_settings). */
+export interface Features {
+    marketplace_enabled: boolean;
+    commission_enabled: boolean;
+    growth_enabled: boolean;
+}
+const ALL_OFF: Features = { marketplace_enabled: false, commission_enabled: false, growth_enabled: false };
+
 export type SyncState = "idle" | "saving" | SyncOutcome | "error";
 
 interface AppValue {
@@ -24,6 +32,7 @@ interface AppValue {
     hasConsent: boolean;
     language: Language;
     syncState: SyncState;
+    features: Features;
     setLanguage(language: Language): Promise<void>;
     giveConsent(): Promise<void>;
     withdrawConsent(): Promise<void>;
@@ -73,6 +82,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     const [hasConsent, setHasConsent] = useState(() => store.meta<string>("consent") === CONSENT_VERSION);
     const [language, setLanguageState] = useState<Language>(() => store.meta<Language>("language") ?? "en");
     const [syncState, setSyncState] = useState<SyncState>("idle");
+    const [features, setFeatures] = useState<Features>(() => store.meta<Features>("features") ?? ALL_OFF);
     const running = useRef<Promise<void> | null>(null);
 
     const forgetUser = useCallback(async () => {
@@ -103,6 +113,19 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
             });
         await running.current;
     }, [runSync, store]);
+
+    useEffect(() => {
+        if (!isBackendConfigured) return;
+        const read = async () => {
+            const { data } = await supabase.from("app_settings").select("marketplace_enabled,commission_enabled,growth_enabled").maybeSingle<Features>();
+            if (!data) return;
+            setFeatures(data);
+            await store.setMeta("features", data);
+        };
+        void read();
+        const app = AppState.addEventListener("change", (state) => state === "active" && void read());
+        return () => app.remove();
+    }, [store]);
 
     // Follow the session: a new sign-in, or a sign-out the server decided on.
     useEffect(() => {
@@ -160,6 +183,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
             hasConsent,
             language,
             syncState,
+            features,
             syncNow,
             async setLanguage(next) {
                 await store.setMeta("language", next);
@@ -194,7 +218,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
                 await supabase.auth.signOut({ scope: "local" });
             },
         }),
-        [store, user, hasConsent, language, syncState, syncNow, forgetUser],
+        [store, user, hasConsent, language, syncState, features, syncNow, forgetUser],
     );
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

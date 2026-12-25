@@ -21,6 +21,11 @@ Deno.serve(async (request) => {
     if (error || !data.user) return reply(401, { error: "Not signed in" });
     const userId = data.user.id;
 
+    // Folders are named after the user, except listing photos, which are named after the listing.
+    const listings = await admin.from("listings").select("id").eq("seller_id", userId);
+    if (listings.error) return reply(500, { error: "Some files could not be deleted. Please try again." });
+    const folders = [userId, ...listings.data.map((listing) => listing.id as string)];
+
     // Files first: if this fails, the account still exists and the user can try again.
     for (const { id: bucket } of (await admin.storage.listBuckets()).data ?? []) {
         const store = admin.storage.from(bucket);
@@ -37,7 +42,7 @@ Deno.serve(async (request) => {
             }
         };
         try {
-            await removeFolder(userId);
+            for (const folder of folders) await removeFolder(folder);
         } catch {
             return reply(500, { error: "Some files could not be deleted. Please try again." });
         }

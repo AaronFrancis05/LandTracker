@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { GrowthBand } from "@/components/GrowthBand";
 import { AreaMap } from "@/components/map/AreaMap";
-import { Body, Button, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small } from "@/components/ui";
+import { Body, Button, Card, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate, today } from "@/lib/format";
 import { endOf, getGrowthMapOnce, startOf } from "@/lib/growth";
@@ -23,8 +23,10 @@ export default function GrowthAreaScreen() {
     const dates = { from: formatDate(map.data_until), to: formatDate(end) };
     return (
         <Screen back title={`${area.area}, ${area.district}`} footer={<Button label={t("growth.check")} onPress={() => router.push("/file/new")} />}>
-            <GrowthBand band={area.band} />
-            <Body>{t(`growth.${area.band}Says`)}</Body>
+            <Card>
+                <GrowthBand band={area.band} />
+                <Body>{t(`growth.${area.band}Says`)}</Body>
+            </Card>
             {area.band === "high" || area.band === "medium" ? <Notice icon="house-line">{t("growth.resident")}</Notice> : null}
             {area.constraints.map((constraint) => <Notice key={constraint} tone="warning">{t(`growth.${constraint}`)}</Notice>)}
             {area.reasons.length > 0 ? (

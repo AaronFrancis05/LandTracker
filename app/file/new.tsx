@@ -1,10 +1,11 @@
-import { clsx } from "clsx";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
+import { Fill, StepIn } from "@/components/motion";
 import { Body, Button, ErrorState, Screen, Small, TextField } from "@/components/ui";
+import { colors } from "@/constants/theme";
 import { t } from "@/i18n";
 import { emptyFile, newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
@@ -18,6 +19,7 @@ export default function NewFile() {
     const [draft, setDraft] = useState<Draft>(() => toDraft(emptyFile()));
     const [seller, setSeller] = useState({ name: "", phone: "" });
     const [step, setStep] = useState(0);
+    const [back, setBack] = useState(false);
     const [titleError, setTitleError] = useState<string | null>(null);
     const { busy, error, run } = useAction();
     if (!user) return <Redirect href="/sign-in" />;
@@ -33,7 +35,10 @@ export default function NewFile() {
         });
     };
     const skipTenure = draft.interest === "customary";
-    const move = (by: 1 | -1) => setStep((current) => current + (skipTenure && STEPS[current + by] === "tenure" ? by * 2 : by));
+    const move = (by: 1 | -1) => {
+        setBack(by < 0);
+        setStep((current) => current + (skipTenure && STEPS[current + by] === "tenure" ? by * 2 : by));
+    };
     const next = () => {
         if (STEPS[step] === "where" && !draft.title.trim()) return setTitleError(t("file.titleNeeded"));
         if (sizeError(draft)) return;
@@ -61,7 +66,7 @@ export default function NewFile() {
             back={step === 0}
             onBack={step > 0 ? () => move(-1) : undefined}
             title={t(titles[name ?? "what"])}
-            top={<Progress step={position} total={steps} />}
+            top={<Progress step={position} total={steps} back={back} />}
             footer={
                 name === "who" ? (
                     <Button label={t("file.create")} busy={busy} onPress={() => void create()} />
@@ -71,39 +76,46 @@ export default function NewFile() {
             }
         >
             {error ? <ErrorState /> : null}
-            {name === "what" ? (
-                <>
-                    <Body muted>{t("file.whatHelp")}</Body>
-                    <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
-                </>
-            ) : null}
-            {name === "tenure" ? <TenurePart draft={draft} change={change} /> : null}
-            {name === "where" ? (
-                <PlacePart draft={draft} change={change} error={titleError} />
-            ) : null}
-            {name === "numbers" ? (
-                <>
-                    <Body muted>{t("file.numbersHelp")}</Body>
-                    <NumbersPart draft={draft} change={change} />
-                </>
-            ) : null}
-            {name === "who" ? (
-                <>
-                    <Body muted>{t("file.whoHelp")}</Body>
-                    <TextField label={t("file.sellerName")} optional maxLength={80} value={seller.name} onChangeText={(text) => setSeller({ ...seller, name: text })} />
-                    <TextField label={t("file.sellerPhone")} optional maxLength={30} keyboardType="phone-pad" value={seller.phone} onChangeText={(text) => setSeller({ ...seller, phone: text })} />
-                </>
-            ) : null}
+            <StepIn back={back}>
+                <View className="gap-6">
+                    {name === "what" ? (
+                        <>
+                            <Body muted>{t("file.whatHelp")}</Body>
+                            <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
+                        </>
+                    ) : null}
+                    {name === "tenure" ? <TenurePart draft={draft} change={change} /> : null}
+                    {name === "where" ? (
+                        <PlacePart draft={draft} change={change} error={titleError} />
+                    ) : null}
+                    {name === "numbers" ? (
+                        <>
+                            <Body muted>{t("file.numbersHelp")}</Body>
+                            <NumbersPart draft={draft} change={change} />
+                        </>
+                    ) : null}
+                    {name === "who" ? (
+                        <>
+                            <Body muted>{t("file.whoHelp")}</Body>
+                            <TextField label={t("file.sellerName")} optional maxLength={80} value={seller.name} onChangeText={(text) => setSeller({ ...seller, name: text })} />
+                            <TextField label={t("file.sellerPhone")} optional maxLength={30} keyboardType="phone-pad" value={seller.phone} onChangeText={(text) => setSeller({ ...seller, phone: text })} />
+                        </>
+                    ) : null}
+                </View>
+            </StepIn>
         </Screen>
     );
 }
 
-function Progress({ step, total }: { step: number; total: number }) {
+function Progress({ step, total, back }: { step: number; total: number; back: boolean }) {
     return (
         <View className="gap-3 pb-6" accessible accessibilityLabel={t("file.step", { step, total })}>
             <View className="flex-row gap-2">
                 {Array.from({ length: total }, (_, index) => (
-                    <View key={index} className={clsx("h-1 flex-1 rounded-full", index < step ? "bg-primary" : "bg-border")} />
+                    <View key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-soft">
+                        {/* The line of this step fills, or the line of the step after it empties. */}
+                        <Fill from={index < (back ? step + 1 : step - 1) ? 1 : 0} to={index < step ? 1 : 0} style={{ height: "100%", backgroundColor: colors.primary }} />
+                    </View>
                 ))}
             </View>
             <Small>{t("file.step", { step, total })}</Small>

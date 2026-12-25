@@ -2,7 +2,8 @@ import { router } from "expo-router";
 
 import { CheckList } from "@/components/CheckList";
 import { openInMaps } from "@/components/LandForm";
-import { LandResult } from "@/components/LandResult";
+import { interestIcons } from "@/components/LandCard";
+import { LandResult, resultOf } from "@/components/LandResult";
 import { NotFound } from "@/components/NotFound";
 import { SyncStatus } from "@/components/SyncStatus";
 import { Body, Button, Card, Group, Heading, Notice, Row, Screen, Section } from "@/components/ui";
@@ -39,14 +40,13 @@ export default function LandFileScreen() {
         <Screen
             back
             title={file.title}
+            heading={<LandResult {...resultOf(summary)} icon={interestIcons[file.interest]} over={[placeText(file), describeLand(file)].filter(Boolean).join(". ")} name={file.title} />}
             footer={
                 settled && nextId ? (
                     <Button over={t(problems.length > 0 ? "result.solve" : "result.next")} label={checkName(nextId)} onPress={() => openCheck(nextId)} />
                 ) : undefined
             }
         >
-            <Body muted>{[placeText(file), describeLand(file)].filter(Boolean).join(". ")}</Body>
-            <LandResult summary={summary} />
             {settled ? null : (
                 <Card>
                     <Heading>{t("file.unsureTitle")}</Heading>

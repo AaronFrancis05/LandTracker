@@ -2,9 +2,10 @@ import * as Location from "expo-location";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 
-import { Body, Button, Choices, Disclosure, ErrorState, Heading, TextField, type IconName } from "@/components/ui";
+import { interestIcons } from "@/components/LandCard";
+import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, Heading, TextField } from "@/components/ui";
 import { t } from "@/i18n";
-import { interestsFor, TENURES, type Interest } from "@/lib/checks";
+import { interestsFor, TENURES } from "@/lib/checks";
 import type { LandFile } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
 
@@ -31,8 +32,6 @@ export function fromDraft({ sizeText, ...file }: Draft): LandFile {
         size_m2: sizeText.trim() ? readSize(sizeText) : null,
     };
 }
-
-const interestIcons: Record<Interest, IconName> = { title: "certificate", kibanja: "house-line", lease: "key", customary: "users-three", unsure: "question" };
 
 export function InterestPart({ draft, change }: PartProps) {
     // What can be sold depends on the type of land, but only once that is known.
@@ -69,9 +68,11 @@ function PlaceFields({ draft, change }: PartProps) {
         <>
             {field("village")}
             {field("district")}
-            <Disclosure title={t("file.morePlace")} open={open}>
-                {MORE_PLACE.map(field)}
-            </Disclosure>
+            <Group>
+                <Disclosure title={t("file.morePlace")} open={open}>
+                    {MORE_PLACE.map(field)}
+                </Disclosure>
+            </Group>
         </>
     );
 }
@@ -131,12 +132,12 @@ function LocationPart({ draft, change }: PartProps) {
             change({ latitude: position.coords.latitude, longitude: position.coords.longitude });
         });
     return (
-        <View className="gap-4">
+        <Card>
             <Heading>{t("file.location")}</Heading>
             <Body muted>{hasPin ? `${draft.latitude?.toFixed(5)}, ${draft.longitude?.toFixed(5)}. ${t("file.locationSketch")}` : `${t("file.noLocation")} ${t("file.locationHelp")}`}</Body>
             <Button kind="secondary" icon="crosshair" busy={busy} label={t(hasPin ? "file.locationReplace" : "file.locationSave")} onPress={save} />
             {error ? <ErrorState message={error} /> : null}
-        </View>
+        </Card>
     );
 }
 

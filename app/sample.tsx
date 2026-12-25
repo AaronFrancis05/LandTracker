@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 
 import { CheckList } from "@/components/CheckList";
-import { LandResult } from "@/components/LandResult";
-import { Body, Button, Notice, Screen } from "@/components/ui";
+import { interestIcons } from "@/components/LandCard";
+import { LandResult, resultOf } from "@/components/LandResult";
+import { Button, Notice, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { describeLand, summarize } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
@@ -26,9 +27,8 @@ export default function Sample() {
             title={t("sample.title")}
             footer={<Button label={t("land.start")} onPress={() => router.push(user ? "/file/new" : "/sign-in")} />}
         >
-            <Body muted>{describeLand({ tenure: "mailo", interest: "kibanja" })}</Body>
             <Notice>{t("sample.note")}</Notice>
-            <LandResult summary={summary} />
+            <LandResult level={2} icon={interestIcons.kibanja} name={describeLand({ tenure: "mailo", interest: "kibanja" })} {...resultOf(summary)} />
             <CheckList lines={summary.lines} />
         </Screen>
     );

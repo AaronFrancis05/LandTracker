@@ -26,14 +26,14 @@ export default function ReviewList() {
         <Screen back title={t("review.title")}>
             {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : null}
             {!data && !failed ? <Loading /> : null}
-            {data?.rows.length === 0 ? <EmptyState title={t("review.emptyTitle")} /> : null}
+            {data?.rows.length === 0 ? <EmptyState icon="clipboard-text" title={t("review.emptyTitle")} /> : null}
             {data?.rows.length ? (
                 <Group>
                     {data.rows.map((row) => (
                         <Row
                             key={row.id}
                             icon={row.open_reports > 0 ? "flag" : "file-text"}
-                            iconColor={row.open_reports > 0 ? "destructive" : "foreground"}
+                            iconColor={row.open_reports > 0 ? "destructive" : undefined}
                             label={row.area_name}
                             detail={[
                                 t(`listingStatus.${row.status}`),

@@ -283,6 +283,7 @@ export const en = {
     "listing.yours": "The seller's papers do not replace your own checks. You get your own land file for this plot.",
     "listing.commission": "Ttaka earns {rate}% from the seller if this sale completes after the checks. If we find a serious problem, we earn nothing.",
     "listing.ask": "Ask the seller", "listing.numbers": "Show block and plot numbers", "listing.numbersHelp": "We record who asks for these.",
+    "listing.where": "Where it is", "listing.whereNote": "The square shows the general area, about 1 km wide. The exact place is shown after the seller accepts your visit.",
     "listing.noNumbers": "The seller has not given any numbers.",
     "listing.report": "Report this land", "listing.gone": "This land is no longer listed", "listing.mine": "This is your listing", "listing.about": "About the land",
 

@@ -232,7 +232,7 @@ function Photos({ listing, documents, photos, busy, act }: PartProps & { listing
 function SitePhoto({ document }: { document: LandDocument }) {
     const { data: url } = useLoad(useCallback(async () => document.local_uri ?? (await documentUrl(document.storage_path)), [document]));
     return (
-        <View className="mb-2 overflow-hidden rounded-panel bg-surface">
+        <View className="bg-soft">
             <Image source={url ? { uri: url } : undefined} style={{ width: "100%", height: 220 }} contentFit="cover" accessibilityLabel={t("sell.photos")} />
         </View>
     );
@@ -296,14 +296,16 @@ function Terms({ listing, ready, busy, act }: PartProps & { listing: MyListing; 
     return (
         <Section title={t("sell.terms")}>
             {sellerTerms.reviewedBy ? null : <Notice icon="scales" iconColor="warning">{t("consent.draft")}</Notice>}
-            <View className="gap-4">
+            <Card>
                 {localized(sellerTerms).map((point) => (
                     <Body key={point}>{point}</Body>
                 ))}
                 <Body strong>{features.commission_enabled ? (rate === null ? t("common.loading") : t("sell.commissionOn", { rate: rate * 100 })) : t("sell.commissionOff")}</Body>
                 {sellerTerms.reviewedBy ? <Small>{t("learn.reviewed", { name: sellerTerms.reviewedBy, date: formatDate(sellerTerms.reviewedOn ?? "") })}</Small> : null}
-            </View>
-            <Toggle label={t("sell.agree")} value={agreed} onChange={setAgreed} />
+            </Card>
+            <Group>
+                <Toggle label={t("sell.agree")} value={agreed} onChange={setAgreed} />
+            </Group>
             <Button
                 label={t("sell.submit")}
                 busy={busy}

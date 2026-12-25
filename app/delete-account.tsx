@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 
 import { Steps } from "@/components/Sources";
-import { Body, Button, Screen, Section } from "@/components/ui";
+import { Body, Button, Card, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/lib/session/AppProvider";
 
@@ -15,9 +15,13 @@ export default function DeleteAccount() {
             footer={<Button label={t(user ? "deleteAccount.open" : "land.signIn")} onPress={() => router.push(user ? "/settings" : "/sign-in")} />}
         >
             <Body>{t("deleteAccount.intro")}</Body>
-            <Steps steps={[t("deleteAccount.step1"), t("deleteAccount.step2"), t("deleteAccount.step3")]} />
+            <Card>
+                <Steps steps={[t("deleteAccount.step1"), t("deleteAccount.step2"), t("deleteAccount.step3")]} />
+            </Card>
             <Section title={t("deleteAccount.whatTitle")}>
-                <Body>{t("deleteAccount.what")}</Body>
+                <Card>
+                    <Body>{t("deleteAccount.what")}</Body>
+                </Card>
             </Section>
         </Screen>
     );

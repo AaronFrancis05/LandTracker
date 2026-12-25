@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 
-import { Button, EmptyState, ErrorState, Group, Icon, Loading, Row, Screen, Small } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Group, Loading, Row, Screen, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { myEnquiries } from "@/lib/market/api";
@@ -13,9 +13,7 @@ export default function Messages() {
         <Conversations />
     ) : (
         <Screen title={t("messages.title")} footer={<Button label={t("land.signIn")} onPress={() => router.push("/sign-in")} />}>
-            <EmptyState title={t("messages.signIn")}>
-                <Icon name="chat-circle" size={48} color="mutedForeground" />
-            </EmptyState>
+            <EmptyState icon="chat-circle" title={t("messages.signIn")} />
         </Screen>
     );
 }
@@ -26,7 +24,7 @@ function Conversations() {
         <Screen title={t("messages.title")}>
             {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : null}
             {!enquiries && !failed ? <Loading /> : null}
-            {enquiries?.length === 0 ? <EmptyState title={t("messages.emptyTitle")} body={t("messages.emptyBody")}><Icon name="chat-circle" size={48} color="mutedForeground" /></EmptyState> : null}
+            {enquiries?.length === 0 ? <EmptyState icon="chat-circle" title={t("messages.emptyTitle")} body={t("messages.emptyBody")} /> : null}
             {enquiries?.length ? (
                 <Group>
                     {enquiries.map((enquiry) => (

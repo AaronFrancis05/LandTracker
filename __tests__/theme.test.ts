@@ -16,17 +16,17 @@ type Color = keyof typeof colors;
 const pairs = (texts: Color[], surfaces: Color[]) => surfaces.flatMap((surface) => texts.map((text) => [text, surface] as const));
 
 it.each([
-    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface"]),
-    ...pairs(["foreground", "primary"], ["primarySoft", "successSoft", "warningSoft", "destructiveSoft"]),
+    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface", "soft"]),
+    ...pairs(["foreground", "primary"], ["successSoft", "warningSoft", "destructiveSoft"]),
     ["success", "successSoft"], ["warning", "warningSoft"], ["destructive", "destructiveSoft"],
-    ["onPrimary", "primary"], ["beacon", "primary"], ["onPrimary", "destructive"],
+    ...pairs(["onDark", "onDarkMuted", "onDarkSuccess", "onDarkProblem", "beacon"], ["dark"]),
+    ["onPrimary", "primary"], ["beacon", "primary"], ["foreground", "beacon"], ["onPrimary", "destructive"],
 ] as const)("text %s on %s has a contrast of at least 4.5:1", (text, surface) => {
     expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5);
 });
 
 it("edges of controls have a contrast of at least 3:1", () => {
-    expect(contrast(colors.control, colors.surface)).toBeGreaterThanOrEqual(3);
-    expect(contrast(colors.control, colors.background)).toBeGreaterThanOrEqual(3);
+    for (const page of ["surface", "background", "soft"] as const) expect(contrast(colors.control, colors[page])).toBeGreaterThanOrEqual(3);
 });
 
 it("no text is smaller than 15", () => {

@@ -15,7 +15,8 @@
       "package": "com.ttaka.app",
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
-        "backgroundColor": "#0f4c3a",
+        "backgroundColor": "#174634",
+        "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -31,18 +32,18 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash.png",
-          "imageWidth": 180,
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0f4c3a"
+          "backgroundColor": "#174634"
         }
       ],
       [
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/PublicSans-Regular.ttf",
-            "./assets/fonts/PublicSans-SemiBold.ttf",
-            "./assets/fonts/PublicSans-Bold.ttf"
+            "./assets/fonts/Manrope-Regular.ttf",
+            "./assets/fonts/Manrope-SemiBold.ttf",
+            "./assets/fonts/Manrope-Bold.ttf"
           ]
         }
       ],

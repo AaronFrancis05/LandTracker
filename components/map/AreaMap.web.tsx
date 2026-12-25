@@ -19,7 +19,7 @@ export function AreaMap({ areas, label, height, onOpen }: AreaMapProps) {
     }, [onOpen]);
     return (
         <View className="overflow-hidden rounded-panel border border-border" style={{ height: height ?? Math.min(420, screen / 2) }}>
-            <iframe ref={frame} title={label} srcDoc={mapHtml(areas)} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />
+            <iframe ref={frame} title={label} srcDoc={mapHtml(areas, { moves: !height })} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />
         </View>
     );
 }

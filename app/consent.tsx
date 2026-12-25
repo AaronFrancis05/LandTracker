@@ -2,7 +2,7 @@ import { Redirect } from "expo-router";
 import { useState } from "react";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
-import { Button, ErrorState, Group, Notice, Screen, Small, Toggle } from "@/components/ui";
+import { Button, Card, ErrorState, Group, Notice, Screen, Small, Toggle } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -18,7 +18,9 @@ export default function Consent() {
     if (!isVisible(consent)) {
         return (
             <Screen title={t("consent.title")} footer={<Button label={t("settings.signOut")} busy={busy} onPress={() => void run(signOut)} />}>
-                <ConsentPoints />
+                <Card>
+                    <ConsentPoints />
+                </Card>
             </Screen>
         );
     }
@@ -36,7 +38,9 @@ export default function Consent() {
         >
             {error ? <ErrorState message={t("common.offline")} /> : null}
             {isReviewed(consent) ? null : <Notice icon="scales" iconColor="warning">{t("consent.draft")}</Notice>}
-            <ConsentPoints />
+            <Card>
+                <ConsentPoints />
+            </Card>
             <Group>
                 {agree.map((line) => (
                     <Toggle

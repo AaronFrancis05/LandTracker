@@ -39,14 +39,18 @@ export default function CheckScreen() {
     const text = localized(check);
     const intro = (
         <>
-            <Body>{text.question}</Body>
-            <StatusLabel status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />
+            <Card>
+                <Body>{text.question}</Body>
+                <StatusLabel status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />
+            </Card>
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
             {saved?.status === "warning" && text.warning ? <Notice tone="warning">{text.warning.then}</Notice> : null}
             <DraftNote item={check} />
             <Section title={t("check.how")}>
-                <Steps steps={text.howTo} />
+                <Card>
+                    <Steps steps={text.howTo} />
+                </Card>
             </Section>
             {checkId === "registry_search" ? (
                 <Button kind="secondary" icon="book-open" label={t("check.guide")} onPress={() => router.push({ pathname: "/learn/[id]", params: { id: "search-letter" } })} />

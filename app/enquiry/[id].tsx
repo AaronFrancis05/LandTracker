@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import { DateField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
 import { openListing } from "@/components/market/ListingRow";
-import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, Icon, IconButton, Loading, Notice, Row, Screen, Segments, Small, TextField, type IconName } from "@/components/ui";
+import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, IconButton, Loading, Notice, RoundIcon, Row, Screen, Segments, Small, TextField, type IconName } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { atTime, formatDate, formatTime, parseAmount } from "@/lib/format";
@@ -147,7 +147,7 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
                 return (
                     <Card key={visit.id}>
                         <View className="flex-row gap-4">
-                            <Icon name={visitIcon[visit.status] ?? "calendar-blank"} />
+                            <RoundIcon icon={visitIcon[visit.status] ?? "calendar-blank"} />
                             <View className="flex-1 gap-1">
                                 <Body strong>{t("visit.on", { date: formatDate(visit.visit_at), time: formatTime(visit.visit_at) })}</Body>
                                 <Body muted>{t(`visit.${visit.status}`)}</Body>
@@ -171,7 +171,7 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
                 </Group>
             ) : null}
             {open ? <Notice icon="users">{t("visit.safety")}</Notice> : null}
-            {enquiry.blocked ? null : open ? <Disclosure icon="calendar-blank" title={t("visit.other")}>{form}</Disclosure> : form}
+            {enquiry.blocked ? null : open ? <Group><Disclosure icon="calendar-blank" title={t("visit.other")}>{form}</Disclosure></Group> : <Card>{form}</Card>}
         </View>
     );
 }
@@ -235,6 +235,7 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
                 <Body strong>{t("deal.proof")}</Body>
                 <Small>{t("deal.proofHelp")}</Small>
                 <Choices
+                    inCard
                     value={proof}
                     onChange={(next) => setProof(next)}
                     options={[

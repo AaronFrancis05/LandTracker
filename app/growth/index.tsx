@@ -4,7 +4,7 @@ import { Linking, View } from "react-native";
 
 import { GrowthBand, GrowthSteps } from "@/components/GrowthBand";
 import { AreaMap } from "@/components/map/AreaMap";
-import { Body, Button, Disclosure, EmptyState, ErrorState, Group, Loading, Notice, Row, Screen, Segments, Small, TextField } from "@/components/ui";
+import { Body, Button, Card, Disclosure, EmptyState, ErrorState, Group, Loading, Notice, Row, Screen, Segments, Small, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate, today } from "@/lib/format";
 import { BANDS, endOf, findAreas, getGrowthMap, type Band } from "@/lib/growth";
@@ -31,7 +31,7 @@ export default function Growth() {
     if (!map) {
         return (
             <Screen back title={t("growth.title")}>
-                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : map === null ? <EmptyState title={t("growth.none")} /> : <Loading />}
+                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : map === null ? <EmptyState icon="trend-up" title={t("growth.none")} /> : <Loading />}
             </Screen>
         );
     }
@@ -45,15 +45,17 @@ export default function Growth() {
             {view === "map" ? (
                 <>
                     <AreaMap areas={areas} label={t("growth.mapLabel")} onOpen={open} />
-                    <View className="flex-row flex-wrap gap-x-5 gap-y-3">
-                        {BANDS.map((band) => <GrowthBand key={band} band={band} />)}
-                    </View>
-                    <Small>{t("growth.mapHelp")}</Small>
+                    <Card>
+                        <View className="flex-row flex-wrap gap-x-5 gap-y-3">
+                            {BANDS.map((band) => <GrowthBand key={band} band={band} />)}
+                        </View>
+                        <Small>{t("growth.mapHelp")}</Small>
+                    </Card>
                 </>
             ) : (
                 <>
                     <TextField label={t("growth.search")} icon="magnifying-glass" value={text} onChangeText={(next) => { setText(next); setShown(PAGE); }} returnKeyType="search" maxLength={80} />
-                    {found.length === 0 ? <EmptyState title={t("growth.noArea")} body={t("growth.noAreaBody")} /> : (
+                    {found.length === 0 ? <EmptyState icon="map-trifold" title={t("growth.noArea")} body={t("growth.noAreaBody")} /> : (
                         <Group>
                             {found.slice(0, shown).map((area) => (
                                 <Row key={area.id} leading={<GrowthSteps band={area.band} />} label={area.area} detail={`${area.district}. ${t(`growth.${area.band}`)}`} onPress={() => open(area.id)} />

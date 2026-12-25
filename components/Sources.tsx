@@ -31,7 +31,7 @@ export function Steps({ steps }: { steps: string[] }) {
         <View className="gap-5">
             {steps.map((step, index) => (
                 <View key={step} className="flex-row gap-4">
-                    <View className="h-8 w-8 items-center justify-center rounded-full bg-primary-soft">
+                    <View className="h-8 w-8 items-center justify-center rounded-full bg-soft">
                         <Text className="text-sm font-sans-bold text-primary">{index + 1}</Text>
                     </View>
                     <View className="flex-1 pt-1">

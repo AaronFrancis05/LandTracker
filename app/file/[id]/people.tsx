@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, Card, Choices, EmptyState, ErrorState, Group, Icon, Notice, Row, Screen, Section, TextField } from "@/components/ui";
+import { Body, Button, Choices, EmptyState, ErrorState, Group, Notice, Row, Screen, Section, TextField } from "@/components/ui";
 import { peopleNotice } from "@/content/people-notice";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -53,7 +53,7 @@ export default function People() {
             }
         >
             <Notice icon="lock-simple">{t("people.privacy")}</Notice>
-            {land.people.length === 0 && !form ? <EmptyState title={t("people.none")}><Icon name="users" size={48} color="mutedForeground" /></EmptyState> : null}
+            {land.people.length === 0 && !form ? <EmptyState icon="users" title={t("people.none")} /> : null}
             {land.people.map((person) => (
                 <Group key={person.id}>
                     <Row icon="user" label={person.name} detail={[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}>
@@ -101,9 +101,9 @@ function TellThem() {
     return (
         <Section title={t("people.tell")} help={t("people.tellHelp")}>
             <Group>
-                <Card>
+                <View className="p-5">
                     <Body>{message}</Body>
-                </Card>
+                </View>
                 <Row icon="share-network" label={t("people.tellShare")} disabled={busy} onPress={() => void run(share)} />
             </Group>
             {copied ? <Notice icon="check-circle-fill">{t("people.tellCopied")}</Notice> : null}

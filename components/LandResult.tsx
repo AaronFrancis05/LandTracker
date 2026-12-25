@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { Text, View } from "react-native";
 
+import { LandCard } from "@/components/LandCard";
 import { PlotBoundary } from "@/components/PlotBoundary";
 import { Icon, statusLook, type Color, type IconName } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
@@ -28,43 +29,72 @@ export function ResultLabel({ look, title }: { look: ResultLook; title: string }
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** The plain result at the top of a land file: how far along it is, and what that means. */
-export function LandResult({ summary }: { summary: FileSummary }) {
-    const { counts, lines } = summary;
-    const text = resultText(summary.result);
-    const style = resultLook[text.look];
+const onDark: Partial<Record<DisplayStatus, Color>> = { ok: "onDarkSuccess", no_proof: "beacon", warning: "beacon", problem: "onDarkProblem", todo: "onDarkMuted" };
+
+interface Props {
+    /** One for each check. */
+    statuses: DisplayStatus[];
+    look: ResultLook;
+    title: string;
+    body: string[];
+    icon: IconName;
+    over?: string;
+    name: string;
+    level?: 1 | 2;
+}
+
+/** The result of a land file, ready for LandResult. */
+export function resultOf(summary: FileSummary): Pick<Props, "statuses" | "look" | "title" | "body"> {
+    const { look, title, body } = resultText(summary.result);
+    return { statuses: summary.lines.map((line) => line.status), look, title, body: [body] };
+}
+
+/** The top of a land file and of its report: which land, how far along the checks are, and what that means. */
+export function LandResult({ statuses, look, title, body, ...land }: Props) {
+    const style = resultLook[look];
+    const count = (...wanted: DisplayStatus[]) => statuses.filter((status) => wanted.includes(status)).length;
     const parts: { status: DisplayStatus; label: TextKey; value: number }[] = [
-        { status: "problem", label: "result.countProblem", value: counts.problem },
-        { status: "warning", label: "result.countWarning", value: counts.warning },
-        { status: "no_proof", label: "result.countNoProof", value: counts.noProof },
-        { status: "ok", label: "result.countOk", value: counts.ok },
-        { status: "todo", label: "result.countTodo", value: counts.todo },
+        { status: "problem", label: "result.countProblem", value: count("problem") },
+        { status: "warning", label: "result.countWarning", value: count("warning") },
+        { status: "no_proof", label: "result.countNoProof", value: count("no_proof") },
+        { status: "ok", label: "result.countOk", value: count("ok", "not_applicable") },
+        { status: "todo", label: "result.countTodo", value: count("todo") },
     ];
     return (
-        <View className={clsx("items-center gap-5 rounded-panel px-4 py-6", style.panel)}>
-            <PlotBoundary statuses={lines.map((line) => line.status)} size={192}>
-                <Text className="text-2xl font-sans-bold text-foreground">{t("result.progress", { done: lines.length - counts.todo - counts.problem, total: lines.length })}</Text>
-                <Text className="text-sm font-sans text-muted-foreground">{t("result.progressDone")}</Text>
-            </PlotBoundary>
-            <View className="gap-2">
-                <View className="flex-row items-center justify-center gap-2">
-                    <Icon name={style.icon} color={style.color} />
-                    <Text accessibilityRole="header" aria-level={2} className={clsx("shrink text-lg font-sans-bold", style.text)}>
-                        {text.title}
-                    </Text>
-                </View>
-                <Text className="text-center text-base font-sans text-foreground">{text.body}</Text>
-            </View>
-            <View className="flex-row flex-wrap justify-center gap-x-5 gap-y-2">
-                {parts
-                    .filter((part) => part.value > 0)
-                    .map((part) => (
-                        <View key={part.status} className="flex-row items-center gap-2">
-                            <Icon name={statusLook[part.status].icon} color={statusLook[part.status].color} size={20} />
-                            <Text className="text-sm font-sans text-foreground">{`${part.value} ${lowerFirst(t(part.label))}`}</Text>
-                        </View>
+        <LandCard
+            {...land}
+            foot={
+                <View className={clsx("gap-2 rounded-panel p-5", style.panel)}>
+                    <View className="flex-row items-center gap-3">
+                        <Icon name={style.icon} color={style.color} />
+                        <Text accessibilityRole="header" aria-level={2} className={clsx("flex-1 text-lg font-sans-bold", style.text)}>
+                            {title}
+                        </Text>
+                    </View>
+                    {body.map((line) => (
+                        <Text key={line} className="text-base font-sans text-foreground">
+                            {line}
+                        </Text>
                     ))}
+                </View>
+            }
+        >
+            <View className="flex-row flex-wrap items-center justify-center gap-6">
+                <PlotBoundary walk statuses={statuses} size={148}>
+                    <Text className="text-xl font-sans-bold text-on-dark">{t("result.progress", { done: statuses.length - count("todo", "problem"), total: statuses.length })}</Text>
+                    <Text className="text-sm font-sans text-on-dark-muted">{t("result.progressDone")}</Text>
+                </PlotBoundary>
+                <View className="min-w-30 flex-1 gap-3">
+                    {parts
+                        .filter((part) => part.value > 0)
+                        .map((part) => (
+                            <View key={part.status} className="flex-row items-center gap-2">
+                                <Icon name={statusLook[part.status].icon} color={onDark[part.status]} size={20} />
+                                <Text className="flex-1 text-sm font-sans-semibold text-on-dark">{`${part.value} ${lowerFirst(t(part.label))}`}</Text>
+                            </View>
+                        ))}
+                </View>
             </View>
-        </View>
+        </LandCard>
     );
 }

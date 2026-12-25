@@ -1,7 +1,7 @@
 import Head from "expo-router/head";
 import { useEffect, useState } from "react";
 
-import { ReportBody } from "@/components/ReportBody";
+import { ReportBody, ReportHead } from "@/components/ReportBody";
 import { EmptyState, ErrorState, Loading, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { buildReport, type ReportSnapshot } from "@/lib/report/build";
@@ -28,7 +28,7 @@ export default function SharedReportScreen() {
 
     const view = typeof report === "object" ? buildReport(report.snapshot, report.created_at) : null;
     return (
-        <Screen title={view?.title ?? t("report.title")}>
+        <Screen title={view?.title ?? t("report.title")} heading={view ? <ReportHead view={view} /> : undefined}>
             <Head>
                 <title>{t("report.title")}</title>
                 <meta name="robots" content="noindex" />
@@ -36,7 +36,7 @@ export default function SharedReportScreen() {
             </Head>
             {view ? <ReportBody view={view} /> : null}
             {report === "loading" ? <Loading /> : null}
-            {report === "none" ? <EmptyState title={t("report.unavailable")} body={t("report.unavailableBody")} /> : null}
+            {report === "none" ? <EmptyState icon="file-text" title={t("report.unavailable")} body={t("report.unavailableBody")} /> : null}
             {report === "offline" ? <ErrorState message={t("common.offline")} /> : null}
         </Screen>
     );

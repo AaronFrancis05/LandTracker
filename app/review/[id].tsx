@@ -65,7 +65,7 @@ export default function ReviewScreen() {
                         <Row key={index} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
                     ))}
                 </Group>
-                {review.description ? <Body>{review.description}</Body> : null}
+                {review.description ? <Card><Body>{review.description}</Body></Card> : null}
             </Section>
             <Section title={t("review.photos")}>
                 <ScrollView horizontal contentContainerClassName="gap-3">
@@ -97,11 +97,13 @@ function Checks({ review, act }: PartProps) {
                     const papers = review.documents.filter((document) => document.check_id === check.check_id);
                     return (
                         <View key={check.check_id} className="gap-3 py-5">
+                            <View className="gap-3 px-5">
                             <Body strong>{checkName(check.check_id)}</Body>
                             <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
                             {check.reason ? <Body>{check.reason}</Body> : null}
                             {check.note ? <Body>{check.note}</Body> : null}
                             {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
+                            </View>
                             {papers.map((paper, index) => (
                                 <Row key={paper.id} icon="file-text" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
                             ))}

@@ -1,6 +1,9 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 
+import { Contours } from "@/components/Contours";
+import { Mark } from "@/components/Mark";
 import { Body, Button, ErrorState, Notice, Screen, TextField } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { t } from "@/i18n";
@@ -84,6 +87,7 @@ export default function SignIn() {
         return (
             <Screen
                 back
+                photo={<Cover />}
                 title={t("signIn.title")}
                 footer={
                     <Button
@@ -141,6 +145,7 @@ export default function SignIn() {
     }
     return (
         <Screen
+            photo={<Cover />}
             title={t("signIn.codeTitle")}
             onBack={() => {
                 setSent(false);
@@ -169,3 +174,11 @@ export default function SignIn() {
         </Screen>
     );
 }
+
+const Cover = () => (
+    <Contours green>
+        <View className="items-center justify-center pb-6 pt-4" style={{ height: 190 }}>
+            <Mark size={132} dropAt={250} />
+        </View>
+    </Contours>
+);

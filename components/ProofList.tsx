@@ -73,9 +73,9 @@ function Proof({ document }: { document: LandDocument }) {
     };
     return (
         <Group>
-            <View className="gap-3 pb-4">
+            <View className="gap-3 p-5">
                 {document.mime_type.startsWith("image/") && url ? (
-                    <View className="overflow-hidden rounded-control bg-surface">
+                    <View className="overflow-hidden rounded-control bg-soft">
                         <Image source={{ uri: url }} style={{ width: "100%", height: 240 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
                     </View>
                 ) : (

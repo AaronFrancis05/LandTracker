@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useCallback } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
+import { Contours } from "@/components/Contours";
 import { SyncStatus } from "@/components/SyncStatus";
-import { Body, Button, Choices, Disclosure, ErrorState, Group, Row, Screen, Section } from "@/components/ui";
+import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, RoundIcon, Row, Screen, Section } from "@/components/ui";
 import { languages, t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { exportMyData } from "@/lib/exportData";
@@ -44,8 +45,15 @@ export default function Settings() {
     return (
         <Screen title={t("settings.title")}>
             {user ? (
-                <View className="gap-2">
-                    <Body muted>{t("settings.signedInAs", { email: user.email ?? "" })}</Body>
+                <View className="gap-4">
+                    <View className="overflow-hidden rounded-panel">
+                        <Contours>
+                            <View className="flex-row items-center gap-4 px-5 py-8">
+                                <RoundIcon large icon="user" />
+                                <Text className="flex-1 text-base font-sans-semibold text-on-dark">{t("settings.signedInAs", { email: user.email ?? "" })}</Text>
+                            </View>
+                        </Contours>
+                    </View>
                     <SyncStatus />
                 </View>
             ) : (
@@ -77,7 +85,9 @@ export default function Settings() {
                 </Section>
             ) : null}
             <Section title={t("about.title")}>
-                <Body>{t("about.notGovernment")}</Body>
+                <Card>
+                    <Body>{t("about.notGovernment")}</Body>
+                </Card>
             </Section>
             {error ? <ErrorState message={t("common.offline")} /> : null}
         </Screen>

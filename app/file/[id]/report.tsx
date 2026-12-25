@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Platform, Share, View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
-import { ReportBody } from "@/components/ReportBody";
+import { ReportBody, ReportHead } from "@/components/ReportBody";
 import { Body, Button, Chips, ErrorState, Group, Notice, Row, Screen, Section, Toggle } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
@@ -98,7 +98,7 @@ export default function ReportScreen() {
                                 <View key={link.id}>
                                     <Row
                                         icon="link-simple"
-                                        iconColor={active ? "foreground" : "mutedForeground"}
+                                        iconColor={active ? undefined : "mutedForeground"}
                                         label={t("report.madeOn", { date: formatDate(link.created_at) })}
                                         detail={link.revoked_at ? t("report.cancelled") : t(active ? "report.active" : "report.expired", { date: formatDate(link.expires_at) })}
                                     />
@@ -133,7 +133,7 @@ function Made({ made, onClose }: { made: MadeReport; onClose(): void }) {
             await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: view.title });
         });
     return (
-        <Screen title={view.title}>
+        <Screen title={view.title} heading={<ReportHead view={view} />}>
             <View className="gap-3">
                 {link ? (
                     <>

@@ -13,7 +13,7 @@ module.exports = {
       colors: Object.fromEntries(Object.entries(colors).map(([name, value]) => [toKebabCase(name), value])),
       spacing: Object.fromEntries(Object.entries(spacing).map(([step, value]) => [step, `${value}px`])),
       fontSize: Object.fromEntries(
-        Object.entries(fontSizes).map(([name, [size, line]]) => [name, [`${size}px`, { lineHeight: `${line}px` }]]),
+        Object.entries(fontSizes).map(([name, [size, line, letters]]) => [name, [`${size}px`, { lineHeight: `${line}px`, letterSpacing: `${letters}px` }]]),
       ),
       borderRadius: Object.fromEntries(Object.entries(radii).map(([name, value]) => [name, `${value}px`])),
       fontFamily: {

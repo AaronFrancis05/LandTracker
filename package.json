@@ -13,12 +13,12 @@
     "check:styles": "node scripts/check-styles.js",
     "check:bundle": "node scripts/check-bundle.js",
     "verify": "npm run typecheck && npm run lint && npm test && npm run check:styles && npm run check:bundle",
+    "icons": "node --experimental-strip-types scripts/icon-paths.mts",
     "rules:sql": "node --experimental-strip-types scripts/check-rules-sql.mts",
     "review:pack": "node --experimental-strip-types scripts/review-pack.mts",
     "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {
-    "@expo/vector-icons": "^15.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",
     "expo": "~58.1.5",
@@ -57,6 +57,7 @@
     "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",

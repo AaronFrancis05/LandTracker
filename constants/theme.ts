@@ -2,11 +2,12 @@
 
 /** Dark text on white, for reading outside in the sun. Red and amber are kept for problems and warnings only. */
 export const colors = {
-    background: "#f0f3f0",
-    card: "#ffffff",
+    background: "#ffffff",
+    // The one quiet panel colour, for a note or a result. The page itself is white.
+    surface: "#f2f5f2",
     foreground: "#12211b",
     mutedForeground: "#4a5a52",
-    border: "#d5dcd7",
+    border: "#e0e6e1",
     // Edges of things you can press or type in. At least 3:1, so they can be seen.
     control: "#74847b",
 
@@ -25,14 +26,14 @@ export const colors = {
     destructiveSoft: "#fbe7e4",
 } as const;
 
-/** [size, line height]. Nothing is smaller than 15. */
+/** [size, line height, space between letters]. Nothing is smaller than 15, except the names in the bottom bar. */
 export const fontSizes = {
-    sm: [15, 21],
-    base: [17, 25],
-    lg: [20, 26],
-    xl: [24, 30],
-    "2xl": [29, 35],
-    "3xl": [36, 41],
+    sm: [15, 22, 0],
+    base: [17, 26, 0],
+    lg: [20, 27, -0.2],
+    xl: [24, 31, -0.3],
+    "2xl": [30, 37, -0.5],
+    "3xl": [40, 45, -0.9],
 } as const;
 
 export const spacing = {
@@ -40,8 +41,8 @@ export const spacing = {
 } as const;
 
 /** Things you press are rounded less than the panels that hold them. */
-export const radii = { control: 12, panel: 16 } as const;
+export const radii = { control: 14, panel: 20 } as const;
 
 export const components = {
-    tabBar: { height: spacing[16], iconSize: spacing[6], itemPaddingVertical: spacing[1] },
+    tabBar: { height: spacing[18], iconSize: spacing[6], itemPaddingVertical: spacing[2] },
 } as const;

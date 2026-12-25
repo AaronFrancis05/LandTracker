@@ -16,7 +16,7 @@ type Color = keyof typeof colors;
 const pairs = (texts: Color[], surfaces: Color[]) => surfaces.flatMap((surface) => texts.map((text) => [text, surface] as const));
 
 it.each([
-    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "card"]),
+    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface"]),
     ...pairs(["foreground", "primary"], ["primarySoft", "successSoft", "warningSoft", "destructiveSoft"]),
     ["success", "successSoft"], ["warning", "warningSoft"], ["destructive", "destructiveSoft"],
     ["onPrimary", "primary"], ["beacon", "primary"], ["onPrimary", "destructive"],
@@ -25,7 +25,7 @@ it.each([
 });
 
 it("edges of controls have a contrast of at least 3:1", () => {
-    expect(contrast(colors.control, colors.card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colors.control, colors.surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors.control, colors.background)).toBeGreaterThanOrEqual(3);
 });
 

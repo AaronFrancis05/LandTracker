@@ -1,3 +1,4 @@
+// The only place colours and spacing are defined. tailwind.config.js imports this file.
 export const colors = {
     background: "#fff9e3",
     foreground: "#081126",
@@ -5,11 +6,13 @@ export const colors = {
     muted: "#f6eecf",
     mutedForeground: "rgba(0, 0, 0, 0.6)",
     primary: "#081126",
+    // Backgrounds only: too pale for text on cream (2.69:1). Use accentText for text.
     accent: "#ea7a53",
+    accentText: "#a8431f",
     border: "rgba(0, 0, 0, 0.1)",
     success: "#16a34a",
     destructive: "#dc2626",
-    subscription: "#8fd1bd",
+    tabIcon: "#ffffff",
 } as const;
 
 export const spacing = {
@@ -40,12 +43,7 @@ export const components = {
         horizontalInset: spacing[5],
         radius: spacing[8],
         iconFrame: spacing[12],
+        iconSize: spacing[6],
         itemPaddingVertical: spacing[2],
     },
-} as const;
-
-export const theme = {
-    colors,
-    spacing,
-    components,
 } as const;

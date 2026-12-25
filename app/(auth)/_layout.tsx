@@ -1,18 +1,6 @@
-import { Redirect, Stack } from "expo-router";
-import { useAuth } from "@clerk/clerk-expo";
+import { Stack } from "expo-router";
 
-const AuthLayout = () => {
-    const { isLoaded, isSignedIn } = useAuth();
-
-    if (!isLoaded) {
-        return null;
-    }
-
-    if (isSignedIn) {
-        return <Redirect href="/(tabs)" />;
-    }
-
+// Phase 1 adds the "already signed in" redirect with Supabase Auth.
+export default function AuthLayout() {
     return <Stack screenOptions={{ headerShown: false }} />;
-};
-
-export default AuthLayout;
+}

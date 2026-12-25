@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "landtarcker",
-    "slug": "landtarcker",
+    "name": "landtracker",
+    "slug": "landtracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icons/logo.png",
-    "scheme": "landtarcker",
+    "scheme": "landtracker",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

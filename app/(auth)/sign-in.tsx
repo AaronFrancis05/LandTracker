@@ -1,22 +1,21 @@
-import { useSignIn } from "@clerk/clerk-expo";
-import { Link, router } from "expo-router";
+import { Link } from "expo-router";
 import { clsx } from "clsx";
 import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
 
+import { colors } from "@/constants/theme";
+
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SignIn = () => {
-    const { isLoaded, signIn, setActive } = useSignIn();
     const [emailAddress, setEmailAddress] = useState("");
     const [password, setPassword] = useState("");
     const [fieldErrors, setFieldErrors] = useState<{ emailAddress?: string; password?: string }>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const isDisabled = useMemo(() => {
-        return isSubmitting || !emailAddress.trim() || !password;
-    }, [emailAddress, isSubmitting, password]);
+        return !emailAddress.trim() || !password;
+    }, [emailAddress, password]);
 
     const validate = () => {
         const nextErrors: { emailAddress?: string; password?: string } = {};
@@ -38,30 +37,9 @@ const SignIn = () => {
         return Object.keys(nextErrors).length === 0;
     };
 
-    const onSignIn = async () => {
-        setSubmitError(null);
-
-        if (!validate() || !isLoaded) {
-            return;
-        }
-
-        try {
-            setIsSubmitting(true);
-            const result = await signIn.create({
-                identifier: emailAddress.trim(),
-                password,
-            });
-
-            if (result.status === "complete") {
-                await setActive({ session: result.createdSessionId });
-                router.replace("/(tabs)");
-            }
-        } catch (error: any) {
-            const firstError = error?.errors?.[0]?.message;
-            setSubmitError(firstError ?? "Unable to sign in. Please check your credentials and try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
+    // Placeholder: Phase 1 connects this to Supabase Auth.
+    const onSignIn = () => {
+        setSubmitError(validate() ? "Sign-in is not ready yet. Nothing you typed was sent or saved." : null);
     };
 
     return (
@@ -75,11 +53,11 @@ const SignIn = () => {
                             </View>
                             <View>
                                 <Text className="auth-wordmark">LandTracker</Text>
-                                <Text className="auth-wordmark-sub">Track every recurring spend</Text>
+                                <Text className="auth-wordmark-sub">Check land before you pay</Text>
                             </View>
                         </View>
                         <Text className="auth-title">Welcome back</Text>
-                        <Text className="auth-subtitle">Sign in to continue managing subscriptions with confidence.</Text>
+                        <Text className="auth-subtitle">Sign in to continue checking your land files.</Text>
                     </View>
 
                     <View className="auth-card">
@@ -91,7 +69,7 @@ const SignIn = () => {
                                     autoCorrect={false}
                                     keyboardType="email-address"
                                     placeholder="you@example.com"
-                                    placeholderTextColor="rgba(0,0,0,0.45)"
+                                    placeholderTextColor={colors.mutedForeground}
                                     className={clsx("auth-input", fieldErrors.emailAddress && "auth-input-error")}
                                     value={emailAddress}
                                     onChangeText={setEmailAddress}
@@ -104,7 +82,7 @@ const SignIn = () => {
                                 <TextInput
                                     secureTextEntry
                                     placeholder="Enter your password"
-                                    placeholderTextColor="rgba(0,0,0,0.45)"
+                                    placeholderTextColor={colors.mutedForeground}
                                     className={clsx("auth-input", fieldErrors.password && "auth-input-error")}
                                     value={password}
                                     onChangeText={setPassword}
@@ -115,10 +93,10 @@ const SignIn = () => {
                             {submitError ? <Text className="auth-error">{submitError}</Text> : null}
 
                             <Pressable className={clsx("auth-button", isDisabled && "auth-button-disabled")} onPress={onSignIn} disabled={isDisabled}>
-                                <Text className="auth-button-text">{isSubmitting ? "Signing in..." : "Sign in"}</Text>
+                                <Text className="auth-button-text">Sign in</Text>
                             </Pressable>
 
-                            <Text className="auth-helper">Secure sign-in keeps your billing data private and synced.</Text>
+                            <Text className="auth-helper">Your land files are private unless you share them.</Text>
                         </View>
 
                         <View className="auth-link-row">

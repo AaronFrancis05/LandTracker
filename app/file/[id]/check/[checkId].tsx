@@ -43,6 +43,7 @@ export default function CheckScreen() {
             <StatusLabel status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
+            {saved?.status === "warning" && text.warning ? <Notice tone="warning">{text.warning.then}</Notice> : null}
             <Section title={t("check.how")}>
                 <Steps steps={text.howTo} />
             </Section>
@@ -58,6 +59,7 @@ export default function CheckScreen() {
                     <Body>{text.why}</Body>
                 </Disclosure>
                 <Disclosure title={t("check.sources")}>
+                    <Body strong>{t(`basis.${check.basis}`)}</Body>
                     <Sources item={check} />
                 </Disclosure>
             </Group>
@@ -81,8 +83,9 @@ export default function CheckScreen() {
     );
 }
 
-const ANSWERS: { value: CheckStatus; label: "check.answerOk" | "check.answerProblem" | "check.answerNa" | "check.answerTodo" }[] = [
+const ANSWERS: { value: CheckStatus; label: "check.answerOk" | "check.answerWarning" | "check.answerProblem" | "check.answerNa" | "check.answerTodo" }[] = [
     { value: "ok", label: "check.answerOk" },
+    { value: "warning", label: "check.answerWarning" },
     { value: "problem", label: "check.answerProblem" },
     { value: "not_applicable", label: "check.answerNa" },
     { value: "todo", label: "check.answerTodo" },
@@ -97,6 +100,7 @@ interface AnswerFormProps {
 
 function AnswerForm({ landFileId, check, saved, children }: AnswerFormProps) {
     const { store } = useApp();
+    const { warning } = localized(check);
     const [status, setStatus] = useState<CheckStatus>(saved?.status ?? "todo");
     const [note, setNote] = useState(saved?.note ?? "");
     const [reason, setReason] = useState(saved?.reason ?? "");
@@ -129,7 +133,7 @@ function AnswerForm({ landFileId, check, saved, children }: AnswerFormProps) {
                 <Choices
                     value={status}
                     onChange={(next) => setStatus(next)}
-                    options={ANSWERS.map(({ value, label }) => ({ value, label: t(label), icon: statusLook[value].icon, iconColor: statusLook[value].color }))}
+                    options={ANSWERS.filter(({ value }) => value !== "warning" || warning).map(({ value, label }) => ({ value, label: t(label), help: value === "warning" ? warning?.when : undefined, icon: statusLook[value].icon, iconColor: statusLook[value].color }))}
                 />
             </Section>
             {status === "not_applicable" ? (

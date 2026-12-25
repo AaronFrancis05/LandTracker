@@ -1,6 +1,7 @@
 export const TENURES = ["mailo", "freehold", "leasehold", "customary", "unsure"] as const;
 export const INTERESTS = ["title", "kibanja", "lease", "customary", "unsure"] as const;
-export const STATUSES = ["todo", "ok", "problem", "not_applicable"] as const;
+/** "warning" is a smaller problem that should not stop a buyer. Only checks with a warning text offer it. */
+export const STATUSES = ["todo", "ok", "warning", "problem", "not_applicable"] as const;
 
 export type Tenure = (typeof TENURES)[number];
 export type Interest = (typeof INTERESTS)[number];
@@ -31,4 +32,4 @@ export interface LandType {
 export type FileResult =
     | { kind: "stop"; problems: string[] }
     | { kind: "not_ready"; left: string[]; typeSettled: boolean }
-    | { kind: "complete" };
+    | { kind: "complete"; warnings: string[] };

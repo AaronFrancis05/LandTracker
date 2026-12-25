@@ -1,10 +1,32 @@
 import { sources } from "../sources.ts";
 import type { CheckContent } from "../types.ts";
 
-const draft = { version: 1, reviewedBy: null, reviewedOn: null } as const;
+const draft = { version: 2, reviewedBy: null, reviewedOn: null } as const;
 
 /** Checks for every type of land. */
 export const allChecks: CheckContent[] = [
+    {
+        ...draft,
+        version: 1,
+        id: "buyer_citizenship",
+        appliesTo: ["all"],
+        critical: true,
+        seller: false,
+        basis: "law",
+        sources: [sources.landAct, sources.constitution237],
+        en: {
+            question: "Are you a citizen of Uganda?",
+            why: "If you are not, you cannot own mailo or freehold land. You can only take a lease, for up to 99 years (Land Act, Cap 236, section 41).",
+            howTo: [
+                "If you are a citizen, choose Checked OK. Your answer is enough: do not add your ID or passport.",
+                "If you have taken another citizenship, ask an advocate if you are still a citizen of Uganda.",
+                "If a company is buying, ask an advocate if it counts as a non-citizen. This depends on who controls it.",
+                "If you are buying for someone else, answer for the person who will own the land.",
+            ],
+            whoToSee: "An advocate, if you are not sure.",
+            ifProblem: "Do not pay. Ask an advocate about a lease first.",
+        },
+    },
     {
         ...draft,
         id: "seller_identity",
@@ -20,6 +42,7 @@ export const allChecks: CheckContent[] = [
                 "Ask to see the original ID, not a photo of it.",
                 "Compare the name with the land documents, letter by letter.",
                 "Compare the photo with the person in front of you.",
+                "If a company is selling, ask for its registration documents and the ID of the person signing for it.",
                 "Do not upload a photo of the ID here. Just record that you saw it.",
             ],
             whoToSee: "The seller, in person. An advocate can help you compare the documents.",
@@ -32,16 +55,17 @@ export const allChecks: CheckContent[] = [
         appliesTo: ["all"],
         critical: true,
         seller: true,
-        basis: "practice",
-        sources: [],
+        basis: "law",
+        sources: [sources.successionAct, sources.titlesAct],
         en: {
             question: "Does the seller have the right to sell?",
             why: "A relative, agent or company may offer land they have no authority to sell. If the owner has died, only someone with legal authority over the estate can sell.",
             howTo: [
                 "Ask: is this your own land, or are you selling for someone else?",
                 "If it is for someone else, ask to see the document that gives them the authority.",
-                "If the owner has died, ask for the court document that gives authority over the estate.",
-                "If the seller owns the land personally, mark this as OK and say so in the note.",
+                "If someone is selling for the owner, ask for a registered power of attorney.",
+                "If the owner has died, ask for the probate or letters of administration. Also ask for written consent from the surviving spouse and all children and other direct descendants. A guardian or the court consents for a child.",
+                "If more than one person owns the land, or more than one administrator was appointed, all of them must sign.",
             ],
             whoToSee: "An advocate, to read the authority document.",
             ifProblem: "Do not pay. Deal only with the owner, or with a person whose authority an advocate has checked.",
@@ -54,14 +78,14 @@ export const allChecks: CheckContent[] = [
         critical: true,
         seller: true,
         basis: "law",
-        sources: [sources.landAct, sources.familyLandCase],
+        sources: [sources.landAct, sources.landRegulations, sources.familyLandCase],
         en: {
             question: "If a family lives on this land or lives from it, has the spouse agreed in writing?",
-            why: "The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid.",
+            why: "The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid. This is so even if you did not know the seller was married.",
             howTo: [
                 "Ask if the seller is married and if the family lives on or farms this land.",
                 "Meet the spouse yourself. Do not rely on a phone call.",
-                "Get the consent in writing, signed by the spouse, and add a photo of it.",
+                "Get the consent in writing on Form 41, signed by every spouse and a witness, before you sign or pay. Add a photo of it.",
                 "If this is not family land, choose Not applicable and write the reason.",
             ],
             whoToSee: "The spouse, and an advocate to prepare the written consent.",
@@ -75,14 +99,15 @@ export const allChecks: CheckContent[] = [
         critical: true,
         seller: true,
         basis: "law",
-        sources: [sources.landAct, sources.searchLimits],
+        sources: [sources.landAct, sources.titlesAct],
         en: {
             question: "Do you know everyone who lives, farms or has buried family on this land?",
-            why: "The Land Act protects some people who occupy land they do not own. A search letter does not show them.",
+            why: "The Land Act protects some people who occupy land they do not own. A search letter does not show them. If you buy, you must respect their rights.",
             howTo: [
                 "Walk the whole plot. Look for houses, gardens, animals and graves.",
                 "Ask each person who they are, how long they have been there and who allowed them.",
                 "Add each one under People.",
+                "If tenants live on titled land, ask for proof that the owner offered it to them first.",
                 "If nobody uses the land, write that in the note and add photos.",
             ],
             whoToSee: "The people on the land, the neighbours and the LC1 chairperson.",
@@ -102,6 +127,7 @@ export const allChecks: CheckContent[] = [
             why: "Some people are shown one plot and sold another. A visit shows what no document can.",
             howTo: [
                 "Go in daylight and take someone with you. Carry no cash.",
+                "Check that a vehicle can reach the plot from a public road.",
                 "Take photos in the app from each corner, and of the road.",
                 "Save the location while you are standing on the land.",
                 "If you live abroad, send someone who is not connected to the seller.",
@@ -117,18 +143,22 @@ export const allChecks: CheckContent[] = [
         critical: true,
         seller: false,
         basis: "practice",
-        sources: [],
+        sources: [sources.lc1Notice],
         en: {
             question: "Have the neighbours and the LC1 confirmed the boundaries, and said whether there is a dispute?",
             why: "Neighbours usually know who owns the land, where it ends and who has argued about it.",
             howTo: [
                 "Speak to the neighbours on every side, without the seller if you can.",
                 "Ask who owns the land, where it ends and if anyone else claims it.",
-                "Ask the LC1 chairperson the same questions.",
+                "Check that the LC1 chairperson is the one now in office, and ask the same questions. An LC1 letter is not proof of ownership.",
                 "Record their names under People.",
             ],
             whoToSee: "The neighbours on every side and the LC1 chairperson.",
             ifProblem: "Do not pay until the disagreement is settled in writing.",
+            warning: {
+                when: "A neighbour or the LC1 could not be reached, and nobody has reported a dispute.",
+                then: "Try again before you pay. The person you could not reach may know about a dispute.",
+            },
         },
     },
     {
@@ -138,7 +168,7 @@ export const allChecks: CheckContent[] = [
         critical: true,
         seller: false,
         basis: "practice",
-        sources: [sources.ugnlisPortal],
+        sources: [sources.titlesAct, sources.disputesCircular],
         en: {
             question: "Have you asked about court cases, clan disputes and caveats?",
             why: "A dispute can follow the land to the new owner.",
@@ -148,7 +178,7 @@ export const allChecks: CheckContent[] = [
                 "Ask an advocate to check for court cases about the land.",
             ],
             whoToSee: "The LC1 chairperson, clan elders and an advocate.",
-            ifProblem: "Do not pay. Ask an advocate what the dispute means for you.",
+            ifProblem: "Do not pay. Ask an advocate what the dispute means for you. Do not send a surveyor to disputed land until your advocate says it is allowed.",
         },
     },
     {
@@ -157,11 +187,11 @@ export const allChecks: CheckContent[] = [
         appliesTo: ["all"],
         critical: true,
         seller: false,
-        basis: "practice",
-        sources: [],
+        basis: "law",
+        sources: [sources.landAct, sources.environmentAct, sources.roadsAct],
         en: {
-            question: "Is the land outside wetlands, forest reserves and road reserves?",
-            why: "You may not be able to build on protected land, and you could lose what you build.",
+            question: "Is the land outside wetlands, riverbanks, lakeshores, forest reserves, national parks and road reserves?",
+            why: "You may not be able to build on protected land, and you could lose what you build. Having a title does not make it legal to build there.",
             howTo: [
                 "Look for water, papyrus, forest and road markers.",
                 "Ask the district for the environment officer and the physical planner, and ask them about this place.",
@@ -177,11 +207,11 @@ export const allChecks: CheckContent[] = [
         appliesTo: ["all"],
         critical: true,
         seller: true,
-        basis: "law",
-        sources: [sources.circular2026],
+        basis: "disputed",
+        sources: [sources.circular2026, sources.planningAct, sources.plotSizeDispute],
         en: {
             question: "If the plot is for a home or a business, is it at least 450 square metres?",
-            why: "A 2026 government circular reported a minimum of 450 square metres for residential and commercial plots. A smaller plot may not get its own title.",
+            why: "In December 2026 the Ministry of Lands said no new home or business plot may be smaller than 450 square metres (about 50 by 100 feet, or 11 decimals). A smaller new plot may not get its own title. Older plots with lawful permission are still valid.",
             howTo: [
                 "Look for the size on the title, the survey or the agreement.",
                 "One acre is about 4,047 square metres. One decimal is about 40 square metres.",
@@ -189,6 +219,10 @@ export const allChecks: CheckContent[] = [
             ],
             whoToSee: "A registered surveyor, or the physical planner at the district.",
             ifProblem: "Do not pay until the physical planner confirms in writing what is allowed.",
+            warning: {
+                when: "The plot is smaller, but it already has its own title or lawful permission.",
+                then: "Ask the physical planner to confirm in writing that the title or permission still counts.",
+            },
         },
     },
     {
@@ -198,13 +232,14 @@ export const allChecks: CheckContent[] = [
         critical: true,
         seller: true,
         basis: "law",
-        sources: [sources.circular2026],
+        sources: [sources.planningAct, sources.circular2026],
         en: {
             question: "If the plot was cut from a larger one, did the planning committee give permission?",
-            why: "The same 2026 circular reported that dividing land needs planning permission. Without it, you may not get a title for your part.",
+            why: "The Physical Planning Act says land may not be divided without permission. If it was, the sale can be void and you may not get a title.",
             howTo: [
                 "Ask if this plot was part of a larger piece of land.",
                 "Ask to see the planning committee's permission, and add a photo of it.",
+                "Ask for the approved plan as well as the permission. Check that your plot and its road are on it.",
                 "If the land was never divided, choose Not applicable and write the reason.",
             ],
             whoToSee: "The physical planning committee at the district or municipality.",
@@ -217,13 +252,14 @@ export const allChecks: CheckContent[] = [
         appliesTo: ["all"],
         critical: true,
         seller: false,
-        basis: "practice",
-        sources: [],
+        basis: "law",
+        sources: [sources.contractsAct, sources.advocatesAct, sources.titlesAct],
         en: {
             question: "Has an advocate prepared or reviewed the sale agreement, with witnesses?",
-            why: "The agreement is your main proof if something goes wrong.",
+            why: "The agreement is your main proof if something goes wrong. The agreement does not make you the owner of titled land. The transfer must also be registered.",
             howTo: [
                 "Choose your own advocate, not the seller's.",
+                "Do not pay a broker to write the agreement. Only an advocate may do this for a fee.",
                 "Check that the agreement describes the land, the price and what happens if the sale fails.",
                 "Sign with witnesses from both sides, and keep an original copy.",
                 "Pay in a way that leaves a record.",

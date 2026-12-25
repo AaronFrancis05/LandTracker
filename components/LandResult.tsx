@@ -5,21 +5,23 @@ import { PlotBoundary } from "@/components/PlotBoundary";
 import { Icon, statusLook, type Color, type IconName } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
-import { resultText, type FileSummary } from "@/lib/landFile";
+import { resultText, type FileSummary, type ResultLook } from "@/lib/landFile";
 
-const look: Record<FileSummary["result"]["kind"], { icon: IconName; color: Color; band: string; text: string }> = {
+const look: Record<ResultLook, { icon: IconName; color: Color; band: string; text: string }> = {
     stop: { icon: "hand-left", color: "onPrimary", band: "bg-destructive", text: "text-on-primary" },
     not_ready: { icon: "hourglass", color: "warning", band: "bg-warning-soft", text: "text-warning" },
+    careful: { icon: "alert-circle", color: "warning", band: "bg-warning-soft", text: "text-warning" },
     complete: { icon: "checkmark-done-circle", color: "success", band: "bg-success-soft", text: "text-success" },
 };
 
 /** The plain result at the top of a land file: what it means, then how far along it is. */
 export function LandResult({ summary }: { summary: FileSummary }) {
     const { result, counts, lines } = summary;
-    const style = look[result.kind];
     const text = resultText(result);
+    const style = look[text.look];
     const rows: { status: DisplayStatus; label: TextKey; value: number }[] = [
         { status: "problem", label: "result.countProblem", value: counts.problem },
+        { status: "warning", label: "result.countWarning", value: counts.warning },
         { status: "todo", label: "result.countTodo", value: counts.todo },
         { status: "no_proof", label: "result.countNoProof", value: counts.noProof },
         { status: "ok", label: "result.countOk", value: counts.ok },

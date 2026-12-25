@@ -1,4 +1,4 @@
-# LandTracker design
+# Ttaka design
 
 Calm and official, easy for anyone, readable outside in the sun on a low-cost phone.
 

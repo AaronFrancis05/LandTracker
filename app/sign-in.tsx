@@ -2,7 +2,9 @@ import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { Body, Button, ErrorState, Notice, Screen, TextField } from "@/components/ui";
+import { consent } from "@/content/consent";
 import { t } from "@/i18n";
+import { isVisible } from "@/lib/content";
 import { useApp } from "@/lib/session/AppProvider";
 import { isBackendConfigured, supabase } from "@/lib/supabase";
 import { useAction } from "@/lib/useAction";
@@ -36,6 +38,14 @@ export default function SignIn() {
     }, [wait]);
 
     if (user) return <Redirect href="/" />;
+    // We may not ask for an email before we can say how it will be used.
+    if (!isVisible(consent)) {
+        return (
+            <Screen back title={t("signIn.title")}>
+                <Notice icon="time-outline">{t("consent.hidden")}</Notice>
+            </Screen>
+        );
+    }
 
     const address = email.trim().toLowerCase();
     const send = (again: boolean) => {

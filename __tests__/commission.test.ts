@@ -30,7 +30,7 @@ it.each<[string, Partial<DealFacts>, string]>([
     expect(decide(change)).toEqual({ status: "not_due", reason, amountUgx: 0 });
 });
 
-it.each(["stop", "not_ready"] as const)("LandTracker keeps nothing when the buyer's checks say %s", (buyerResult) => {
+it.each(["stop", "not_ready"] as const)("Ttaka keeps nothing when the buyer's checks say %s", (buyerResult) => {
     expect(decide({ buyerResult })).toEqual({ status: "sent_to_fund", reason: "checks_not_complete", amountUgx: 960_000 });
 });
 

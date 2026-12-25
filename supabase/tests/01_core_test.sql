@@ -50,6 +50,7 @@ select pg_temp.check_that((select status = 'ok' and version = 1 from public.chec
 select pg_temp.check_that(exists (select 1 from public.events where action = 'check_conflict' and detail ->> 'note' = 'phone 2'), 'the second answer is kept in the history');
 select pg_temp.check_that((public.save_check('10000000-0000-0000-0000-000000000001', 'occupants', 'ok', 'phone 1', null, 'A', '2026-12-01', 1, 0) ->> 'conflict') = 'false', 'sending the same answer twice is not a conflict');
 select pg_temp.check_that((public.save_check('10000000-0000-0000-0000-000000000001', 'occupants', 'problem', 'phone 2', null, 'A', '2026-12-01', 1, 1) ->> 'conflict') = 'false', 'choosing the second answer works');
+select pg_temp.check_that(pg_temp.blocked($q$select public.save_check('10000000-0000-0000-0000-000000000001', 'plot_size', 'maybe', null, null, null, null, 1, 0)$q$), 'an unknown answer is refused');
 select pg_temp.check_that(pg_temp.blocked($q$select public.save_check('10000000-0000-0000-0000-000000000001', 'plot_size', 'not_applicable', null, ' ', null, null, 1, 0)$q$), 'not applicable needs a reason');
 
 -- History cannot be written, changed or removed, even by its owner.

@@ -54,7 +54,7 @@ export function commissionFor(deal: DealFacts): CommissionDecision {
     if (deal.stage !== "completed" || deal.salePriceUgx === null) return nothing("not_finished");
     if (!deal.hasCompletionProof) return nothing("no_completion_proof");
     if (deal.openSeriousReport) return nothing("open_report");
-    // The same amount is charged, but LandTracker does not keep it. Skipping checks must never be cheaper.
+    // The same amount is charged, but Ttaka does not keep it. Skipping checks must never be cheaper.
     if (deal.buyerResult !== "complete") return { status: "sent_to_fund", reason: "checks_not_complete", amountUgx };
     return { status: "due", reason: "all_conditions_met", amountUgx };
 }

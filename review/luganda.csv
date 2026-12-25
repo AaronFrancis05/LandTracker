@@ -1,820 +1,885 @@
-﻿Name (do not change),English,Luganda
-"app.name","LandTracker",
-"app.tagline","Check land before you pay",
-"app.promise","See what has been checked, what has not, and who else has a claim, before any money moves.",
-"app.notGuarantee","This is not a guarantee of ownership. Ask an advocate before you pay.",
-"app.notConfigured","This copy of the app is not connected to LandTracker online. You can look around, but not sign in.",
-"tab.land","My land",
-"tab.learn","Learn",
-"tab.settings","Settings",
-"common.back","Back",
-"common.next","Next",
-"common.save","Save",
-"common.cancel","Cancel",
-"common.delete","Delete",
-"common.tryAgain","Try again",
-"common.optional","optional",
-"common.close","Close",
-"common.loading","Loading...",
-"common.errorTitle","Something went wrong",
-"common.errorBody","Your work on this phone is safe. Please try again.",
-"common.notFound","We could not find this.",
-"common.offline","You need internet for this. Please connect and try again.",
-"common.dateHint","Day/month/year, for example 24/12/2026",
-"common.dateWrong","Write a real date, like 24/12/2026",
-"common.dateFuture","This date is in the future",
-"month.jan","Jan",
-"month.feb","Feb",
-"month.mar","Mar",
-"month.apr","Apr",
-"month.may","May",
-"month.jun","Jun",
-"month.jul","Jul",
-"month.aug","Aug",
-"month.sep","Sep",
-"month.oct","Oct",
-"month.nov","Nov",
-"month.dec","Dec",
-"sync.saving","Saving online...",
-"sync.waiting","Saved on this phone. {count} waiting to go online.",
-"sync.failed","{count} changes could not be saved online.",
-"sync.done","Saved online",
-"signIn.title","Sign in to save",
-"signIn.subtitle","We send a code to your email. There is no password to remember.",
-"signIn.email","Your email",
-"signIn.emailWrong","Write a full email address, like name@example.com",
-"signIn.send","Send me a code",
-"signIn.codeTitle","Enter the code",
-"signIn.codeSubtitle","We sent a code to {email}. It can take a minute. Look in spam too.",
-"signIn.code","Code from the email",
-"signIn.codeLength","The code has {min} or more numbers",
-"signIn.verify","Sign in",
-"signIn.resend","Send a new code",
-"signIn.resendIn","You can ask for a new code in {seconds} seconds",
-"signIn.resent","We sent a new code. Use the newest one.",
-"signIn.wrongCode","That code is wrong or has expired. Check it, or ask for a new one.",
-"signIn.tooMany","Too many tries. Please wait a few minutes.",
-"signIn.failed","We could not send the code. Please try again.",
-"consent.title","Before you start",
-"consent.agree","I agree",
-"consent.decline","I do not agree",
-"consent.draft","Draft text. An advocate has not reviewed it yet.",
-"land.title","My land",
-"land.start","Start a land check",
-"land.how","How it works",
-"land.how1","Tell us what is being sold and where.",
-"land.how2","Do each check. We say how, and who to see.",
-"land.how3","Pay only when every check is done and an advocate agrees.",
-"land.emptyTitle","No land files yet",
-"land.emptyBody","Start one for each piece of land you are thinking of buying.",
-"land.sample","See a sample land file",
-"land.signIn","Sign in",
-"file.landUnknown","We do not know yet what is being sold",
-"file.onLand","{interest}, on {tenure} land",
-"file.step","Step {step} of {total}",
-"file.more","More about this land",
-"file.new","New land file",
-"file.edit","Edit details",
-"file.what","What is the seller selling?",
-"file.whatHelp","If you are not sure, that is fine. You can change this later.",
-"file.tenure","What type of land is it?",
-"file.where","Where is the land?",
-"file.who","Who is selling?",
-"file.whoHelp","Only the name you were given. You can add more people later.",
-"file.titleLabel","A name for this land",
-"file.titleExample","For example: Plot at Seeta",
-"file.titleNeeded","Give this land a name",
-"file.district","District",
-"file.county","County",
-"file.subcounty","Sub-county",
-"file.parish","Parish",
-"file.village","Village",
-"file.numbers","Title details",
-"file.numbersHelp","Copy these from the title if there is one. Leave empty what you do not know.",
-"file.block","Block",
-"file.plot","Plot",
-"file.volume","Volume",
-"file.folio","Folio",
-"file.size","Size in square metres",
-"file.sizeWrong","Write a number, like 450",
-"file.sizeHelp","One decimal is about 40 square metres. One acre is about 4,047.",
-"file.sellerName","Seller's name",
-"file.sellerPhone","Seller's phone",
-"file.create","Create land file",
-"file.location","Location",
-"file.locationSave","I am at the land: save this location",
-"file.locationReplace","Save my location again",
-"file.locationOpen","Open in maps",
-"file.locationSketch","This is a phone location, not a survey. It can be wrong by many metres.",
-"file.locationDenied","LandTracker cannot see your location. Allow it in your phone's settings.",
-"file.locationFailed","We could not find your location. Go outside and try again.",
-"file.noLocation","No location saved yet.",
-"file.unsureTitle","First, find out what is being sold",
-"file.unsureBody","The checks depend on it. This file cannot be complete until it is settled.",
-"file.unsureLink","Help me find out",
-"file.delete","Delete this land file",
-"file.deleteConfirm","Delete this land file with its photos and history? You cannot undo this.",
-"file.draftNote","Draft guidance. An advocate has not reviewed it yet.",
-"file.hiddenNote","An advocate is still reviewing {count} checks. They count as not done.",
-"interest.title","Land with a title",
-"interest.titleHelp","The seller's name is on the title",
-"interest.kibanja","Kibanja",
-"interest.kibanjaHelp","The seller lives on land that someone else holds the title to",
-"interest.lease","Lease",
-"interest.leaseHelp","The seller holds the land for a number of years",
-"interest.customary","Customary land",
-"interest.customaryHelp","Family or clan land, often without a title",
-"interest.unsure","I am not sure",
-"interest.unsureHelp","We will help you find out",
-"tenure.mailo","Mailo",
-"tenure.freehold","Freehold",
-"tenure.leasehold","Leasehold",
-"tenure.customary","Customary",
-"tenure.unsure","I am not sure",
-"result.stop","Stop: problem found",
-"result.stopBody","Do not pay until this is solved.",
-"result.notReady","Not ready: {count} checks left",
-"result.notReadyOne","Not ready: 1 check left",
-"result.notReadyType","Not ready: find out what is being sold",
-"result.notReadyBody","Do not pay until every check is done.",
-"result.complete","Checks complete",
-"result.next","Do this next",
-"result.solve","Solve this first",
-"result.progress","{done} of {total}",
-"result.progressDone","done",
-"result.countOk","Checked OK",
-"result.countNoProof","Told to us, no proof",
-"result.countProblem","Problem",
-"result.countTodo","Not checked yet",
-"status.todo","Not checked yet",
-"status.ok","Checked OK",
-"status.no_proof","Told to us, no proof",
-"status.problem","Problem",
-"status.not_applicable","Does not apply",
-"group.problem","Problems",
-"group.todo","To do",
-"group.done","Done",
-"check.seller_identity","Seller's ID",
-"check.authority_to_sell","Right to sell",
-"check.family_consent","Spouse's written consent",
-"check.occupants","People on the land",
-"check.site_visit","Visit to the land",
-"check.neighbours","Neighbours and LC1",
-"check.disputes","Disputes",
-"check.protected_land","Wetland, forest or road reserve",
-"check.plot_size","Plot size",
-"check.subdivision","Permission to divide",
-"check.registry_search","Official search letter",
-"check.title_match","Title matches the letter",
-"check.encumbrances","Mortgages and caveats",
-"check.boundary_survey","Boundary survey",
-"check.lease_terms","Lease terms",
-"check.landlord_consent","Landlord's written consent",
-"check.ground_rent","Ground rent (busuulu)",
-"check.clan_consent","Family and clan agreement",
-"check.customary_certificate","Customary certificate (CCO)",
-"check.written_agreement","Written agreement",
-"check.addedOn","Added {date}",
-"check.why","Why it matters",
-"check.how","How to do it",
-"check.whoToSee","Who to see",
-"check.sources","Where this comes from",
-"check.answer","Your answer",
-"check.answerOk","Checked OK",
-"check.answerProblem","There is a problem",
-"check.answerNa","It does not apply here",
-"check.answerTodo","Not checked yet",
-"check.reason","Why does it not apply?",
-"check.reasonNeeded","Write a reason. Without one it counts as not done.",
-"check.note","Notes",
-"check.by","Who checked this?",
-"check.on","When?",
-"check.proof","Proof",
-"check.proofHelp","Without a photo or document, this shows as ""Told to us, no proof"".",
-"check.takePhoto","Take a photo",
-"check.choosePhoto","Choose a photo",
-"check.choosePdf","Choose a PDF",
-"check.issuedOn","Date on the search letter",
-"check.letterOld","This letter is {days} days old. Get a new one before you pay.",
-"check.letterDate","Letter dated {date}",
-"check.letterNoDate","Add the date on the letter",
-"check.openPdf","Open the PDF",
-"check.removeProof","Remove this proof?",
-"check.cameraDenied","LandTracker cannot use the camera. Allow it in your phone's settings.",
-"check.tooBig","This file is larger than 15 MB. Choose a smaller one.",
-"check.wrongType","Use a photo (JPG, PNG, WebP or HEIC) or a PDF.",
-"check.notReviewed","An advocate is still reviewing this check. It is not available yet, and it counts as not done.",
-"check.changed","The rules for this check have changed since you answered. Please check again.",
-"check.conflictTitle","Two different answers",
-"check.conflictBody","This check was also changed on another phone. Both are kept in the history. Which is right?",
-"check.conflictMine","This phone",
-"check.conflictTheirs","Other phone",
-"check.keepThis","Keep this one",
-"check.guide","How to get a search letter",
-"check.idWarning","Do not add a photo of anyone's ID here.",
-"people.title","People",
-"people.add","Add a person",
-"people.name","Name",
-"people.nameNeeded","Write a name",
-"people.phone","Phone",
-"people.note","Notes",
-"people.relation","Who are they?",
-"people.none","No people recorded yet.",
-"people.privacy","Record only what you need. These people have not signed up to LandTracker.",
-"people.remove","Remove {name}?",
-"relation.seller","Seller",
-"relation.spouse","Spouse",
-"relation.landlord","Registered owner",
-"relation.occupant","Lives or farms here",
-"relation.neighbour","Neighbour",
-"relation.lc1","LC1",
-"relation.witness","Witness",
-"relation.other","Other",
-"history.title","History",
-"history.none","Nothing here yet.",
-"history.help","This list is written by the server. Nobody can change it.",
-"event.file_created","Land file created",
-"event.file_changed","Details changed",
-"event.check_saved","{check}: {status}",
-"event.check_removed","{check}: answer removed",
-"event.check_conflict","{check}: a second answer from another phone ({status})",
-"event.document_added","Proof added",
-"event.document_changed","Proof changed",
-"event.document_removed","Proof removed",
-"event.person_added","Person added",
-"event.person_changed","Person changed",
-"event.person_removed","Person removed",
-"event.report_shared","Report shared",
-"event.report_cancelled","Report sharing cancelled",
-"event.other","Change",
-"report.rowHelp","Share what you have checked",
-"report.title","Land check report",
-"report.make","Report",
-"report.intro","Share a copy of this file as it is now. Later changes are not included.",
-"report.days","How long should the link work?",
-"report.dayCount","{count} days",
-"report.includePin","Include the exact location",
-"report.includePhones","Include phone numbers",
-"report.create","Create link",
-"report.shareLink","Share link",
-"report.sharePdf","Share as PDF",
-"report.linkOnce","Share the link now. For safety, we cannot show it again.",
-"report.noHosting","Links are not available yet. Share the PDF instead.",
-"report.syncFirst","Some changes are not online yet, so they would be missing. Connect to the internet and try again.",
-"report.existing","Links you have made",
-"report.active","Works until {date}",
-"report.expired","Ended {date}",
-"report.cancelled","Cancelled",
-"report.cancel","Cancel link",
-"report.cancelConfirm","Cancel this link? Anyone who opens it will see nothing.",
-"report.madeOn","Made on {date}",
-"report.pdfNote","A PDF cannot be cancelled after you send it.",
-"report.unavailable","This report is not available",
-"report.unavailableBody","The link is wrong, has ended or was cancelled.",
-"report.message","My land check for {title}: {link}",
-"report.checkedBy","Checked by {name}",
-"report.checkedOn","on {date}",
-"report.land","The land",
-"report.sold","What is being sold",
-"report.tenure","Type of land",
-"report.place","Place",
-"report.numbers","Title details",
-"report.size","Size",
-"report.pin","Phone location (a sketch, not a survey)",
-"report.sectionProblem","Problems",
-"report.sectionTodo","Not checked yet",
-"report.sectionTold","Told to us, no proof",
-"report.sectionOk","Checked, with proof",
-"report.sectionNa","Does not apply",
-"report.people","People recorded",
-"report.who","The answers were given by the person who made this file. LandTracker did not check them.",
-"report.proofCount","{count} photos or documents",
-"report.proofOne","1 photo or document",
-"learn.title","Learn",
-"learn.none","The guides are still being reviewed by an advocate.",
-"learn.sources","Sources",
-"learn.reviewed","Reviewed by {name} on {date}",
-"growth.title","Growth Map",
-"growth.row","Where building has been growing",
-"growth.intro","Where building has been growing, and may continue.",
-"growth.old","This is an old map. It uses building maps up to {from} and looks ahead only to {to}. We have not found newer ones.",
-"growth.ahead","It looks ahead to {to}.",
-"growth.passed","That day has passed.",
-"growth.until","Building maps up to {from}",
-"growth.resident","Land here may be rising in value. Get advice before you sell.",
-"growth.none","There is no Growth Map yet.",
-"growth.mapLabel","Map of building growth",
-"growth.areaMap","Map of the area around {area}",
-"growth.high","High growth",
-"growth.medium","Medium growth",
-"growth.low","Low growth",
-"growth.unknown","Not enough data",
-"growth.highSays","Building has been growing here and may continue.",
-"growth.mediumSays","Building has been growing here and may continue, but more slowly than in the high areas.",
-"growth.lowSays","Little new building is expected here. This says nothing about how good the land is.",
-"growth.unknownSays","We cannot say anything about growth here. This does not mean low growth.",
-"growth.mapHelp","Press an area to see the reasons. Darker means more growth. The same map is shown to everyone.",
-"growth.search","Town, village or district",
-"growth.noArea","No area with this name",
-"growth.noAreaBody","Try a bigger town nearby. The map covers Kampala, Wakiso and Mukono.",
-"growth.more","Show more areas",
-"growth.why","Why",
-"growth.sure","How sure we are",
-"growth.check","Check the land before you buy",
-"growth.notPlot","This is a whole area of about 4 square kilometres. It says nothing about any plot, its owner or its price.",
-"growth.wetland","Part of this area is wetland on the map. Check this before you plan to build.",
-"growth.forest","Part of this area is forest reserve on the map. Check this before you plan to build.",
-"growth.protected","Part of this area is protected on the map. Check this before you plan to build.",
-"growth.steep","Much of this area is steep.",
-"growth.how","How this map is made",
-"growth.source","See the building maps",
-"growth.howData","Satellite pictures show which land is covered by buildings each year. The rule is simple: where buildings grew most in the last two years, they may go on growing. We never use land files.",
-"growth.howTest","We tested the rule on the past, from 2021 to 2023. Of the areas it called high, about 2 in 3 really were among the fastest. We also trained a computer model. It was only a little better, so we do not use it.",
-"growth.howLimits","It can be wrong. It does not know about new plans, laws or projects. Large farm buildings can look like houses.",
-"growth.credits","Building maps: Google Open Buildings 2.5D Temporal, CC BY 4.0. Place names, wetlands and reserves: © OpenStreetMap contributors, ODbL. District borders: Overture Maps, ODbL. Slope: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
-"growth.built","{percent}% covered by buildings on {date}",
-"growthReason.growing_here","New buildings appeared faster here than in most areas",
-"growthReason.growing_slowly","New buildings appeared here, more slowly than in the fastest areas",
-"growthReason.little_growth","Few new buildings appeared here",
-"growthSure.high","Quite sure",
-"growthSure.medium","Partly sure",
-"growthSure.low","Not very sure",
-"growthSure.highWhy","In the test on the past, areas like this were usually right.",
-"growthSure.mediumWhy","In the test on the past, areas like this were often right, but not always.",
-"growthSure.lowWhy","In the test on the past, areas like this were often wrong.",
-"settings.title","Settings",
-"settings.account","Account",
-"settings.language","Language",
-"settings.signedInAs","Signed in as {email}",
-"settings.signOut","Sign out",
-"settings.signOutConfirm","Sign out and remove your land files from this phone? They stay saved online.",
-"settings.signOutUnsaved","{count} changes are not saved online yet. If you sign out now, you will lose them.",
-"settings.data","Your data",
-"settings.download","Download my data",
-"settings.delete","Delete my account",
-"settings.deleteConfirm","Delete your account, land files, photos and reports? You cannot undo this.",
-"settings.withdraw","Withdraw consent",
-"settings.withdrawConfirm","If you withdraw, you cannot use your land files until you agree again. To remove your data, delete your account.",
-"settings.privacy","How we use your information",
-"settings.retry","Try to save again",
-"sample.title","Sample: Plot at Seeta, Mukono",
-"sample.note","This is an example. It is not a real plot.",
-"tab.find","Find land",
-"tab.messages","Messages",
-"purpose.home","Home",
-"purpose.farm","Farm",
-"purpose.business","Business",
-"purpose.industry","Industry",
-"listingStatus.draft","Not sent yet",
-"listingStatus.in_review","Being reviewed",
-"listingStatus.live","Published",
-"listingStatus.paused","Paused",
-"listingStatus.under_offer","Under offer",
-"listingStatus.sold","Sold",
-"listingStatus.expired","Ended",
-"listingStatus.removed","Removed",
-"find.title","Find land",
-"find.area","Area or district",
-"find.search","Search",
-"find.filters","More choices",
-"find.any","Any",
-"find.minPrice","Lowest price (UGX)",
-"find.maxPrice","Highest price (UGX)",
-"find.minSize","Smallest size (square metres)",
-"find.maxSize","Largest size (square metres)",
-"find.purpose","What for?",
-"find.list","List",
-"find.map","Map",
-"find.more","Show more",
-"find.emptyTitle","No land found",
-"find.emptyBody","Try a larger area or fewer choices.",
-"find.mapNote","Squares show the general area, about 1 km wide. The exact place is shown after the seller accepts your visit.",
-"find.order","Newest first. Nobody can pay for a better place.",
-"listing.area","{area}, general area",
-"listing.size","{size} m²",
-"listing.photo","Photo {number} of the land",
-"listing.facts","What was checked",
-"listing.idSeen","Seller's ID seen {date}",
-"listing.ourSearch","LandTracker's own search letter, dated {date}",
-"listing.reviewedBy","Reviewed by {name} on {date}",
-"listing.company","Sold by {name}",
-"listing.done","Shown by the seller, with proof",
-"listing.told","Told to us, no proof",
-"listing.open","Not checked yet",
-"listing.na","Does not apply",
-"listing.openHelp","These are yours to check before you pay.",
-"listing.yours","The seller's papers do not replace your own checks. You get your own land file for this plot.",
-"listing.commission","LandTracker earns {rate}% from the seller if this sale completes after the checks. If we find a serious problem, we earn nothing.",
-"listing.ask","Ask the seller",
-"listing.numbers","Show block and plot numbers",
-"listing.numbersHelp","We record who asks for these.",
-"listing.noNumbers","The seller has not given any numbers.",
-"listing.report","Report this land",
-"listing.gone","This land is no longer listed",
-"listing.mine","This is your listing",
-"listing.about","About the land",
-"reportLand.title","Report this land",
-"reportLand.body","Tell us what is wrong. We do not tell the seller who reported it.",
-"reportLand.not_owner","The seller does not own it",
-"reportLand.disputed","There is a dispute",
-"reportLand.scam","It looks like a scam",
-"reportLand.already_sold","It is already sold",
-"reportLand.wrong_details","The details are wrong",
-"reportLand.other","Something else",
-"reportLand.detail","What do you know?",
-"reportLand.send","Send report",
-"reportLand.choose","Choose what is wrong",
-"reportLand.thanks","Thank you. A person will look at your report.",
-"messages.title","Messages",
-"messages.emptyTitle","No messages yet",
-"messages.emptyBody","When you ask a seller about land, the conversation is here.",
-"messages.signIn","Sign in to see your messages",
-"messages.buying","You are asking",
-"messages.selling","Your land",
-"messages.start","No messages yet. Say hello.",
-"messages.write","Write a message",
-"messages.send","Send",
-"messages.you","You",
-"messages.buyer","Buyer",
-"messages.seller","Seller",
-"messages.deposit","Do not pay a deposit before every check is done. If someone rushes you, stop.",
-"messages.phoneHidden","Phone numbers are hidden until you both agree to share them.",
-"messages.sharePhone","Share my phone number",
-"messages.phone","Your phone number",
-"messages.share","Share",
-"messages.stopSharing","Stop sharing",
-"messages.waitingPhone","You shared yours. Their number shows when they share too.",
-"messages.theirPhone","Their phone: {phone}",
-"messages.block","Block this person",
-"messages.blockConfirm","Block this person? You will not be able to message each other.",
-"messages.unblock","Unblock",
-"messages.blocked","You cannot message this person.",
-"messages.see","See the listing",
-"visit.title","Visit",
-"visit.none","Book a time to see the land. The exact place is shown after the seller accepts.",
-"visit.date","Day",
-"visit.time","Time, for example 10:00",
-"visit.timeWrong","Write a time like 10:00",
-"visit.past","Choose a time in the future",
-"visit.propose","Ask for this time",
-"visit.other","Ask for another time",
-"visit.on","{date} at {time}",
-"visit.proposed","Waiting for an answer",
-"visit.accepted","Accepted",
-"visit.declined","Declined",
-"visit.cancelled","Cancelled",
-"visit.accept","Accept",
-"visit.decline","Decline",
-"visit.cancel","Cancel visit",
-"visit.cancelConfirm","Cancel this visit?",
-"visit.acceptWarning","If you accept, the buyer sees the exact place and your papers, but not your ID.",
-"visit.safety","Go in daylight. Take someone with you. Carry no cash.",
-"visit.openPlace","Open the exact place in maps",
-"visit.answerThis","Answer the visit request",
-"deal.tabChecks","My checks",
-"deal.tabSale","Sale",
-"deal.buyerTitle","Your own checks",
-"deal.buyerBody","Make your own land file for this plot. Every check starts at ""Not checked yet"".",
-"deal.makeFile","Start my own checks",
-"deal.openFile","Open my land file",
-"deal.agree","Agree with this buyer",
-"deal.agreeConfirm","Show this land as under offer?",
-"deal.finish","The sale is finished",
-"deal.price","Final price (UGX)",
-"deal.proof","Proof that the sale is finished",
-"deal.proofHelp","The transfer lodged for registration. For a kibanja or customary land, the signed agreement with every consent.",
-"deal.noProof","I have no proof yet",
-"deal.finishConfirm","Mark this land as sold? You cannot undo this.",
-"deal.done","This sale is finished.",
-"deal.after","Keep your land file. Ask your advocate to register the change of owner.",
-"deal.pay","Payment happens outside LandTracker. Use an advocate, and pay only when your own checks are complete.",
-"deal.available","The sale did not happen: show it again",
-"sellerProof.title","From the seller",
-"sellerProof.body","The seller showed this. It does not count as your own check.",
-"sellerProof.none","The seller has not shown anything for this check.",
-"sellerProof.visit","Their papers open after a visit is accepted.",
-"sellerProof.open","Open the seller's paper",
-"sell.row","Sell this land",
-"sell.rowHelp","Publish it after a person has reviewed it",
-"sell.title","Sell this land",
-"sell.intro","Buyers see your checks first. A person reviews every listing before it is published.",
-"sell.price","Price (UGX)",
-"sell.priceWrong","Write a price in numbers",
-"sell.size","Size in square metres",
-"sell.area","Area buyers will see",
-"sell.areaHelp","For example: Seeta, Mukono. Not the exact place.",
-"sell.areaNeeded","Write the area",
-"sell.description","About the land",
-"sell.descriptionHelp","Phone numbers are removed.",
-"sell.who","Who is selling?",
-"sell.me","I am, or my family",
-"sell.company","A company or organisation",
-"sell.companyName","Company name",
-"sell.companyNumber","Registration number",
-"sell.companyHelp","We check the registration, your written authority, and that the company owns the land or may sell it. Add those papers as proof under ""Right to sell"".",
-"sell.companyNeeded","Write the company name and number",
-"sell.saveDetails","Save details",
-"sell.changeWarning","If you change this, a person must review it again.",
-"sell.edit","Change details",
-"sell.photos","Photos of the land",
-"sell.photosHelp","Only photos taken with the phone app during a visit. Take them in the check ""Visit to the land"".",
-"sell.photosTake","Take photos at the land",
-"sell.photosAdd","Show to buyers",
-"sell.photosRemove","Remove",
-"sell.photosShown","Buyers will see this",
-"sell.id","Your ID",
-"sell.idHelp","Only the reviewer can open it. Buyers never see it, and it is not kept in your land file.",
-"sell.idSend","Take a photo of my ID",
-"sell.idChoose","Choose a photo of my ID",
-"sell.idSent","Your ID was sent.",
-"sell.missing","Still needed",
-"sell.missingNone","Everything is ready to send.",
-"sell.needType","Settle what is being sold",
-"sell.needPlace","Save the location at the land",
-"sell.needPhotos","Add a photo taken at the land",
-"sell.needId","Send your ID",
-"sell.needProof","{check}: add proof",
-"sell.needProblem","{check}: solve the problem",
-"sell.terms","Selling terms",
-"sell.agree","I agree to the selling terms",
-"sell.agreeNeeded","Read and agree to the terms first",
-"sell.termsHidden","The selling terms are still being reviewed by an advocate, so listings cannot be sent yet.",
-"sell.commissionOn","You pay LandTracker {rate}% of the sale price when a sale to a buyer you met here completes.",
-"sell.commissionOff","There is no commission at the moment.",
-"sell.submit","Send for review",
-"sell.sent","A person is reviewing your listing. You can see the answer here.",
-"sell.withdraw","Take it down",
-"sell.withdrawConfirm","Take this listing down? Buyers will not see it.",
-"sell.renew","Confirm for 60 more days",
-"sell.until","Published until {date}",
-"sell.view","See it as a buyer",
-"sell.reply","Your reply",
-"sell.replySend","Send reply",
-"sell.reports","Reports about this land",
-"sell.removedBody","This listing was removed: {reason}",
-"pause.problem","Paused because a check now has a problem.",
-"pause.checks_changed","Paused because an answer or proof changed.",
-"pause.land_changed","Paused because the land's details changed. Send it for review again.",
-"pause.report","Paused because of a serious report. A person is looking at it.",
-"pause.seller_check","Paused because the reviewer could not accept the seller's papers.",
-"pause.search_differs","Paused because our own search letter does not match.",
-"sell.returned","The reviewer sent this back: {reason}",
-"review.title","Review listings",
-"review.row","Review listings",
-"review.emptyTitle","Nothing to review",
-"review.missing","Not ready: {count}",
-"review.ready","Ready to decide",
-"review.openReports","{count} open reports",
-"review.land","The land",
-"review.checks","Checks and papers",
-"review.photos","Photos buyers will see",
-"review.metres","Taken {metres} m from the saved place",
-"review.noPlace","Not known where it was taken",
-"review.openPaper","Open paper {number}",
-"review.id","Seller's ID",
-"review.idOpen","Open the ID",
-"review.idNone","No ID sent yet",
-"review.identity","The ID matches the seller",
-"review.registration","Company registration seen",
-"review.contact_authority","Contact's written authority seen",
-"review.owns_or_authorised","Company owns the land or may sell it",
-"review.seen","Seen {date}: OK",
-"review.seenProblem","Seen {date}: problem",
-"review.ok","It is OK",
-"review.notOk","There is a problem",
-"review.search","LandTracker's own search letter",
-"review.searchHelp","Buy it yourself from UgNLIS with LandTracker's account. Never rely on the seller's copy.",
-"review.searchDate","Date on the letter",
-"review.matches","It matches",
-"review.differs","It does not match",
-"review.note","Note",
-"review.decide","Decide",
-"review.stillMissing","Still missing",
-"review.approve","Approve and publish",
-"review.approveConfirm","Publish this listing with your name as reviewer?",
-"review.reject","Send back",
-"review.reason","Reason for the seller",
-"review.reasonNeeded","Write a reason",
-"review.uphold","The report is right",
-"review.dismiss","The report is wrong",
-"review.upholdConfirm","Agree with this report? A serious one removes the listing.",
-"review.nameNeeded","Add your name before you review. Buyers see who reviewed the land.",
-"review.name","Your full name",
-"review.sellerReply","Seller's reply: {reply}",
-"missing.duplicate","Another listing has the same plot or place",
-"missing.identity_not_seen","Seller's ID not accepted yet",
-"missing.organisation","Company not accepted yet",
-"missing.platform_search","Our own search letter is missing or does not match",
-"missing.open_report","A serious report is open",
-"missing.agreement","The seller has not agreed to the terms",
-"consent.0","We store what you add to your land files: details of the land, photos, documents, and the people you record.",
-"consent.1","We use it only to run LandTracker for you. We do not sell it or show it to other users.",
-"consent.2","Your files are private. Someone else can see a report only if you share it, and you can cancel it.",
-"consent.3","The information is stored on servers in Ireland, outside Uganda.",
-"consent.4","Add only what you need about other people. They have not signed up.",
-"consent.5","You can download everything or delete your account at any time in Settings.",
-"sellerTerms.0","You own this land, or you have written authority to sell it.",
-"sellerTerms.1","What you have shown is true, and you will tell us at once if anything changes.",
-"sellerTerms.2","Buyers can see your answers, your photos, the price, the size and the general area.",
-"sellerTerms.3","A buyer whose visit you accept can also see the exact place and your papers. Buyers never see your ID.",
-"sellerTerms.4","A person reviews your listing. We may send it back, pause it or remove it, and we will tell you why.",
-"sellerTerms.5","You will not ask for a deposit before the buyer's checks are done.",
-"sellerTerms.6","The buyer pays you outside LandTracker. We never hold the price of the land.",
-"check.seller_identity.question","Have you seen the seller's ID, and does it match the land documents?",
-"check.seller_identity.why","Fraud often starts with a person who is not the owner. The name and photo on the ID should match the person, and the name should match the title or agreement.",
-"check.seller_identity.howTo.0","Ask to see the original ID, not a photo of it.",
-"check.seller_identity.howTo.1","Compare the name with the land documents, letter by letter.",
-"check.seller_identity.howTo.2","Compare the photo with the person in front of you.",
-"check.seller_identity.howTo.3","Do not upload a photo of the ID here. Just record that you saw it.",
-"check.seller_identity.whoToSee","The seller, in person. An advocate can help you compare the documents.",
-"check.seller_identity.ifProblem","Do not pay. If the names do not match, ask an advocate to find out who the real owner is.",
-"check.authority_to_sell.question","Does the seller have the right to sell?",
-"check.authority_to_sell.why","A relative, agent or company may offer land they have no authority to sell. If the owner has died, only someone with legal authority over the estate can sell.",
-"check.authority_to_sell.howTo.0","Ask: is this your own land, or are you selling for someone else?",
-"check.authority_to_sell.howTo.1","If it is for someone else, ask to see the document that gives them the authority.",
-"check.authority_to_sell.howTo.2","If the owner has died, ask for the court document that gives authority over the estate.",
-"check.authority_to_sell.howTo.3","If the seller owns the land personally, mark this as OK and say so in the note.",
-"check.authority_to_sell.whoToSee","An advocate, to read the authority document.",
-"check.authority_to_sell.ifProblem","Do not pay. Deal only with the owner, or with a person whose authority an advocate has checked.",
-"check.registry_search.question","Do you have an official search letter for this land?",
-"check.registry_search.why","The search letter shows what the land registry has on record. A photocopy of a title from the seller does not.",
-"check.registry_search.howTo.0","Open the search guide in Learn and follow the steps.",
-"check.registry_search.howTo.1","Get the search letter yourself. Do not accept one from the seller.",
-"check.registry_search.howTo.2","Add the letter here, with the date on it.",
-"check.registry_search.whoToSee","The UgNLIS portal, or the Ministry Zonal Office for the area.",
-"check.registry_search.ifProblem","Do not pay. If the registry has no record of the title, ask the Ministry Zonal Office why.",
-"check.title_match.question","Do the name, plot details and size match the search letter?",
-"check.title_match.why","A forged or old title often differs from the registry in one small detail.",
-"check.title_match.howTo.0","Put the title and the search letter side by side.",
-"check.title_match.howTo.1","Compare the owner's name, the block and plot (or volume and folio) and the size.",
-"check.title_match.howTo.2","Every detail should be the same.",
-"check.title_match.whoToSee","An advocate, or the Ministry Zonal Office for the area.",
-"check.title_match.ifProblem","Do not pay. Ask the Ministry Zonal Office to explain the difference.",
-"check.encumbrances.question","Is the search letter free of mortgages, caveats and court orders?",
-"check.encumbrances.why","These mean that a bank, another person or a court has a claim on the land.",
-"check.encumbrances.howTo.0","Read the part of the letter that lists encumbrances.",
-"check.encumbrances.howTo.1","If there is one, ask the seller for proof that it has been removed.",
-"check.encumbrances.howTo.2","Then get a new search letter to confirm it.",
-"check.encumbrances.whoToSee","An advocate, and the bank or person named in the letter.",
-"check.encumbrances.ifProblem","Do not pay until a new search letter shows that the claim is gone.",
-"check.lease_terms.question","Do you know how many years are left, the ground rent, and whose consent is needed?",
-"check.lease_terms.why","A lease ends. Unpaid rent or a missing consent can cause you to lose it.",
-"check.lease_terms.howTo.0","Read the lease and work out how many years are left.",
-"check.lease_terms.howTo.1","Ask for ground rent receipts.",
-"check.lease_terms.howTo.2","Look for any rule that the land owner must agree to a sale.",
-"check.lease_terms.whoToSee","An advocate, and the owner who gave the lease.",
-"check.lease_terms.ifProblem","Do not pay until an advocate has explained the risk in the lease.",
-"check.landlord_consent.question","Was the registered owner offered the kibanja first, and did they agree to this sale in writing?",
-"check.landlord_consent.why","The Land Act (Cap 236, sections 35 and 36) covers this. Without the registered owner's written consent, the right to stay on the land can be lost.",
-"check.landlord_consent.howTo.0","Use the search letter to find out who the registered owner is.",
-"check.landlord_consent.howTo.1","Meet the owner. Ask if they were offered the kibanja first.",
-"check.landlord_consent.howTo.2","Get their consent in writing and add a photo of it.",
-"check.landlord_consent.whoToSee","The registered owner of the land, and an advocate.",
-"check.landlord_consent.ifProblem","Do not pay. Ask the seller to get the registered owner's written consent first.",
-"check.ground_rent.question","Have you seen receipts for busuulu (ground rent)?",
-"check.ground_rent.why","Receipts show that the registered owner accepts the seller as a tenant. Unpaid rent can become your problem.",
-"check.ground_rent.howTo.0","Ask for the latest receipts and add photos.",
-"check.ground_rent.howTo.1","Ask the registered owner if any rent is unpaid.",
-"check.ground_rent.whoToSee","The registered owner or their agent.",
-"check.ground_rent.ifProblem","Do not pay until the unpaid rent is settled and you have a receipt.",
-"check.clan_consent.question","Have the family and clan heads agreed to this sale?",
-"check.clan_consent.why","Customary land often belongs to a family or clan, not one person. A relative who was left out can challenge the sale.",
-"check.clan_consent.howTo.0","Ask who must agree when land is sold in this family or clan.",
-"check.clan_consent.howTo.1","Meet them together, with the LC1 if possible.",
-"check.clan_consent.howTo.2","Write down the names of those who agreed, and add them under People.",
-"check.clan_consent.whoToSee","The family head, the clan elders and the LC1 chairperson.",
-"check.clan_consent.ifProblem","Do not pay until everyone who must agree has agreed in writing.",
-"check.customary_certificate.question","If there is a Certificate of Customary Ownership (CCO), has the office that issued it confirmed it?",
-"check.customary_certificate.why","Many customary plots have no certificate, and that alone is not a problem. If there is one, it should be real.",
-"check.customary_certificate.howTo.0","Ask if there is a certificate, and which office issued it.",
-"check.customary_certificate.howTo.1","Take the details to that office and ask them to confirm.",
-"check.customary_certificate.howTo.2","If there is no certificate, choose Not applicable and write that down.",
-"check.customary_certificate.whoToSee","The office named on the certificate.",
-"check.customary_certificate.ifProblem","Treat this as a warning. Ask the office and an advocate before you go on.",
-"check.family_consent.question","If a family lives on this land or lives from it, has the spouse agreed in writing?",
-"check.family_consent.why","The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid.",
-"check.family_consent.howTo.0","Ask if the seller is married and if the family lives on or farms this land.",
-"check.family_consent.howTo.1","Meet the spouse yourself. Do not rely on a phone call.",
-"check.family_consent.howTo.2","Get the consent in writing, signed by the spouse, and add a photo of it.",
-"check.family_consent.howTo.3","If this is not family land, choose Not applicable and write the reason.",
-"check.family_consent.whoToSee","The spouse, and an advocate to prepare the written consent.",
-"check.family_consent.ifProblem","Do not pay. Without written consent the sale can be cancelled.",
-"check.site_visit.question","Has someone you trust visited the land in person?",
-"check.site_visit.why","Some people are shown one plot and sold another. A visit shows what no document can.",
-"check.site_visit.howTo.0","Go in daylight and take someone with you. Carry no cash.",
-"check.site_visit.howTo.1","Take photos in the app from each corner, and of the road.",
-"check.site_visit.howTo.2","Save the location while you are standing on the land.",
-"check.site_visit.howTo.3","If you live abroad, send someone who is not connected to the seller.",
-"check.site_visit.whoToSee","A relative, friend, advocate or surveyor who has no link to the seller.",
-"check.site_visit.ifProblem","Do not pay for land that you or someone you trust could not find or enter.",
-"check.occupants.question","Do you know everyone who lives, farms or has buried family on this land?",
-"check.occupants.why","The Land Act protects some people who occupy land they do not own. A search letter does not show them.",
-"check.occupants.howTo.0","Walk the whole plot. Look for houses, gardens, animals and graves.",
-"check.occupants.howTo.1","Ask each person who they are, how long they have been there and who allowed them.",
-"check.occupants.howTo.2","Add each one under People.",
-"check.occupants.howTo.3","If nobody uses the land, write that in the note and add photos.",
-"check.occupants.whoToSee","The people on the land, the neighbours and the LC1 chairperson.",
-"check.occupants.ifProblem","Do not pay until an advocate has explained what rights these people have.",
-"check.neighbours.question","Have the neighbours and the LC1 confirmed the boundaries, and said whether there is a dispute?",
-"check.neighbours.why","Neighbours usually know who owns the land, where it ends and who has argued about it.",
-"check.neighbours.howTo.0","Speak to the neighbours on every side, without the seller if you can.",
-"check.neighbours.howTo.1","Ask who owns the land, where it ends and if anyone else claims it.",
-"check.neighbours.howTo.2","Ask the LC1 chairperson the same questions.",
-"check.neighbours.howTo.3","Record their names under People.",
-"check.neighbours.whoToSee","The neighbours on every side and the LC1 chairperson.",
-"check.neighbours.ifProblem","Do not pay until the disagreement is settled in writing.",
-"check.disputes.question","Have you asked about court cases, clan disputes and caveats?",
-"check.disputes.why","A dispute can follow the land to the new owner.",
-"check.disputes.howTo.0","Ask the seller directly, and write down the answer.",
-"check.disputes.howTo.1","Ask the LC1, the neighbours and, where there is one, the clan.",
-"check.disputes.howTo.2","Ask an advocate to check for court cases about the land.",
-"check.disputes.whoToSee","The LC1 chairperson, clan elders and an advocate.",
-"check.disputes.ifProblem","Do not pay. Ask an advocate what the dispute means for you.",
-"check.protected_land.question","Is the land outside wetlands, forest reserves and road reserves?",
-"check.protected_land.why","You may not be able to build on protected land, and you could lose what you build.",
-"check.protected_land.howTo.0","Look for water, papyrus, forest and road markers.",
-"check.protected_land.howTo.1","Ask the district for the environment officer and the physical planner, and ask them about this place.",
-"check.protected_land.howTo.2","Ask a surveyor to compare the plot with the official maps.",
-"check.protected_land.whoToSee","The district environment officer, the physical planner and a registered surveyor.",
-"check.protected_land.ifProblem","Do not pay. Ask the responsible office for its answer in writing.",
-"check.plot_size.question","If the plot is for a home or a business, is it at least 450 square metres?",
-"check.plot_size.why","A 2026 government circular reported a minimum of 450 square metres for residential and commercial plots. A smaller plot may not get its own title.",
-"check.plot_size.howTo.0","Look for the size on the title, the survey or the agreement.",
-"check.plot_size.howTo.1","One acre is about 4,047 square metres. One decimal is about 40 square metres.",
-"check.plot_size.howTo.2","If the land is for farming, choose Not applicable and write the reason.",
-"check.plot_size.whoToSee","A registered surveyor, or the physical planner at the district.",
-"check.plot_size.ifProblem","Do not pay until the physical planner confirms in writing what is allowed.",
-"check.subdivision.question","If the plot was cut from a larger one, did the planning committee give permission?",
-"check.subdivision.why","The same 2026 circular reported that dividing land needs planning permission. Without it, you may not get a title for your part.",
-"check.subdivision.howTo.0","Ask if this plot was part of a larger piece of land.",
-"check.subdivision.howTo.1","Ask to see the planning committee's permission, and add a photo of it.",
-"check.subdivision.howTo.2","If the land was never divided, choose Not applicable and write the reason.",
-"check.subdivision.whoToSee","The physical planning committee at the district or municipality.",
-"check.subdivision.ifProblem","Do not pay until the permission has been given and you have seen it.",
-"check.boundary_survey.question","Has a registered surveyor opened the boundaries?",
-"check.boundary_survey.why","The land you were shown may not be the land on the title. Only a survey can show this. A phone location cannot.",
-"check.boundary_survey.howTo.0","Choose your own registered surveyor.",
-"check.boundary_survey.howTo.1","Be there when the boundaries are opened, with the neighbours.",
-"check.boundary_survey.howTo.2","Add the surveyor's report here.",
-"check.boundary_survey.whoToSee","A registered surveyor you have chosen.",
-"check.boundary_survey.ifProblem","Do not pay until the difference on the ground has been explained and settled.",
-"check.written_agreement.question","Has an advocate prepared or reviewed the sale agreement, with witnesses?",
-"check.written_agreement.why","The agreement is your main proof if something goes wrong.",
-"check.written_agreement.howTo.0","Choose your own advocate, not the seller's.",
-"check.written_agreement.howTo.1","Check that the agreement describes the land, the price and what happens if the sale fails.",
-"check.written_agreement.howTo.2","Sign with witnesses from both sides, and keep an original copy.",
-"check.written_agreement.howTo.3","Pay in a way that leaves a record.",
-"check.written_agreement.whoToSee","Your own advocate.",
-"check.written_agreement.ifProblem","Do not sign or pay until your advocate is satisfied.",
-"guide.land-types.title","What is the seller selling?",
-"guide.land-types.summary","The five things people sell, and how to tell which one it is.",
-"guide.land-types.0.heading","Title on mailo or freehold land",
-"guide.land-types.0.paragraph.0","The seller is the registered owner and holds a title. The land has no end date.",
-"guide.land-types.0.paragraph.1","Mailo land is common in central Uganda. Other people may have rights to live on it, so always check who is there.",
-"guide.land-types.1.heading","Kibanja",
-"guide.land-types.1.paragraph.0","The seller lives on or uses land that someone else holds the title to. You are buying the right to occupy, not the title.",
-"guide.land-types.1.paragraph.1","The registered owner matters as much as the seller. You need the owner's written consent.",
-"guide.land-types.2.heading","Lease",
-"guide.land-types.2.paragraph.0","The seller holds the land for a fixed number of years. Ask how many are left, and what rent is due.",
-"guide.land-types.3.heading","Customary land",
-"guide.land-types.3.paragraph.0","The land is held under the customs of a family or clan. There is often no title. Some people have a Certificate of Customary Ownership (CCO).",
-"guide.land-types.3.paragraph.1","The people who must agree may be more than the person selling.",
-"guide.land-types.4.heading","If you are not sure",
-"guide.land-types.4.step.0","Ask the seller: do you have a title? Whose name is on it?",
-"guide.land-types.4.step.1","If the name is not the seller's, it may be a kibanja, or the seller may be acting for someone else.",
-"guide.land-types.4.step.2","If there is no title at all, ask the LC1 how the land is held.",
-"guide.land-types.4.step.3","If you still do not know, ask an advocate before you go further.",
-"guide.search-letter.title","How to get an official search letter",
-"guide.search-letter.summary","Search the land registry through UgNLIS, the government's land portal.",
-"guide.search-letter.0.heading","What you need",
-"guide.search-letter.0.step.0","The title details: volume and folio, or county, block and plot. Ask the seller for them.",
-"guide.search-letter.0.step.1","A phone or computer, and a way to pay.",
-"guide.search-letter.0.step.2","The Ministry of Lands says each search costs UGX 10,000. Check the price on the portal before you pay.",
-"guide.search-letter.1.heading","Steps",
-"guide.search-letter.1.step.0","Open the official portal, or the UgNLIS app from the Ministry of Lands.",
-"guide.search-letter.1.step.1","Create your own account, or sign in. LandTracker never needs your UgNLIS password.",
-"guide.search-letter.1.step.2","Pay the search fee as the portal explains.",
-"guide.search-letter.1.step.3","Choose Search letter and enter the title details.",
-"guide.search-letter.1.step.4","Save the letter on your phone.",
-"guide.search-letter.1.step.5","Come back to your land file and add the letter, with the date on it.",
-"guide.search-letter.2.heading","The county can be confusing",
-"guide.search-letter.2.paragraph.0","UgNLIS uses the old land registry counties, not today's local government counties. If a search finds nothing, check the county name on the title.",
-"guide.search-letter.3.heading","The letter, not the screen",
-"guide.search-letter.3.paragraph.0","The portal says its search results do not replace the official search letter. Get the letter itself.",
-"guide.search-letter.3.paragraph.1","The portal copies its records once a day, and there can be delays.",
-"guide.search-letter.4.heading","What the letter does not show",
-"guide.search-letter.4.paragraph.0","It does not show who lives on the land, or whether a spouse agreed to the sale. Do the other checks too.",
-"guide.visit-safely.title","How to visit land safely",
-"guide.visit-safely.summary","What to do before, during and after a visit.",
-"guide.visit-safely.0.heading","Before you go",
-"guide.visit-safely.0.step.0","Go in daylight.",
-"guide.visit-safely.0.step.1","Take someone with you, and tell a third person where you are going.",
-"guide.visit-safely.0.step.2","Carry no cash.",
-"guide.visit-safely.1.heading","On the land",
-"guide.visit-safely.1.step.0","Walk the whole boundary, not only the road side.",
-"guide.visit-safely.1.step.1","Take photos in the app. It works without internet.",
-"guide.visit-safely.1.step.2","Save the location while you are standing there.",
-"guide.visit-safely.1.step.3","Speak to the neighbours without the seller, if you can.",
-"guide.visit-safely.2.heading","Afterwards",
-"guide.visit-safely.2.step.0","Fill in the checks the same day.",
-"guide.visit-safely.2.step.1","Do not let anyone rush you into paying a deposit.",
+﻿Name (do not change),English,Luganda,Note
+"app.name","Ttaka",,""
+"app.tagline","Check land before you pay",,""
+"app.promise","See what has been checked, what has not, and who else has a claim, before any money moves.",,""
+"app.notGuarantee","This is not a guarantee of ownership. Ask an advocate before you pay.",,""
+"app.notConfigured","This copy of the app is not connected to Ttaka online. You can look around, but not sign in.",,""
+"tab.land","My land",,""
+"tab.learn","Learn",,""
+"tab.settings","Settings",,""
+"common.back","Back",,""
+"common.next","Next",,""
+"common.save","Save",,""
+"common.cancel","Cancel",,""
+"common.delete","Delete",,""
+"common.tryAgain","Try again",,""
+"common.optional","optional",,""
+"common.close","Close",,""
+"common.loading","Loading...",,""
+"common.errorTitle","Something went wrong",,""
+"common.errorBody","Your work on this phone is safe. Please try again.",,""
+"common.notFound","We could not find this.",,""
+"common.offline","You need internet for this. Please connect and try again.",,""
+"common.dateHint","Day/month/year, for example 24/12/2026",,""
+"common.dateWrong","Write a real date, like 24/12/2026",,""
+"common.dateFuture","This date is in the future",,""
+"month.jan","Jan",,""
+"month.feb","Feb",,""
+"month.mar","Mar",,""
+"month.apr","Apr",,""
+"month.may","May",,""
+"month.jun","Jun",,""
+"month.jul","Jul",,""
+"month.aug","Aug",,""
+"month.sep","Sep",,""
+"month.oct","Oct",,""
+"month.nov","Nov",,""
+"month.dec","Dec",,""
+"sync.saving","Saving online...",,""
+"sync.waiting","Saved on this phone. {count} waiting to go online.",,""
+"sync.failed","{count} changes could not be saved online.",,""
+"sync.done","Saved online",,""
+"signIn.title","Sign in to save",,""
+"signIn.subtitle","We send a code to your email. There is no password to remember.",,""
+"signIn.email","Your email",,""
+"signIn.emailWrong","Write a full email address, like name@example.com",,""
+"signIn.send","Send me a code",,""
+"signIn.codeTitle","Enter the code",,""
+"signIn.codeSubtitle","We sent a code to {email}. It can take a minute. Look in spam too.",,""
+"signIn.code","Code from the email",,""
+"signIn.codeLength","The code has {min} or more numbers",,""
+"signIn.verify","Sign in",,""
+"signIn.resend","Send a new code",,""
+"signIn.resendIn","You can ask for a new code in {seconds} seconds",,""
+"signIn.resent","We sent a new code. Use the newest one.",,""
+"signIn.wrongCode","That code is wrong or has expired. Check it, or ask for a new one.",,""
+"signIn.tooMany","Too many tries. Please wait a few minutes.",,""
+"signIn.failed","We could not send the code. Please try again.",,""
+"consent.title","Before you start",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.agree","I agree",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.decline","I do not agree",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.tickBoth","Tick both boxes to go on.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.hidden","Accounts are not open yet. An advocate is still reviewing how we use your information.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.draft","Draft text. An advocate has not reviewed it yet.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"land.title","My land",,""
+"land.start","Start a land check",,""
+"land.how","How it works",,""
+"land.how1","Tell us what is being sold and where.",,""
+"land.how2","Do each check. We say how, and who to see.",,""
+"land.how3","Pay only when every check is done and an advocate agrees.",,""
+"land.emptyTitle","No land files yet",,""
+"land.emptyBody","Start one for each piece of land you are thinking of buying.",,""
+"land.sample","See a sample land file",,""
+"land.signIn","Sign in",,""
+"file.landUnknown","We do not know yet what is being sold",,""
+"file.onLand","{interest}, on {tenure} land",,""
+"file.step","Step {step} of {total}",,""
+"file.more","More about this land",,""
+"file.new","New land file",,""
+"file.edit","Edit details",,""
+"file.what","What is the seller selling?",,""
+"file.whatHelp","If you are not sure, that is fine. You can change this later.",,""
+"file.tenure","What type of land is it?",,""
+"file.where","Where is the land?",,""
+"file.who","Who is selling?",,""
+"file.whoHelp","Only the name you were given. You can add more people later.",,""
+"file.titleLabel","A name for this land",,""
+"file.titleExample","For example: Plot at Seeta",,""
+"file.titleNeeded","Give this land a name",,""
+"file.district","District",,""
+"file.county","County",,""
+"file.subcounty","Sub-county",,""
+"file.parish","Parish",,""
+"file.village","Village",,""
+"file.numbers","Title details",,""
+"file.numbersHelp","Copy these from the title if there is one. Leave empty what you do not know.",,""
+"file.block","Block",,""
+"file.plot","Plot",,""
+"file.volume","Volume",,""
+"file.folio","Folio",,""
+"file.size","Size in square metres",,""
+"file.sizeWrong","Write a number, like 450",,""
+"file.sizeHelp","One decimal is about 40 square metres. One acre is about 4,047.",,""
+"file.sellerName","Seller's name",,""
+"file.sellerPhone","Seller's phone",,""
+"file.create","Create land file",,""
+"file.location","Location",,""
+"file.locationSave","I am at the land: save this location",,""
+"file.locationReplace","Save my location again",,""
+"file.locationOpen","Open in maps",,""
+"file.locationSketch","This is a phone location, not a survey. It can be wrong by many metres.",,""
+"file.locationDenied","Ttaka cannot see your location. Allow it in your phone's settings.",,""
+"file.locationFailed","We could not find your location. Go outside and try again.",,""
+"file.noLocation","No location saved yet.",,""
+"file.unsureTitle","First, find out what is being sold",,""
+"file.unsureBody","The checks depend on it. This file cannot be complete until it is settled.",,""
+"file.unsureLink","Help me find out",,""
+"file.delete","Delete this land file",,""
+"file.deleteConfirm","Delete this land file with its photos and history? You cannot undo this.",,""
+"file.draftNote","Draft guidance. An advocate has not reviewed it yet.",,""
+"file.hiddenNote","An advocate is still reviewing {count} checks. They count as not done.",,""
+"interest.title","Land with a title",,""
+"interest.titleHelp","The seller's name is on the title",,""
+"interest.kibanja","Kibanja",,""
+"interest.kibanjaHelp","The seller lives on land that someone else holds the title to",,""
+"interest.lease","Lease",,""
+"interest.leaseHelp","The seller holds the land for a number of years",,""
+"interest.customary","Customary land",,""
+"interest.customaryHelp","Family or clan land, often without a title",,""
+"interest.unsure","I am not sure",,""
+"interest.unsureHelp","We will help you find out",,""
+"tenure.mailo","Mailo",,""
+"tenure.freehold","Freehold",,""
+"tenure.leasehold","Leasehold",,""
+"tenure.customary","Customary",,""
+"tenure.unsure","I am not sure",,""
+"result.stop","Stop: problem found",,""
+"result.stopBody","Do not pay until this is solved.",,""
+"result.notReady","Not ready: {count} checks left",,""
+"result.notReadyOne","Not ready: 1 check left",,""
+"result.notReadyType","Not ready: find out what is being sold",,""
+"result.notReadyBody","Do not pay until every check is done.",,""
+"result.complete","Checks complete",,""
+"result.careful","Checks complete, but be careful",,""
+"result.carefulBody","Read each warning and act on it before you pay.",,""
+"result.next","Do this next",,""
+"result.solve","Solve this first",,""
+"result.progress","{done} of {total}",,""
+"result.progressDone","done",,""
+"result.countOk","Checked OK",,""
+"result.countNoProof","Told to us, no proof",,""
+"result.countProblem","Problem",,""
+"result.countWarning","Be careful",,""
+"result.countTodo","Not checked yet",,""
+"status.todo","Not checked yet",,""
+"status.ok","Checked OK",,""
+"status.no_proof","Told to us, no proof",,""
+"status.warning","Be careful",,""
+"status.problem","Problem",,""
+"status.not_applicable","Does not apply",,""
+"group.problem","Problems",,""
+"group.warning","Be careful",,""
+"group.todo","To do",,""
+"group.done","Done",,""
+"check.buyer_citizenship","Buyer's citizenship",,""
+"check.seller_identity","Seller's ID",,""
+"check.authority_to_sell","Right to sell",,""
+"check.family_consent","Spouse's written consent",,""
+"check.occupants","People on the land",,""
+"check.site_visit","Visit to the land",,""
+"check.neighbours","Neighbours and LC1",,""
+"check.disputes","Disputes",,""
+"check.protected_land","Wetland, forest or road reserve",,""
+"check.plot_size","Plot size",,""
+"check.subdivision","Permission to divide",,""
+"check.registry_search","Official search letter",,""
+"check.title_match","Title matches the letter",,""
+"check.encumbrances","Mortgages and caveats",,""
+"check.boundary_survey","Boundary survey",,""
+"check.lease_terms","Lease terms",,""
+"check.landlord_consent","Landlord's written consent",,""
+"check.ground_rent","Ground rent (busuulu)",,""
+"check.clan_consent","Family and clan agreement",,""
+"check.customary_certificate","Customary certificate (CCO)",,""
+"check.written_agreement","Written agreement",,""
+"check.addedOn","Added {date}",,""
+"check.why","Why it matters",,""
+"check.how","How to do it",,""
+"check.whoToSee","Who to see",,""
+"check.sources","Where this comes from",,""
+"basis.law","Based on law.",,""
+"basis.practice","Based on good practice, not a law.",,""
+"basis.law_and_practice","Based on law and good practice.",,""
+"basis.disputed","Based on a government rule. People disagree about its legal force.",,""
+"check.answer","Your answer",,""
+"check.answerOk","Checked OK",,""
+"check.answerWarning","There is a smaller problem",,""
+"check.answerProblem","There is a problem",,""
+"check.answerNa","It does not apply here",,""
+"check.answerTodo","Not checked yet",,""
+"check.reason","Why does it not apply?",,""
+"check.reasonNeeded","Write a reason. Without one it counts as not done.",,""
+"check.note","Notes",,""
+"check.by","Who checked this?",,""
+"check.on","When?",,""
+"check.proof","Proof",,""
+"check.proofHelp","Without a photo or document, this shows as ""Told to us, no proof"".",,""
+"check.takePhoto","Take a photo",,""
+"check.choosePhoto","Choose a photo",,""
+"check.choosePdf","Choose a PDF",,""
+"check.issuedOn","Date on the search letter",,""
+"check.letterOld","This letter is {days} days old. Get a new one before you pay.",,""
+"check.letterDate","Letter dated {date}",,""
+"check.letterNoDate","Add the date on the letter",,""
+"check.openPdf","Open the PDF",,""
+"check.removeProof","Remove this proof?",,""
+"check.cameraDenied","Ttaka cannot use the camera. Allow it in your phone's settings.",,""
+"check.tooBig","This file is larger than 15 MB. Choose a smaller one.",,""
+"check.wrongType","Use a photo (JPG, PNG, WebP or HEIC) or a PDF.",,""
+"check.notReviewed","An advocate is still reviewing this check. It is not available yet, and it counts as not done.",,""
+"check.changed","The rules for this check have changed since you answered. Please check again.",,""
+"check.conflictTitle","Two different answers",,""
+"check.conflictBody","This check was also changed on another phone. Both are kept in the history. Which is right?",,""
+"check.conflictMine","This phone",,""
+"check.conflictTheirs","Other phone",,""
+"check.keepThis","Keep this one",,""
+"check.guide","How to get a search letter",,""
+"check.idWarning","Do not add a photo of anyone's ID here.",,""
+"people.title","People",,""
+"people.add","Add a person",,""
+"people.name","Name",,""
+"people.nameNeeded","Write a name",,""
+"people.phone","Phone",,""
+"people.note","Notes",,""
+"people.relation","Who are they?",,""
+"people.none","No people recorded yet.",,""
+"people.privacy","Record only what you need. These people have not signed up to Ttaka.",,""
+"people.remove","Remove {name}?",,""
+"relation.seller","Seller",,""
+"relation.spouse","Spouse",,""
+"relation.landlord","Registered owner",,""
+"relation.occupant","Lives or farms here",,""
+"relation.neighbour","Neighbour",,""
+"relation.lc1","LC1",,""
+"relation.witness","Witness",,""
+"relation.other","Other",,""
+"history.title","History",,""
+"history.none","Nothing here yet.",,""
+"history.help","This list is written by the server. Nobody can change it.",,""
+"event.file_created","Land file created",,""
+"event.file_changed","Details changed",,""
+"event.check_saved","{check}: {status}",,""
+"event.check_removed","{check}: answer removed",,""
+"event.check_conflict","{check}: a second answer from another phone ({status})",,""
+"event.document_added","Proof added",,""
+"event.document_changed","Proof changed",,""
+"event.document_removed","Proof removed",,""
+"event.person_added","Person added",,""
+"event.person_changed","Person changed",,""
+"event.person_removed","Person removed",,""
+"event.report_shared","Report shared",,""
+"event.report_cancelled","Report sharing cancelled",,""
+"event.other","Change",,""
+"report.rowHelp","Share what you have checked",,""
+"report.title","Land check report",,""
+"report.make","Report",,""
+"report.intro","Share a copy of this file as it is now. Later changes are not included.",,""
+"report.days","How long should the link work?",,""
+"report.dayCount","{count} days",,""
+"report.includePin","Include the exact location",,""
+"report.includePhones","Include phone numbers",,""
+"report.create","Create link",,""
+"report.shareLink","Share link",,""
+"report.sharePdf","Share as PDF",,""
+"report.linkOnce","Share the link now. For safety, we cannot show it again.",,""
+"report.noHosting","Links are not available yet. Share the PDF instead.",,""
+"report.syncFirst","Some changes are not online yet, so they would be missing. Connect to the internet and try again.",,""
+"report.existing","Links you have made",,""
+"report.active","Works until {date}",,""
+"report.expired","Ended {date}",,""
+"report.cancelled","Cancelled",,""
+"report.cancel","Cancel link",,""
+"report.cancelConfirm","Cancel this link? Anyone who opens it will see nothing.",,""
+"report.madeOn","Made on {date}",,""
+"report.pdfNote","A PDF cannot be cancelled after you send it.",,""
+"report.unavailable","This report is not available",,""
+"report.unavailableBody","The link is wrong, has ended or was cancelled.",,""
+"report.message","My land check for {title}: {link}",,""
+"report.checkedBy","Checked by {name}",,""
+"report.checkedOn","on {date}",,""
+"report.land","The land",,""
+"report.sold","What is being sold",,""
+"report.tenure","Type of land",,""
+"report.place","Place",,""
+"report.numbers","Title details",,""
+"report.size","Size",,""
+"report.pin","Phone location (a sketch, not a survey)",,""
+"report.sectionProblem","Problems",,""
+"report.sectionWarning","Be careful",,""
+"report.sectionTodo","Not checked yet",,""
+"report.sectionTold","Told to us, no proof",,""
+"report.sectionOk","Checked, with proof",,""
+"report.sectionNa","Does not apply",,""
+"report.people","People recorded",,""
+"report.who","The answers were given by the person who made this file. Ttaka did not check them.",,""
+"report.proofCount","{count} photos or documents",,""
+"report.proofOne","1 photo or document",,""
+"learn.title","Learn",,""
+"learn.none","The guides are still being reviewed by an advocate.",,""
+"learn.sources","Sources",,""
+"learn.reviewed","Reviewed by {name} on {date}",,""
+"growth.title","Growth Map",,""
+"growth.row","Where building has been growing",,""
+"growth.intro","Where building has been growing, and may continue.",,""
+"growth.old","This is an old map. It uses building maps up to {from} and looks ahead only to {to}. We have not found newer ones.",,""
+"growth.ahead","It looks ahead to {to}.",,""
+"growth.passed","That day has passed.",,""
+"growth.until","Building maps up to {from}",,""
+"growth.resident","Land here may be rising in value. Get advice before you sell.",,""
+"growth.none","There is no Growth Map yet.",,""
+"growth.mapLabel","Map of building growth",,""
+"growth.areaMap","Map of the area around {area}",,""
+"growth.high","High growth",,""
+"growth.medium","Medium growth",,""
+"growth.low","Low growth",,""
+"growth.unknown","Not enough data",,""
+"growth.highSays","Building has been growing here and may continue.",,""
+"growth.mediumSays","Building has been growing here and may continue, but more slowly than in the high areas.",,""
+"growth.lowSays","Little new building is expected here. This says nothing about how good the land is.",,""
+"growth.unknownSays","We cannot say anything about growth here. This does not mean low growth.",,""
+"growth.mapHelp","Press an area to see the reasons. Darker means more growth. The same map is shown to everyone.",,""
+"growth.search","Town, village or district",,""
+"growth.noArea","No area with this name",,""
+"growth.noAreaBody","Try a bigger town nearby. The map covers Kampala, Wakiso and Mukono.",,""
+"growth.more","Show more areas",,""
+"growth.why","Why",,""
+"growth.sure","How sure we are",,""
+"growth.check","Check the land before you buy",,""
+"growth.notPlot","This is a whole area of about 4 square kilometres. It says nothing about any plot, its owner or its price.",,""
+"growth.wetland","Part of this area is wetland on the map. Check this before you plan to build.",,""
+"growth.forest","Part of this area is forest reserve on the map. Check this before you plan to build.",,""
+"growth.protected","Part of this area is protected on the map. Check this before you plan to build.",,""
+"growth.steep","Much of this area is steep.",,""
+"growth.how","How this map is made",,""
+"growth.source","See the building maps",,""
+"growth.howData","Satellite pictures show which land is covered by buildings each year. The rule is simple: where buildings grew most in the last two years, they may go on growing. We never use land files.",,""
+"growth.howTest","We tested the rule on the past, from 2021 to 2023. Of the areas it called high, about 2 in 3 really were among the fastest. We also trained a computer model. It was only a little better, so we do not use it.",,""
+"growth.howLimits","It can be wrong. It does not know about new plans, laws or projects. Large farm buildings can look like houses.",,""
+"growth.credits","Building maps: Google Open Buildings 2.5D Temporal, CC BY 4.0. Place names, wetlands and reserves: © OpenStreetMap contributors, ODbL. District borders: Overture Maps, ODbL. Slope: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",,""
+"growth.built","{percent}% covered by buildings on {date}",,""
+"growthReason.growing_here","New buildings appeared faster here than in most areas",,""
+"growthReason.growing_slowly","New buildings appeared here, more slowly than in the fastest areas",,""
+"growthReason.little_growth","Few new buildings appeared here",,""
+"growthSure.high","Quite sure",,""
+"growthSure.medium","Partly sure",,""
+"growthSure.low","Not very sure",,""
+"growthSure.highWhy","In the test on the past, areas like this were usually right.",,""
+"growthSure.mediumWhy","In the test on the past, areas like this were often right, but not always.",,""
+"growthSure.lowWhy","In the test on the past, areas like this were often wrong.",,""
+"settings.title","Settings",,""
+"settings.account","Account",,""
+"settings.language","Language",,""
+"settings.signedInAs","Signed in as {email}",,""
+"settings.signOut","Sign out",,""
+"settings.signOutConfirm","Sign out and remove your land files from this phone? They stay saved online.",,""
+"settings.signOutUnsaved","{count} changes are not saved online yet. If you sign out now, you will lose them.",,""
+"settings.data","Your data",,""
+"settings.download","Download my data",,""
+"settings.delete","Delete my account",,""
+"settings.deleteConfirm","Delete your account, land files, photos and reports? You cannot undo this.",,""
+"settings.withdraw","Withdraw consent",,""
+"settings.withdrawConfirm","If you withdraw, you cannot use your land files until you agree again. To remove your data, delete your account.",,""
+"settings.privacy","How we use your information",,""
+"settings.retry","Try to save again",,""
+"sample.title","Sample: Plot at Seeta, Mukono",,""
+"sample.note","This is an example. It is not a real plot.",,""
+"tab.find","Find land",,""
+"tab.messages","Messages",,""
+"purpose.home","Home",,""
+"purpose.farm","Farm",,""
+"purpose.business","Business",,""
+"purpose.industry","Industry",,""
+"listingStatus.draft","Not sent yet",,""
+"listingStatus.in_review","Being reviewed",,""
+"listingStatus.live","Published",,""
+"listingStatus.paused","Paused",,""
+"listingStatus.under_offer","Under offer",,""
+"listingStatus.sold","Sold",,""
+"listingStatus.expired","Ended",,""
+"listingStatus.removed","Removed",,""
+"find.title","Find land",,""
+"find.area","Area or district",,""
+"find.search","Search",,""
+"find.filters","More choices",,""
+"find.any","Any",,""
+"find.minPrice","Lowest price (UGX)",,""
+"find.maxPrice","Highest price (UGX)",,""
+"find.minSize","Smallest size (square metres)",,""
+"find.maxSize","Largest size (square metres)",,""
+"find.purpose","What for?",,""
+"find.list","List",,""
+"find.map","Map",,""
+"find.more","Show more",,""
+"find.emptyTitle","No land found",,""
+"find.emptyBody","Try a larger area or fewer choices.",,""
+"find.mapNote","Squares show the general area, about 1 km wide. The exact place is shown after the seller accepts your visit.",,""
+"find.order","Newest first. Nobody can pay for a better place.",,""
+"listing.area","{area}, general area",,""
+"listing.size","{size} m²",,""
+"listing.photo","Photo {number} of the land",,""
+"listing.facts","What was checked",,""
+"listing.idSeen","Seller's ID seen {date}",,""
+"listing.ourSearch","Ttaka's own search letter, dated {date}",,""
+"listing.reviewedBy","Reviewed by {name} on {date}",,""
+"listing.company","Sold by {name}",,""
+"listing.done","Shown by the seller, with proof",,""
+"listing.warning","Smaller problem",,""
+"listing.told","Told to us, no proof",,""
+"listing.open","Not checked yet",,""
+"listing.na","Does not apply",,""
+"listing.openHelp","These are yours to check before you pay.",,""
+"listing.yours","The seller's papers do not replace your own checks. You get your own land file for this plot.",,""
+"listing.commission","Ttaka earns {rate}% from the seller if this sale completes after the checks. If we find a serious problem, we earn nothing.",,""
+"listing.ask","Ask the seller",,""
+"listing.numbers","Show block and plot numbers",,""
+"listing.numbersHelp","We record who asks for these.",,""
+"listing.noNumbers","The seller has not given any numbers.",,""
+"listing.report","Report this land",,""
+"listing.gone","This land is no longer listed",,""
+"listing.mine","This is your listing",,""
+"listing.about","About the land",,""
+"reportLand.title","Report this land",,""
+"reportLand.body","Tell us what is wrong. We do not tell the seller who reported it.",,""
+"reportLand.not_owner","The seller does not own it",,""
+"reportLand.disputed","There is a dispute",,""
+"reportLand.scam","It looks like a scam",,""
+"reportLand.already_sold","It is already sold",,""
+"reportLand.wrong_details","The details are wrong",,""
+"reportLand.other","Something else",,""
+"reportLand.detail","What do you know?",,""
+"reportLand.send","Send report",,""
+"reportLand.choose","Choose what is wrong",,""
+"reportLand.thanks","Thank you. A person will look at your report.",,""
+"messages.title","Messages",,""
+"messages.emptyTitle","No messages yet",,""
+"messages.emptyBody","When you ask a seller about land, the conversation is here.",,""
+"messages.signIn","Sign in to see your messages",,""
+"messages.buying","You are asking",,""
+"messages.selling","Your land",,""
+"messages.start","No messages yet. Say hello.",,""
+"messages.write","Write a message",,""
+"messages.send","Send",,""
+"messages.you","You",,""
+"messages.buyer","Buyer",,""
+"messages.seller","Seller",,""
+"messages.deposit","Do not pay a deposit before every check is done. If someone rushes you, stop.",,""
+"messages.phoneHidden","Phone numbers are hidden until you both agree to share them.",,""
+"messages.sharePhone","Share my phone number",,""
+"messages.phone","Your phone number",,""
+"messages.share","Share",,""
+"messages.stopSharing","Stop sharing",,""
+"messages.waitingPhone","You shared yours. Their number shows when they share too.",,""
+"messages.theirPhone","Their phone: {phone}",,""
+"messages.block","Block this person",,""
+"messages.blockConfirm","Block this person? You will not be able to message each other.",,""
+"messages.unblock","Unblock",,""
+"messages.blocked","You cannot message this person.",,""
+"messages.see","See the listing",,""
+"visit.title","Visit",,""
+"visit.none","Book a time to see the land. The exact place is shown after the seller accepts.",,""
+"visit.date","Day",,""
+"visit.time","Time, for example 10:00",,""
+"visit.timeWrong","Write a time like 10:00",,""
+"visit.past","Choose a time in the future",,""
+"visit.propose","Ask for this time",,""
+"visit.other","Ask for another time",,""
+"visit.on","{date} at {time}",,""
+"visit.proposed","Waiting for an answer",,""
+"visit.accepted","Accepted",,""
+"visit.declined","Declined",,""
+"visit.cancelled","Cancelled",,""
+"visit.accept","Accept",,""
+"visit.decline","Decline",,""
+"visit.cancel","Cancel visit",,""
+"visit.cancelConfirm","Cancel this visit?",,""
+"visit.acceptWarning","If you accept, the buyer sees the exact place and your papers, but not your ID.",,""
+"visit.safety","Go in daylight. Take someone with you. Carry no cash.",,""
+"visit.openPlace","Open the exact place in maps",,""
+"visit.answerThis","Answer the visit request",,""
+"deal.tabChecks","My checks",,""
+"deal.tabSale","Sale",,""
+"deal.buyerTitle","Your own checks",,""
+"deal.buyerBody","Make your own land file for this plot. Every check starts at ""Not checked yet"".",,""
+"deal.makeFile","Start my own checks",,""
+"deal.openFile","Open my land file",,""
+"deal.agree","Agree with this buyer",,""
+"deal.agreeConfirm","Show this land as under offer?",,""
+"deal.finish","The sale is finished",,""
+"deal.price","Final price (UGX)",,""
+"deal.proof","Proof that the sale is finished",,""
+"deal.proofHelp","The transfer lodged for registration. For a kibanja or customary land, the signed agreement with every consent.",,""
+"deal.noProof","I have no proof yet",,""
+"deal.finishConfirm","Mark this land as sold? You cannot undo this.",,""
+"deal.done","This sale is finished.",,""
+"deal.after","Keep your land file. Ask your advocate to register the change of owner.",,""
+"deal.pay","Payment happens outside Ttaka. Use an advocate, and pay only when your own checks are complete.",,""
+"deal.available","The sale did not happen: show it again",,""
+"sellerProof.title","From the seller",,""
+"sellerProof.body","The seller showed this. It does not count as your own check.",,""
+"sellerProof.none","The seller has not shown anything for this check.",,""
+"sellerProof.visit","Their papers open after a visit is accepted.",,""
+"sellerProof.open","Open the seller's paper",,""
+"sell.row","Sell this land",,""
+"sell.rowHelp","Publish it after a person has reviewed it",,""
+"sell.title","Sell this land",,""
+"sell.intro","Buyers see your checks first. A person reviews every listing before it is published.",,""
+"sell.price","Price (UGX)",,""
+"sell.priceWrong","Write a price in numbers",,""
+"sell.size","Size in square metres",,""
+"sell.area","Area buyers will see",,""
+"sell.areaHelp","For example: Seeta, Mukono. Not the exact place.",,""
+"sell.areaNeeded","Write the area",,""
+"sell.description","About the land",,""
+"sell.descriptionHelp","Phone numbers are removed.",,""
+"sell.who","Who is selling?",,""
+"sell.me","I am, or my family",,""
+"sell.company","A company or organisation",,""
+"sell.companyName","Company name",,""
+"sell.companyNumber","Registration number",,""
+"sell.companyHelp","We check the registration, your written authority, and that the company owns the land or may sell it. Add those papers as proof under ""Right to sell"".",,""
+"sell.companyNeeded","Write the company name and number",,""
+"sell.saveDetails","Save details",,""
+"sell.changeWarning","If you change this, a person must review it again.",,""
+"sell.edit","Change details",,""
+"sell.photos","Photos of the land",,""
+"sell.photosHelp","Only photos taken with the phone app during a visit. Take them in the check ""Visit to the land"".",,""
+"sell.photosTake","Take photos at the land",,""
+"sell.photosAdd","Show to buyers",,""
+"sell.photosRemove","Remove",,""
+"sell.photosShown","Buyers will see this",,""
+"sell.id","Your ID",,""
+"sell.idHelp","Only the reviewer can open it. Buyers never see it in the app, but a buyer may ask to see it when you meet. It is not kept in your land file.",,""
+"sell.idSend","Take a photo of my ID",,""
+"sell.idChoose","Choose a photo of my ID",,""
+"sell.idSent","Your ID was sent.",,""
+"sell.missing","Still needed",,""
+"sell.missingNone","Everything is ready to send.",,""
+"sell.needType","Settle what is being sold",,""
+"sell.needPlace","Save the location at the land",,""
+"sell.needPhotos","Add a photo taken at the land",,""
+"sell.needId","Send your ID",,""
+"sell.needProof","{check}: add proof",,""
+"sell.needProblem","{check}: solve the problem",,""
+"sell.terms","Selling terms",,""
+"sell.agree","I agree to the selling terms",,""
+"sell.agreeNeeded","Read and agree to the terms first",,""
+"sell.termsHidden","The selling terms are still being reviewed by an advocate, so listings cannot be sent yet.",,""
+"sell.commissionOn","You pay Ttaka {rate}% of the sale price when a sale to a buyer you met here completes.",,""
+"sell.commissionOff","There is no commission at the moment.",,""
+"sell.submit","Send for review",,""
+"sell.sent","A person is reviewing your listing. You can see the answer here.",,""
+"sell.withdraw","Take it down",,""
+"sell.withdrawConfirm","Take this listing down? Buyers will not see it.",,""
+"sell.renew","Confirm for 60 more days",,""
+"sell.until","Published until {date}",,""
+"sell.view","See it as a buyer",,""
+"sell.reply","Your reply",,""
+"sell.replySend","Send reply",,""
+"sell.reports","Reports about this land",,""
+"sell.removedBody","This listing was removed: {reason}",,""
+"pause.problem","Paused because a check now has a problem.",,""
+"pause.checks_changed","Paused because an answer or proof changed.",,""
+"pause.land_changed","Paused because the land's details changed. Send it for review again.",,""
+"pause.report","Paused because of a serious report. A person is looking at it.",,""
+"pause.seller_check","Paused because the reviewer could not accept the seller's papers.",,""
+"pause.search_differs","Paused because our own search letter does not match.",,""
+"sell.returned","The reviewer sent this back: {reason}",,""
+"review.title","Review listings",,""
+"review.row","Review listings",,""
+"review.emptyTitle","Nothing to review",,""
+"review.missing","Not ready: {count}",,""
+"review.ready","Ready to decide",,""
+"review.openReports","{count} open reports",,""
+"review.land","The land",,""
+"review.checks","Checks and papers",,""
+"review.photos","Photos buyers will see",,""
+"review.metres","Taken {metres} m from the saved place",,""
+"review.noPlace","Not known where it was taken",,""
+"review.openPaper","Open paper {number}",,""
+"review.id","Seller's ID",,""
+"review.idOpen","Open the ID",,""
+"review.idNone","No ID sent yet",,""
+"review.identity","The ID matches the seller",,""
+"review.registration","Company registration seen",,""
+"review.contact_authority","Contact's written authority seen",,""
+"review.owns_or_authorised","Company owns the land or may sell it",,""
+"review.seen","Seen {date}: OK",,""
+"review.seenProblem","Seen {date}: problem",,""
+"review.ok","It is OK",,""
+"review.notOk","There is a problem",,""
+"review.search","Ttaka's own search letter",,""
+"review.searchHelp","Buy it yourself from UgNLIS with Ttaka's account. Never rely on the seller's copy.",,""
+"review.searchDate","Date on the letter",,""
+"review.matches","It matches",,""
+"review.differs","It does not match",,""
+"review.note","Note",,""
+"review.decide","Decide",,""
+"review.stillMissing","Still missing",,""
+"review.approve","Approve and publish",,""
+"review.approveConfirm","Publish this listing with your name as reviewer?",,""
+"review.reject","Send back",,""
+"review.reason","Reason for the seller",,""
+"review.reasonNeeded","Write a reason",,""
+"review.uphold","The report is right",,""
+"review.dismiss","The report is wrong",,""
+"review.upholdConfirm","Agree with this report? A serious one removes the listing.",,""
+"review.nameNeeded","Add your name before you review. Buyers see who reviewed the land.",,""
+"review.name","Your full name",,""
+"review.sellerReply","Seller's reply: {reply}",,""
+"missing.duplicate","Another listing has the same plot or place",,""
+"missing.identity_not_seen","Seller's ID not accepted yet",,""
+"missing.organisation","Company not accepted yet",,""
+"missing.platform_search","Our own search letter is missing or does not match",,""
+"missing.open_report","A serious report is open",,""
+"missing.agreement","The seller has not agreed to the terms",,""
+"consent.point.0","Ttaka is run by [legal name], [address]. Contact us about your data at [email or phone].",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.1","We store what you add: your account details, details of the land, its location, photos, documents, and the people you record.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.2","You must give your name and contact details to have an account. Everything else is your choice, but a check may stay incomplete without it.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.3","We use your information only to run Ttaka for you. We never sell it.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.4","If you are buying, your files are private. Someone else can see a report only if you share it, and you can cancel it.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.5","If you list land for sale, buyers will see parts of what you add. The seller agreement explains which parts.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.6","Companies that host our service handle your information for us: [names].",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.7","We keep your files until you delete them or close your account. We keep sellers' ID records for longer when the law says we must.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.8","You can see, correct, download or delete your information in Settings. You can also complain to the Personal Data Protection Office.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.9","Add only what you need about other people, and tell them you have done so. Do not add details of children.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.point.10","You must be 18 or older to use Ttaka.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.box.0","I agree to Ttaka using my information as described above.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"consent.box.1","I agree to my information being stored in Ireland, outside Uganda.",,"Please translate this last. The sign-up text may still change: an advocate has not approved it."
+"sellerTerms.0","Your right to sell. You own this land or right to land, or you have written authority to sell it. If the owner has died, you have the court document and the family's written consent.",,"Draft: an advocate may still change this."
+"sellerTerms.1","Consents. You will get every consent the law requires before you accept payment. This includes your spouse, co-owners, the registered owner of a kibanja, tenants with the right to a first offer, and the family or clan.",,"Draft: an advocate may still change this."
+"sellerTerms.2","Truth. What you have shown is true and complete. You will tell us within [2] days if anything changes. This includes a dispute, loan, caveat or other sale.",,"Draft: an advocate may still change this."
+"sellerTerms.3","What buyers see. Buyers see your answers, photos, price, size and general area. A buyer whose visit you accept also sees the exact place and your papers. Buyers never see your ID in the app. A buyer may ask to see it when you meet.",,"Draft: an advocate may still change this."
+"sellerTerms.4","Your ID. We check your ID and keep a record of it. We may have to keep it for at least ten years after our dealings end, and give it to the authorities when the law requires.",,"Draft: an advocate may still change this."
+"sellerTerms.5","Review. A person reviews your listing. We may send it back, pause it or remove it. We will tell you why in writing unless the law stops us.",,"Draft: an advocate may still change this."
+"sellerTerms.6","What our review means. A listing on Ttaka is not a promise that the land is safe or that you own it. You may not tell buyers that it is.",,"Draft: an advocate may still change this."
+"sellerTerms.7","Deposits. You will not ask for or accept a deposit before the buyer's checks are done.",,"Draft: an advocate may still change this."
+"sellerTerms.8","Payment for the land. The buyer pays you outside Ttaka. We never hold the price of the land.",,"Draft: an advocate may still change this."
+"sellerTerms.9","Commission. You pay us [rate]% of the final price, or [fixed amount], including any tax. It is due within [14] days after [the transfer is registered / the agreement is signed]. Nothing is due if the sale does not happen.",,"Draft: an advocate may still change this."
+"sellerTerms.10","Refunds. If the sale is cancelled by a court or fails because of a legal problem with the land, we refund the commission within [30] days, unless [exception].",,"Draft: an advocate may still change this."
+"sellerTerms.11","Sale agreement. We do not write sale agreements. You and the buyer should each use your own advocate.",,"Draft: an advocate may still change this."
+"sellerTerms.12","Complaints. Write to [contact]. We reply within [7] days and decide within [21] days.",,"Draft: an advocate may still change this."
+"sellerTerms.13","Appeals. If we remove your listing, you may appeal within [14] days. Someone who did not make the first decision will look at it and reply within [14] days.",,"Draft: an advocate may still change this."
+"sellerTerms.14","Ending this agreement. You can remove your listing at any time. Commission is still due if you sell to a buyer we introduced within [6] months.",,"Draft: an advocate may still change this."
+"sellerTerms.15","Law. The law of Uganda applies. Disputes go first to [mediation], then to the courts of Uganda.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.question","Are you a citizen of Uganda?",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.why","If you are not, you cannot own mailo or freehold land. You can only take a lease, for up to 99 years (Land Act, Cap 236, section 41).",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.howTo.0","If you are a citizen, choose Checked OK. Your answer is enough: do not add your ID or passport.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.howTo.1","If you have taken another citizenship, ask an advocate if you are still a citizen of Uganda.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.howTo.2","If a company is buying, ask an advocate if it counts as a non-citizen. This depends on who controls it.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.howTo.3","If you are buying for someone else, answer for the person who will own the land.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.whoToSee","An advocate, if you are not sure.",,"Draft: an advocate may still change this."
+"check.buyer_citizenship.ifProblem","Do not pay. Ask an advocate about a lease first.",,"Draft: an advocate may still change this."
+"check.seller_identity.question","Have you seen the seller's ID, and does it match the land documents?",,"Draft: an advocate may still change this."
+"check.seller_identity.why","Fraud often starts with a person who is not the owner. The name and photo on the ID should match the person, and the name should match the title or agreement.",,"Draft: an advocate may still change this."
+"check.seller_identity.howTo.0","Ask to see the original ID, not a photo of it.",,"Draft: an advocate may still change this."
+"check.seller_identity.howTo.1","Compare the name with the land documents, letter by letter.",,"Draft: an advocate may still change this."
+"check.seller_identity.howTo.2","Compare the photo with the person in front of you.",,"Draft: an advocate may still change this."
+"check.seller_identity.howTo.3","If a company is selling, ask for its registration documents and the ID of the person signing for it.",,"Draft: an advocate may still change this."
+"check.seller_identity.howTo.4","Do not upload a photo of the ID here. Just record that you saw it.",,"Draft: an advocate may still change this."
+"check.seller_identity.whoToSee","The seller, in person. An advocate can help you compare the documents.",,"Draft: an advocate may still change this."
+"check.seller_identity.ifProblem","Do not pay. If the names do not match, ask an advocate to find out who the real owner is.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.question","Does the seller have the right to sell?",,"Draft: an advocate may still change this."
+"check.authority_to_sell.why","A relative, agent or company may offer land they have no authority to sell. If the owner has died, only someone with legal authority over the estate can sell.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.howTo.0","Ask: is this your own land, or are you selling for someone else?",,"Draft: an advocate may still change this."
+"check.authority_to_sell.howTo.1","If it is for someone else, ask to see the document that gives them the authority.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.howTo.2","If someone is selling for the owner, ask for a registered power of attorney.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.howTo.3","If the owner has died, ask for the probate or letters of administration. Also ask for written consent from the surviving spouse and all children and other direct descendants. A guardian or the court consents for a child.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.howTo.4","If more than one person owns the land, or more than one administrator was appointed, all of them must sign.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.whoToSee","An advocate, to read the authority document.",,"Draft: an advocate may still change this."
+"check.authority_to_sell.ifProblem","Do not pay. Deal only with the owner, or with a person whose authority an advocate has checked.",,"Draft: an advocate may still change this."
+"check.registry_search.question","Do you have an official search letter for this land?",,"Draft: an advocate may still change this."
+"check.registry_search.why","The search letter shows what the land registry has on record. A photocopy of a title from the seller does not.",,"Draft: an advocate may still change this."
+"check.registry_search.howTo.0","Open the search guide in Learn and follow the steps.",,"Draft: an advocate may still change this."
+"check.registry_search.howTo.1","Get the search letter yourself. Do not accept one from the seller.",,"Draft: an advocate may still change this."
+"check.registry_search.howTo.2","Add the letter here, with the date on it.",,"Draft: an advocate may still change this."
+"check.registry_search.howTo.3","Check the date. If the letter is not recent, get a new one just before you pay, because ownership can change.",,"Draft: an advocate may still change this."
+"check.registry_search.whoToSee","The UgNLIS portal, or the Ministry Zonal Office for the area.",,"Draft: an advocate may still change this."
+"check.registry_search.ifProblem","Do not pay. If the registry has no record of the title, ask the Ministry Zonal Office why.",,"Draft: an advocate may still change this."
+"check.title_match.question","Do the name, plot details and size match the search letter?",,"Draft: an advocate may still change this."
+"check.title_match.why","A forged or old title often differs from the registry in one small detail.",,"Draft: an advocate may still change this."
+"check.title_match.howTo.0","Put the title and the search letter side by side.",,"Draft: an advocate may still change this."
+"check.title_match.howTo.1","Compare the owner's name, the block and plot (or volume and folio) and the size.",,"Draft: an advocate may still change this."
+"check.title_match.howTo.2","The name and plot details should be the same. If the size is missing or different, ask a surveyor before you pay.",,"Draft: an advocate may still change this."
+"check.title_match.whoToSee","An advocate, or the Ministry Zonal Office for the area.",,"Draft: an advocate may still change this."
+"check.title_match.ifProblem","Do not pay. Ask the Ministry Zonal Office to explain the difference.",,"Draft: an advocate may still change this."
+"check.title_match.warning.when","The name and plot details match, but the size is missing or different.",,"Draft: an advocate may still change this."
+"check.title_match.warning.then","Ask a surveyor before you pay. The boundary survey check explains how.",,"Draft: an advocate may still change this."
+"check.encumbrances.question","Is the search letter free of mortgages, caveats and court orders?",,"Draft: an advocate may still change this."
+"check.encumbrances.why","These mean that a bank, another person or a court has a claim on the land. While a caveat is in place, the land usually cannot be transferred to you.",,"Draft: an advocate may still change this."
+"check.encumbrances.howTo.0","Read the part of the letter that lists encumbrances.",,"Draft: an advocate may still change this."
+"check.encumbrances.howTo.1","If there is one, ask the seller for proof that it has been removed.",,"Draft: an advocate may still change this."
+"check.encumbrances.howTo.2","A caveat may have been lodged by a husband or wife. Ask who lodged it and why.",,"Draft: an advocate may still change this."
+"check.encumbrances.howTo.3","Then get a new search letter to confirm it.",,"Draft: an advocate may still change this."
+"check.encumbrances.whoToSee","An advocate, and the bank or person named in the letter.",,"Draft: an advocate may still change this."
+"check.encumbrances.ifProblem","Do not pay until a new search letter shows that the claim is gone.",,"Draft: an advocate may still change this."
+"check.lease_terms.question","Do you know how many years are left, the ground rent, and whose consent is needed?",,"Draft: an advocate may still change this."
+"check.lease_terms.why","A lease ends. Unpaid rent or a missing consent can cause you to lose it. The land owner can take the land back if rent is 30 days late.",,"Draft: an advocate may still change this."
+"check.lease_terms.howTo.0","Read the lease and work out how many years are left.",,"Draft: an advocate may still change this."
+"check.lease_terms.howTo.1","Do not assume the lease will be renewed. Renewal needs planning approval.",,"Draft: an advocate may still change this."
+"check.lease_terms.howTo.2","Ask for ground rent receipts.",,"Draft: an advocate may still change this."
+"check.lease_terms.howTo.3","Look for any rule that the land owner must agree to a sale.",,"Draft: an advocate may still change this."
+"check.lease_terms.whoToSee","An advocate, and the owner who gave the lease.",,"Draft: an advocate may still change this."
+"check.lease_terms.ifProblem","Do not pay until an advocate has explained the risk in the lease.",,"Draft: an advocate may still change this."
+"check.landlord_consent.question","Was the registered owner offered the kibanja first, and did they agree to this sale in writing?",,"Draft: an advocate may still change this."
+"check.landlord_consent.why","The Land Act (Cap 236, sections 35 and 36) requires this. Without it the sale is invalid, and the kibanja can go back to the registered owner.",,"Draft: an advocate may still change this."
+"check.landlord_consent.howTo.0","Get consent from the person who is the registered owner today. Check this with a new search letter.",,"Draft: an advocate may still change this."
+"check.landlord_consent.howTo.1","Meet the owner. Ask if they were offered the kibanja first.",,"Draft: an advocate may still change this."
+"check.landlord_consent.howTo.2","Get their consent in writing and add a photo of it.",,"Draft: an advocate may still change this."
+"check.landlord_consent.whoToSee","The registered owner of the land, and an advocate.",,"Draft: an advocate may still change this."
+"check.landlord_consent.ifProblem","Do not pay. Ask the seller to get the registered owner's written consent first. If the owner refuses or does not answer, the seller can appeal. Do not pay while you wait.",,"Draft: an advocate may still change this."
+"check.ground_rent.question","Have you seen receipts for busuulu (ground rent)?",,"Draft: an advocate may still change this."
+"check.ground_rent.why","Receipts show that the registered owner accepts the seller as a tenant. Unpaid rent can become your problem.",,"Draft: an advocate may still change this."
+"check.ground_rent.howTo.0","Ask for the latest receipts and add photos.",,"Draft: an advocate may still change this."
+"check.ground_rent.howTo.1","Check that each receipt shows the land, the period, the amount and the owner's signature.",,"Draft: an advocate may still change this."
+"check.ground_rent.howTo.2","Ask the registered owner if any rent is unpaid.",,"Draft: an advocate may still change this."
+"check.ground_rent.whoToSee","The registered owner or their agent.",,"Draft: an advocate may still change this."
+"check.ground_rent.ifProblem","Do not pay if the owner says the seller is not a tenant or has started to end the tenancy. Ask an advocate.",,"Draft: an advocate may still change this."
+"check.ground_rent.warning.when","Receipts are missing or rent is unpaid, but the owner accepts the seller as a tenant.",,"Draft: an advocate may still change this."
+"check.ground_rent.warning.then","Ask the registered owner in writing how much is owed.",,"Draft: an advocate may still change this."
+"check.clan_consent.question","Have the family and clan heads agreed to this sale?",,"Draft: an advocate may still change this."
+"check.clan_consent.why","Customary land often belongs to a family or clan, not one person. A relative who was left out can challenge the sale.",,"Draft: an advocate may still change this."
+"check.clan_consent.howTo.0","Ask who must agree when land is sold in this family or clan. The rules differ from one community to another.",,"Draft: an advocate may still change this."
+"check.clan_consent.howTo.1","Ask whether any woman, child or person with a disability in the family uses or has a claim to this land. A decision that shuts them out can be cancelled.",,"Draft: an advocate may still change this."
+"check.clan_consent.howTo.2","Meet them together, with the LC1 if possible.",,"Draft: an advocate may still change this."
+"check.clan_consent.howTo.3","Write down the names of those who agreed, and add them under People.",,"Draft: an advocate may still change this."
+"check.clan_consent.whoToSee","The family head, the clan elders and the LC1 chairperson.",,"Draft: an advocate may still change this."
+"check.clan_consent.ifProblem","Do not pay until everyone who must agree has agreed in writing.",,"Draft: an advocate may still change this."
+"check.customary_certificate.question","If there is a Certificate of Customary Ownership (CCO), has the office that issued it confirmed it?",,"Draft: an advocate may still change this."
+"check.customary_certificate.why","Many customary plots have no certificate, and that alone is not a problem. If there is one, it should be real.",,"Draft: an advocate may still change this."
+"check.customary_certificate.howTo.0","Ask if there is a certificate, and which office issued it.",,"Draft: an advocate may still change this."
+"check.customary_certificate.howTo.1","Take the details to that office and ask them to confirm.",,"Draft: an advocate may still change this."
+"check.customary_certificate.howTo.2","Read the certificate for any limit on selling.",,"Draft: an advocate may still change this."
+"check.customary_certificate.howTo.3","The sale must be registered with the recorder at that office. Until then the land is not yours.",,"Draft: an advocate may still change this."
+"check.customary_certificate.howTo.4","If there is no certificate, choose Not applicable and write that down.",,"Draft: an advocate may still change this."
+"check.customary_certificate.whoToSee","The office named on the certificate.",,"Draft: an advocate may still change this."
+"check.customary_certificate.ifProblem","Do not pay if the office cannot confirm the certificate, or if it limits the sale. Ask the office and an advocate first.",,"Draft: an advocate may still change this."
+"check.family_consent.question","If a family lives on this land or lives from it, has the spouse agreed in writing?",,"Draft: an advocate may still change this."
+"check.family_consent.why","The Land Act (Cap 236, section 40) requires the spouse's consent for family land. A court has cancelled a sale made without it, years after the buyer paid. This is so even if you did not know the seller was married.",,"Draft: an advocate may still change this."
+"check.family_consent.howTo.0","Ask if the seller is married and if the family lives on or farms this land.",,"Draft: an advocate may still change this."
+"check.family_consent.howTo.1","Meet the spouse yourself. Do not rely on a phone call.",,"Draft: an advocate may still change this."
+"check.family_consent.howTo.2","Get the consent in writing on Form 41, signed by every spouse and a witness, before you sign or pay. Add a photo of it.",,"Draft: an advocate may still change this."
+"check.family_consent.howTo.3","If this is not family land, choose Not applicable and write the reason.",,"Draft: an advocate may still change this."
+"check.family_consent.whoToSee","The spouse, and an advocate to prepare the written consent.",,"Draft: an advocate may still change this."
+"check.family_consent.ifProblem","Do not pay. Without written consent the sale can be cancelled.",,"Draft: an advocate may still change this."
+"check.site_visit.question","Has someone you trust visited the land in person?",,"Draft: an advocate may still change this."
+"check.site_visit.why","Some people are shown one plot and sold another. A visit shows what no document can.",,"Draft: an advocate may still change this."
+"check.site_visit.howTo.0","Go in daylight and take someone with you. Carry no cash.",,"Draft: an advocate may still change this."
+"check.site_visit.howTo.1","Check that a vehicle can reach the plot from a public road.",,"Draft: an advocate may still change this."
+"check.site_visit.howTo.2","Take photos in the app from each corner, and of the road.",,"Draft: an advocate may still change this."
+"check.site_visit.howTo.3","Save the location while you are standing on the land.",,"Draft: an advocate may still change this."
+"check.site_visit.howTo.4","If you live abroad, send someone who is not connected to the seller.",,"Draft: an advocate may still change this."
+"check.site_visit.whoToSee","A relative, friend, advocate or surveyor who has no link to the seller.",,"Draft: an advocate may still change this."
+"check.site_visit.ifProblem","Do not pay for land that you or someone you trust could not find or enter.",,"Draft: an advocate may still change this."
+"check.occupants.question","Do you know everyone who lives, farms or has buried family on this land?",,"Draft: an advocate may still change this."
+"check.occupants.why","The Land Act protects some people who occupy land they do not own. A search letter does not show them. If you buy, you must respect their rights.",,"Draft: an advocate may still change this."
+"check.occupants.howTo.0","Walk the whole plot. Look for houses, gardens, animals and graves.",,"Draft: an advocate may still change this."
+"check.occupants.howTo.1","Ask each person who they are, how long they have been there and who allowed them.",,"Draft: an advocate may still change this."
+"check.occupants.howTo.2","Add each one under People.",,"Draft: an advocate may still change this."
+"check.occupants.howTo.3","If tenants live on titled land, ask for proof that the owner offered it to them first.",,"Draft: an advocate may still change this."
+"check.occupants.howTo.4","If nobody uses the land, write that in the note and add photos.",,"Draft: an advocate may still change this."
+"check.occupants.whoToSee","The people on the land, the neighbours and the LC1 chairperson.",,"Draft: an advocate may still change this."
+"check.occupants.ifProblem","Do not pay until an advocate has explained what rights these people have.",,"Draft: an advocate may still change this."
+"check.neighbours.question","Have the neighbours and the LC1 confirmed the boundaries, and said whether there is a dispute?",,"Draft: an advocate may still change this."
+"check.neighbours.why","Neighbours usually know who owns the land, where it ends and who has argued about it.",,"Draft: an advocate may still change this."
+"check.neighbours.howTo.0","Speak to the neighbours on every side, without the seller if you can.",,"Draft: an advocate may still change this."
+"check.neighbours.howTo.1","Ask who owns the land, where it ends and if anyone else claims it.",,"Draft: an advocate may still change this."
+"check.neighbours.howTo.2","Check that the LC1 chairperson is the one now in office, and ask the same questions. An LC1 letter is not proof of ownership.",,"Draft: an advocate may still change this."
+"check.neighbours.howTo.3","Record their names under People.",,"Draft: an advocate may still change this."
+"check.neighbours.whoToSee","The neighbours on every side and the LC1 chairperson.",,"Draft: an advocate may still change this."
+"check.neighbours.ifProblem","Do not pay until the disagreement is settled in writing.",,"Draft: an advocate may still change this."
+"check.neighbours.warning.when","A neighbour or the LC1 could not be reached, and nobody has reported a dispute.",,"Draft: an advocate may still change this."
+"check.neighbours.warning.then","Try again before you pay. The person you could not reach may know about a dispute.",,"Draft: an advocate may still change this."
+"check.disputes.question","Have you asked about court cases, clan disputes and caveats?",,"Draft: an advocate may still change this."
+"check.disputes.why","A dispute can follow the land to the new owner.",,"Draft: an advocate may still change this."
+"check.disputes.howTo.0","Ask the seller directly, and write down the answer.",,"Draft: an advocate may still change this."
+"check.disputes.howTo.1","Ask the LC1, the neighbours and, where there is one, the clan.",,"Draft: an advocate may still change this."
+"check.disputes.howTo.2","Ask an advocate to check for court cases about the land.",,"Draft: an advocate may still change this."
+"check.disputes.whoToSee","The LC1 chairperson, clan elders and an advocate.",,"Draft: an advocate may still change this."
+"check.disputes.ifProblem","Do not pay. Ask an advocate what the dispute means for you. Do not send a surveyor to disputed land until your advocate says it is allowed.",,"Draft: an advocate may still change this."
+"check.protected_land.question","Is the land outside wetlands, riverbanks, lakeshores, forest reserves, national parks and road reserves?",,"Draft: an advocate may still change this."
+"check.protected_land.why","You may not be able to build on protected land, and you could lose what you build. Having a title does not make it legal to build there.",,"Draft: an advocate may still change this."
+"check.protected_land.howTo.0","Look for water, papyrus, forest and road markers.",,"Draft: an advocate may still change this."
+"check.protected_land.howTo.1","Ask the district for the environment officer and the physical planner, and ask them about this place.",,"Draft: an advocate may still change this."
+"check.protected_land.howTo.2","Ask a surveyor to compare the plot with the official maps.",,"Draft: an advocate may still change this."
+"check.protected_land.whoToSee","The district environment officer, the physical planner and a registered surveyor.",,"Draft: an advocate may still change this."
+"check.protected_land.ifProblem","Do not pay. Ask the responsible office for its answer in writing.",,"Draft: an advocate may still change this."
+"check.plot_size.question","If the plot is for a home or a business, is it at least 450 square metres?",,"Draft: an advocate may still change this."
+"check.plot_size.why","In December 2026 the Ministry of Lands said no new home or business plot may be smaller than 450 square metres (about 50 by 100 feet, or 11 decimals). A smaller new plot may not get its own title. Older plots with lawful permission are still valid.",,"Draft: an advocate may still change this."
+"check.plot_size.howTo.0","Look for the size on the title, the survey or the agreement.",,"Draft: an advocate may still change this."
+"check.plot_size.howTo.1","One acre is about 4,047 square metres. One decimal is about 40 square metres.",,"Draft: an advocate may still change this."
+"check.plot_size.howTo.2","If the land is for farming, choose Not applicable and write the reason.",,"Draft: an advocate may still change this."
+"check.plot_size.whoToSee","A registered surveyor, or the physical planner at the district.",,"Draft: an advocate may still change this."
+"check.plot_size.ifProblem","Do not pay until the physical planner confirms in writing what is allowed.",,"Draft: an advocate may still change this."
+"check.plot_size.warning.when","The plot is smaller, but it already has its own title or lawful permission.",,"Draft: an advocate may still change this."
+"check.plot_size.warning.then","Ask the physical planner to confirm in writing that the title or permission still counts.",,"Draft: an advocate may still change this."
+"check.subdivision.question","If the plot was cut from a larger one, did the planning committee give permission?",,"Draft: an advocate may still change this."
+"check.subdivision.why","The Physical Planning Act says land may not be divided without permission. If it was, the sale can be void and you may not get a title.",,"Draft: an advocate may still change this."
+"check.subdivision.howTo.0","Ask if this plot was part of a larger piece of land.",,"Draft: an advocate may still change this."
+"check.subdivision.howTo.1","Ask to see the planning committee's permission, and add a photo of it.",,"Draft: an advocate may still change this."
+"check.subdivision.howTo.2","Ask for the approved plan as well as the permission. Check that your plot and its road are on it.",,"Draft: an advocate may still change this."
+"check.subdivision.howTo.3","If the land was never divided, choose Not applicable and write the reason.",,"Draft: an advocate may still change this."
+"check.subdivision.whoToSee","The physical planning committee at the district or municipality.",,"Draft: an advocate may still change this."
+"check.subdivision.ifProblem","Do not pay until the permission has been given and you have seen it.",,"Draft: an advocate may still change this."
+"check.boundary_survey.question","Has a registered surveyor opened the boundaries?",,"Draft: an advocate may still change this."
+"check.boundary_survey.why","The land you were shown may not be the land on the title. Only a survey can show this. A phone location cannot.",,"Draft: an advocate may still change this."
+"check.boundary_survey.howTo.0","Choose your own registered surveyor. Ask to see the surveyor's current licence.",,"Draft: an advocate may still change this."
+"check.boundary_survey.howTo.1","Be there when the boundaries are opened, with the neighbours.",,"Draft: an advocate may still change this."
+"check.boundary_survey.howTo.2","Add the surveyor's report here.",,"Draft: an advocate may still change this."
+"check.boundary_survey.whoToSee","A registered surveyor you have chosen.",,"Draft: an advocate may still change this."
+"check.boundary_survey.ifProblem","Do not pay until the difference on the ground has been explained and settled.",,"Draft: an advocate may still change this."
+"check.written_agreement.question","Has an advocate prepared or reviewed the sale agreement, with witnesses?",,"Draft: an advocate may still change this."
+"check.written_agreement.why","The agreement is your main proof if something goes wrong. The agreement does not make you the owner of titled land. The transfer must also be registered.",,"Draft: an advocate may still change this."
+"check.written_agreement.howTo.0","Choose your own advocate, not the seller's.",,"Draft: an advocate may still change this."
+"check.written_agreement.howTo.1","Do not pay a broker to write the agreement. Only an advocate may do this for a fee.",,"Draft: an advocate may still change this."
+"check.written_agreement.howTo.2","Check that the agreement describes the land, the price and what happens if the sale fails.",,"Draft: an advocate may still change this."
+"check.written_agreement.howTo.3","Sign with witnesses from both sides, and keep an original copy.",,"Draft: an advocate may still change this."
+"check.written_agreement.howTo.4","Pay in a way that leaves a record.",,"Draft: an advocate may still change this."
+"check.written_agreement.whoToSee","Your own advocate.",,"Draft: an advocate may still change this."
+"check.written_agreement.ifProblem","Do not sign or pay until your advocate is satisfied.",,"Draft: an advocate may still change this."
+"guide.land-types.title","What is the seller selling?",,"Draft: an advocate may still change this."
+"guide.land-types.summary","The five things people sell, and how to tell which one it is.",,"Draft: an advocate may still change this."
+"guide.land-types.0.heading","Title on mailo or freehold land",,"Draft: an advocate may still change this."
+"guide.land-types.0.paragraph.0","The seller is the registered owner and holds a title. Mailo has no end date. Freehold usually has none, but read the title for conditions.",,"Draft: an advocate may still change this."
+"guide.land-types.0.paragraph.1","Only Ugandan citizens can own mailo or freehold land.",,"Draft: an advocate may still change this."
+"guide.land-types.0.paragraph.2","Mailo land is common in central Uganda. Other people may have rights to live on it, so always check who is there.",,"Draft: an advocate may still change this."
+"guide.land-types.1.heading","Kibanja",,"Draft: an advocate may still change this."
+"guide.land-types.1.paragraph.0","The seller lives on or uses land that someone else holds the title to. You are buying the right to occupy, not the title.",,"Draft: an advocate may still change this."
+"guide.land-types.1.paragraph.1","The registered owner matters as much as the seller. You need the owner's written consent, and the seller must offer it to the registered owner first.",,"Draft: an advocate may still change this."
+"guide.land-types.2.heading","Lease",,"Draft: an advocate may still change this."
+"guide.land-types.2.paragraph.0","The seller holds the land for a fixed number of years. Ask how many are left, and what rent is due.",,"Draft: an advocate may still change this."
+"guide.land-types.2.paragraph.1","A non-citizen can lease land for up to 99 years.",,"Draft: an advocate may still change this."
+"guide.land-types.3.heading","Customary land",,"Draft: an advocate may still change this."
+"guide.land-types.3.paragraph.0","The land is held under the customs of a family or clan. There is often no title. Some people have a Certificate of Customary Ownership (CCO). If there is a certificate, the sale must be registered with the recorder.",,"Draft: an advocate may still change this."
+"guide.land-types.3.paragraph.1","The people who must agree may be more than the person selling.",,"Draft: an advocate may still change this."
+"guide.land-types.4.heading","If you are not sure",,"Draft: an advocate may still change this."
+"guide.land-types.4.step.0","Ask the seller: do you have a title? Whose name is on it?",,"Draft: an advocate may still change this."
+"guide.land-types.4.step.1","If the name is not the seller's, it may be a kibanja, or the seller may be acting for someone else.",,"Draft: an advocate may still change this."
+"guide.land-types.4.step.2","If there is no title at all, ask the LC1 how the land is held.",,"Draft: an advocate may still change this."
+"guide.land-types.4.step.3","If you still do not know, ask an advocate before you go further.",,"Draft: an advocate may still change this."
+"guide.search-letter.title","How to get an official search letter",,"Draft: an advocate may still change this."
+"guide.search-letter.summary","Search the land registry through UgNLIS, the government's land portal.",,"Draft: an advocate may still change this."
+"guide.search-letter.0.heading","What you need",,"Draft: an advocate may still change this."
+"guide.search-letter.0.step.0","The title details: volume and folio, or county, block and plot. Ask the seller for them.",,"Draft: an advocate may still change this."
+"guide.search-letter.0.step.1","A phone or computer, and a way to pay.",,"Draft: an advocate may still change this."
+"guide.search-letter.0.step.2","The Ministry of Lands says each search on the portal costs UGX 10,000. The search letter may have a different price. Check before you pay. Search credits are not refunded.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.heading","Steps",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.0","Open the official portal, or the UgNLIS app from the Ministry of Lands.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.1","Create your own account, or sign in. Ttaka never needs your UgNLIS password.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.2","Pay the search fee as the portal explains.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.3","Choose Search letter and enter the title details.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.4","Save the letter on your phone.",,"Draft: an advocate may still change this."
+"guide.search-letter.1.step.5","Come back to your land file and add the letter, with the date on it.",,"Draft: an advocate may still change this."
+"guide.search-letter.2.heading","The county can be confusing",,"Draft: an advocate may still change this."
+"guide.search-letter.2.paragraph.0","UgNLIS uses the old land registry counties, not today's local government counties. If a search finds nothing, check the county name on the title.",,"Draft: an advocate may still change this."
+"guide.search-letter.3.heading","The letter, not the screen",,"Draft: an advocate may still change this."
+"guide.search-letter.3.paragraph.0","The portal says its search results do not replace the official search letter. Get the letter itself.",,"Draft: an advocate may still change this."
+"guide.search-letter.3.paragraph.1","The portal copies its records once a day, and there can be delays.",,"Draft: an advocate may still change this."
+"guide.search-letter.4.heading","What the letter does not show",,"Draft: an advocate may still change this."
+"guide.search-letter.4.paragraph.0","It does not show who lives on the land, or whether a spouse agreed to the sale. Do the other checks too.",,"Draft: an advocate may still change this."
+"guide.visit-safely.title","How to visit land safely",,"Draft: an advocate may still change this."
+"guide.visit-safely.summary","What to do before, during and after a visit.",,"Draft: an advocate may still change this."
+"guide.visit-safely.0.heading","Before you go",,"Draft: an advocate may still change this."
+"guide.visit-safely.0.step.0","Go in daylight.",,"Draft: an advocate may still change this."
+"guide.visit-safely.0.step.1","Take someone with you, and tell a third person where you are going.",,"Draft: an advocate may still change this."
+"guide.visit-safely.0.step.2","Carry no cash.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.heading","On the land",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.0","Walk the whole boundary, not only the road side.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.1","Look for a road that a vehicle can use.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.2","Look for water, papyrus, a river or a lake within about 100 metres.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.3","Take photos in the app. It works without internet.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.4","Save the location while you are standing there.",,"Draft: an advocate may still change this."
+"guide.visit-safely.1.step.5","Speak to the neighbours without the seller, if you can.",,"Draft: an advocate may still change this."
+"guide.visit-safely.2.heading","Afterwards",,"Draft: an advocate may still change this."
+"guide.visit-safely.2.step.0","Fill in the checks the same day.",,"Draft: an advocate may still change this."
+"guide.visit-safely.2.step.1","Do not let anyone rush you into paying a deposit.",,"Draft: an advocate may still change this."
+"guide.visit-safely.2.step.2","Do not visit or survey land that is in dispute without asking your advocate.",,"Draft: an advocate may still change this."

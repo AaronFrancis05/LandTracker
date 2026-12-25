@@ -10,7 +10,7 @@ const list = (items: string[]) => items.map((item) => `<p>${escapeHtml(item)}</p
 
 /** The page that becomes the PDF. Everything a user typed is escaped. */
 export function reportHtml(view: ReportView): string {
-    const resultColor = view.resultKind === "stop" ? colors.destructive : view.resultKind === "complete" ? colors.success : colors.warning;
+    const resultColor = view.resultLook === "stop" ? colors.destructive : view.resultLook === "complete" ? colors.success : colors.warning;
     const sections = view.sections
         .map(
             (section) => `<h2>${escapeHtml(section.title)} (${section.items.length})</h2>

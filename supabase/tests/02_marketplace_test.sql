@@ -56,6 +56,7 @@ select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_tem
 select public.save_check(pg_temp.id('f1'), r.id, 'ok', 'secret note', null, 'S', '2026-12-01', 1, 0)
 from public.check_rules r where r.seller and r.groups && array['all', 'kibanja'];
 select pg_temp.check_that(array['check:landlord_consent'] <@ public.listing_todo(pg_temp.the('listing')), 'an answer without proof is not enough');
+select pg_temp.check_that(not array['check:buyer_citizenship'] <@ public.listing_todo(pg_temp.the('listing')), 'a seller is not asked about the buyer''s citizenship');
 insert into public.documents (land_file_id, check_id, kind, storage_path, sha256, mime_type)
 select pg_temp.id('f1'), r.id, 'photo', pg_temp.id('a1') || '/' || pg_temp.id('f1') || '/' || r.id || '.jpg', repeat('a', 64), 'image/jpeg'
 from public.check_rules r where r.seller and r.groups && array['all', 'kibanja'];
@@ -117,7 +118,9 @@ select pg_temp.check_that(pg_temp.status() = 'live', 'approved');
 select pg_temp.act_as(null);
 select pg_temp.check_that(jsonb_array_length(public.search_listings('muko', null, 60000000, 400, null, 'mailo', 'home')) = 1, 'found by search');
 select pg_temp.check_that(public.search_listings('Gulu') = '[]' and public.search_listings(p_max_price => 100) = '[]' and public.search_listings('%') = '[]', 'search filters work');
-select pg_temp.check_that((public.get_listing(pg_temp.the('listing')) || jsonb_build_object('s', public.search_listings()))::text
+-- Random ids are left out: their digits can look like a phone number or a place.
+select pg_temp.check_that(regexp_replace((public.get_listing(pg_temp.the('listing')) || jsonb_build_object('s', public.search_listings()))::text,
+    '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}', '', 'g')
     !~ '361234|714321|"block"|"plot"|"110"|secret note|0772|00000000a1"|test.invalid|"seller_id"', 'no exact place, plot number, note, phone or seller id');
 select pg_temp.check_that(public.get_listing(pg_temp.the('listing')) ->> 'reviewer_name' = 'Reviewer One'
     and exists (select 1 from jsonb_array_elements(public.get_listing(pg_temp.the('listing')) -> 'checks') c where c ->> 'check_id' = 'boundary_survey' or c ->> 'status' = 'todo'), 'who checked, and what is unchecked');
@@ -195,7 +198,7 @@ select public.report_listing(pg_temp.the('listing'), 'not_owner', 'His brother o
 select pg_temp.check_that(pg_temp.status() = 'paused' and public.search_listings() = '[]', 'a serious report pauses at once');
 select pg_temp.act_as(pg_temp.id('a1'));
 select pg_temp.check_that(pg_temp.blocked($q$select public.submit_listing(pg_temp.the('listing'), 'v1')$q$) and pg_temp.blocked($q$select public.change_listing(pg_temp.the('listing'), 'withdraw')$q$), 'the seller cannot go around a report');
-select pg_temp.check_that(public.my_listing_reports(pg_temp.the('listing'))::text like '%brother%' and public.my_listing_reports(pg_temp.the('listing'))::text not like '%b1%', 'the seller is told why, not who');
+select pg_temp.check_that(public.my_listing_reports(pg_temp.the('listing'))::text like '%brother%' and public.my_listing_reports(pg_temp.the('listing'))::text not like '%' || pg_temp.id('b1') || '%', 'the seller is told why, not who');
 insert into ids select 'report', (r ->> 'id')::uuid from jsonb_array_elements(public.my_listing_reports(pg_temp.the('listing'))) r where r ->> 'reason' = 'not_owner';
 select public.reply_to_report(pg_temp.the('report'), 'He signed the consent');
 select pg_temp.act_as(pg_temp.id('d1'));
@@ -259,6 +262,8 @@ select pg_temp.check_that(pg_temp.blocked($q$insert into public.commissions (rat
 select pg_temp.check_that((select f ->> 'rate' is null and f ->> 'buyer_result' = 'not_ready' and (f ->> 'has_completion_proof')::boolean from public.deal_facts(pg_temp.the('enquiry')) f), 'facts: agreed without commission, buyer not finished');
 insert into public.check_results (land_file_id, check_id, status, reason) select pg_temp.the('buyer_file'), id, 'not_applicable', 'test' from public.check_rules;
 select pg_temp.check_that(public.deal_facts(pg_temp.the('enquiry')) ->> 'buyer_result' = 'complete', 'facts: complete');
+update public.check_results set status = 'warning' where land_file_id = pg_temp.the('buyer_file') and check_id = 'plot_size';
+select pg_temp.check_that(public.deal_facts(pg_temp.the('enquiry')) ->> 'buyer_result' = 'complete', 'facts: a warning does not stop');
 update public.check_results set status = 'problem' where land_file_id = pg_temp.the('buyer_file') and check_id = 'disputes';
 select pg_temp.check_that(public.deal_facts(pg_temp.the('enquiry')) ->> 'buyer_result' = 'stop', 'facts: stop');
 

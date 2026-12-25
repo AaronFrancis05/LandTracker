@@ -21,10 +21,15 @@ export interface CheckText {
     whoToSee: string;
     /** Shown when the answer is "problem". */
     ifProblem: string;
+    /** Only for checks where a smaller problem is a warning, not a reason to stop. */
+    warning?: { when: string; then: string };
 }
 
+/** "disputed": there is a rule, but people disagree about its legal force. */
+export type Basis = "law" | "practice" | "law_and_practice" | "disputed";
+
 export interface CheckContent extends CheckRule, Reviewable {
-    basis: "law" | "practice";
+    basis: Basis;
     en: CheckText;
     /** Add only text translated by a person. */
     lg?: CheckText;

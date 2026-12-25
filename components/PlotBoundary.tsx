@@ -17,11 +17,12 @@ const line: Record<DisplayStatus, keyof typeof colors> = {
     ok: "success",
     not_applicable: "success",
     no_proof: "warning",
+    warning: "warning",
     problem: "destructive",
     todo: "control",
 };
 
-const ORDER: DisplayStatus[] = ["ok", "not_applicable", "no_proof", "problem", "todo"];
+const ORDER: DisplayStatus[] = ["ok", "not_applicable", "no_proof", "warning", "problem", "todo"];
 
 /**
  * One stretch of boundary for each check. The plot is closed only when every check is done.

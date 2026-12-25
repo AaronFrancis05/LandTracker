@@ -8,11 +8,12 @@ import type { ReportView } from "@/lib/report/build";
 const tone = {
     stop: ["bg-destructive", "text-on-primary", "text-on-primary"],
     not_ready: ["bg-warning-soft", "text-warning", "text-foreground"],
+    careful: ["bg-warning-soft", "text-warning", "text-foreground"],
     complete: ["bg-success-soft", "text-success", "text-foreground"],
 } as const;
 
 export function ReportBody({ view }: { view: ReportView }) {
-    const [band, titleColor, textColor] = tone[view.resultKind];
+    const [band, titleColor, textColor] = tone[view.resultLook];
     return (
         <View className="gap-5">
             <Small>{view.madeOn}</Small>

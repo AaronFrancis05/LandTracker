@@ -1,4 +1,5 @@
 import { colors } from "@/constants/theme";
+import { t } from "@/i18n";
 
 /** One area on the map. Always an area, never a point: the app does not show exact places on a public map. */
 export interface MapArea {
@@ -24,15 +25,22 @@ export function mapHtml(areas: readonly MapArea[], { moves = true } = {}): strin
     const data = areas.map(({ id, bounds, label, color, fill = 0.35, line = 1.5 }) => ({ id, bounds, label, color: colors[color], fill, line }));
     const json = JSON.stringify({ areas: data, home: HOME }).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${SCRIPT}
-<style>html,body,#map{height:100%;margin:0;background:${colors.background}}body{font:16px sans-serif}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;color:${colors.primary}!important}.leaflet-tile-pane{filter:saturate(.55)}.leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;box-shadow:none!important}#none{padding:24px;color:${colors.foreground}}</style></head>
-<body><div id="map"><p id="none" hidden>The map needs internet.</p></div><script>
+<style>html,body,#map{height:100%;margin:0;background:${colors.background}}body{font:16px sans-serif}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;color:${colors.primary}!important}.leaflet-tile-pane{filter:saturate(.55)}.leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;box-shadow:none!important}#none{position:absolute;left:0;right:0;top:0;z-index:900;margin:0;padding:16px 16px 16px 72px;pointer-events:none;color:${colors.foreground}}</style></head>
+<body><div id="map"></div><p id="none" role="status" hidden></p><script>
 const send = (id) => (window.ReactNativeWebView ? window.ReactNativeWebView.postMessage(id) : parent.postMessage({ landtrackerArea: id }, "*"));
-if (!window.L) document.getElementById("none").hidden = false;
-else {
+const none = document.getElementById("none");
+none.textContent = ${JSON.stringify(t("map.failed")).replace(/</g, "\\u003c")};
+if (!window.L) {
+  none.style.paddingLeft = "16px";
+  none.hidden = false;
+} else {
+  let seen = false;
   const { areas, home } = ${json};
   const map = L.map("map", { attributionControl: true, scrollWheelZoom: false, dragging: ${moves}, preferCanvas: areas.length > 200 });
   map.attributionControl.setPrefix(false);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 15, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 15, attribution: "&copy; OpenStreetMap contributors" })
+    // Without the pictures of the map there are only squares on an empty ground, so say what is wrong.
+    .on("tileerror", () => (none.hidden = seen)).on("tileload", () => (none.hidden = seen = true)).addTo(map);
   const box = (b) => [[b[0], b[1]], [b[2], b[3]]];
   let all = null;
   for (const area of areas) {

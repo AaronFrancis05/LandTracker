@@ -423,6 +423,7 @@
 "find.maxPrice","Highest price (UGX)",,""
 "find.minSize","Smallest size (square metres)",,""
 "find.maxSize","Largest size (square metres)",,""
+"map.failed","The map could not load. Check your internet.",,""
 "find.purpose","What for?",,""
 "find.list","List",,""
 "find.map","Map",,""

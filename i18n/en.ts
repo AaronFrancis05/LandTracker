@@ -270,6 +270,7 @@ export const en = {
 
     "find.title": "Find land", "find.area": "Area or district", "find.search": "Search", "find.filters": "More choices", "find.any": "Any",
     "find.minPrice": "Lowest price (UGX)", "find.maxPrice": "Highest price (UGX)", "find.minSize": "Smallest size (square metres)", "find.maxSize": "Largest size (square metres)",
+    "map.failed": "The map could not load. Check your internet.",
     "find.purpose": "What for?", "find.list": "List", "find.map": "Map", "find.more": "Show more",
     "find.emptyTitle": "No land found", "find.emptyBody": "Try a larger area or fewer choices.",
     "find.mapNote": "Squares show the general area, about 1 km wide. The exact place is shown after the seller accepts your visit.",

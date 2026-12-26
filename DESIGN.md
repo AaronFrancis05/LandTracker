@@ -23,7 +23,7 @@ Land first: real ground, a map-like pattern and calm sage around it. Official, e
 - **One main button** on each screen, fixed at the bottom where a thumb reaches it. On a land file it names the next check.
 - **Choosing:** `Choices` for a list with explanations, `Chips` for a few short words, `Segments` to change what the screen shows.
 - **Status is always a word and an icon**, never colour alone.
-- **Maps** show an area, never a point. The tiles are made paler so our squares stand out, and the OpenStreetMap credit always shows.
+- **Maps** show an area, never a point. The tiles are made paler so our squares stand out, and the OpenStreetMap credit always shows. When the map cannot load, it says so and never stays an empty box.
 - **Touch areas** are 48 px or more.
 - **Draft legal text** always shows its draft label before the text.
 - **Movement** (`components/motion.tsx`, times in `motion` in the theme) shows what changed or answers a finger. It never makes anyone wait.

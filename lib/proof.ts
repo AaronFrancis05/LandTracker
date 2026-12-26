@@ -31,12 +31,14 @@ export function mimeTypeOf(reported: string | null | undefined, name: string): s
     return EXTENSIONS[name.split(/[?#]/)[0]?.split(".").pop()?.toLowerCase() ?? ""] ?? null;
 }
 
-interface Picked {
+export interface Picked {
     uri: string;
     mimeType: string | null;
+    /** Pixels across. Only for photos. */
+    width?: number;
 }
 
-async function pick(source: ProofSource): Promise<Picked | null> {
+export async function pick(source: ProofSource): Promise<Picked | null> {
     if (source === "pdf") {
         const result = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true });
         const file = result.canceled ? undefined : result.assets[0];
@@ -48,7 +50,7 @@ async function pick(source: ProofSource): Promise<Picked | null> {
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7, exif: false };
     const result = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     const photo = result.canceled ? undefined : result.assets[0];
-    return photo ? { uri: photo.uri, mimeType: mimeTypeOf(photo.mimeType, photo.fileName ?? photo.uri) } : null;
+    return photo ? { uri: photo.uri, mimeType: mimeTypeOf(photo.mimeType, photo.fileName ?? photo.uri), width: photo.width } : null;
 }
 
 /** Where a site photo was taken. Never blocks the photo: no permission simply means no location. */

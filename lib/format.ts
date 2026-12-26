@@ -7,6 +7,10 @@ export const formatNumber = (amount: number): string => Math.round(amount).toStr
 /** UGX has no decimals. */
 export const formatUgx = (amount: number): string => `${amount < 0 ? "-" : ""}UGX ${formatNumber(Math.abs(amount))}`;
 
+/** "UGX 70M" where there is little room. Only for whole millions, so the price is never rounded. */
+export const formatUgxShort = (amount: number): string =>
+    amount >= 1_000_000 && amount % 1_000_000 === 0 ? `UGX ${formatNumber(amount / 1_000_000)}M` : formatUgx(amount);
+
 /** Reads "50,000,000" or "50 000 000". Null when it is not a whole number above zero. */
 export function parseAmount(text: string): number | null {
     const digits = text.replace(/[,\s]/g, "");

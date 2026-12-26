@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Linking, ScrollView, View } from "react-native";
+import { Linking, ScrollView, useWindowDimensions, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
+import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { Body, Button, Card, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small, StatusLabel, TextField } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
@@ -39,6 +40,7 @@ export default function ReviewScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { data: review, failed, reload } = useLoad(useCallback(() => reviewListing(id), [id]));
     const { busy, error, run } = useAction();
+    const width = Math.min(useWindowDimensions().width, 640) - 32;
     if (!review) return <Screen back>{failed ? <ErrorState onRetry={() => void reload()} /> : <Loading />}</Screen>;
     const act = (work: () => Promise<unknown>) =>
         void run(async () => {
@@ -68,6 +70,14 @@ export default function ReviewScreen() {
                 {review.description ? <Card><Body>{review.description}</Body></Card> : null}
             </Section>
             <Section title={t("review.photos")}>
+                {review.aerial ? (
+                    <>
+                        <View className="overflow-hidden rounded-panel">
+                            <AerialPhoto dim={false} aerial={review.aerial} width={width} height={(width * review.aerial.height) / review.aerial.width} />
+                        </View>
+                        <Notice tone="warning">{t("review.aerial")}</Notice>
+                    </>
+                ) : null}
                 <ScrollView horizontal contentContainerClassName="gap-3">
                     {review.photos.map((path, index) => (
                         <View key={path} className="overflow-hidden rounded-panel">

@@ -1,4 +1,5 @@
 import type { CheckStatus, Interest, Tenure } from "@/lib/checks";
+import type { Aerial } from "@/lib/market/outline";
 
 export const PURPOSES = ["home", "farm", "business", "industry"] as const;
 export type Purpose = (typeof PURPOSES)[number];
@@ -19,6 +20,8 @@ export interface ListingCard {
     approx_longitude: number | null;
     reviewed_at: string | null;
     photo: string | null;
+    /** Extra, from the seller. Not taken in the app. */
+    aerial: Aerial | null;
 }
 
 export interface ListingCheck {
@@ -158,6 +161,7 @@ export interface Review {
     people: { name: string; relation: string }[];
     organisation: Organisation | null;
     photos: string[];
+    aerial: Aerial | null;
     seller_checks: { check_type: string; result: "ok" | "problem"; seen_on: string }[];
     id_files: string[];
     searches: { issued_on: string; matches: boolean; note: string | null }[];

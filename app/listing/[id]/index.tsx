@@ -4,6 +4,7 @@ import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 
 import { LandCard, Pill, purposeIcons } from "@/components/LandCard";
 import { AreaMap } from "@/components/map/AreaMap";
+import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { Body, Button, Card, EmptyState, ErrorState, Group, Icon, Loading, Notice, Row, Screen, Section, Small, statusLook, type IconName } from "@/components/ui";
 import { checkById } from "@/content/checks";
@@ -12,6 +13,7 @@ import { formatDate, formatNumber, formatUgx } from "@/lib/format";
 import { checkName, describeLand, numbersText } from "@/lib/landFile";
 import { getListing, requestPlotNumbers, startEnquiry, type PlotNumbers } from "@/lib/market/api";
 import { toArea } from "@/lib/market/area";
+import type { Aerial } from "@/lib/market/outline";
 import type { Listing, ListingCheck } from "@/lib/market/types";
 import { useApp } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
@@ -51,7 +53,7 @@ function Details({ listing }: { listing: Listing }) {
         <Screen
             back
             footer={listing.is_mine ? undefined : <Button icon="chat-circle-text" label={t("listing.ask")} busy={busy} onPress={ask} />}
-            photo={listing.photos.length > 0 ? <Photos paths={listing.photos} /> : undefined}
+            photo={listing.aerial || listing.photos.length > 0 ? <Photos aerial={listing.aerial} paths={listing.photos} /> : undefined}
             title={listing.area_name}
             heading={
                 <LandCard icon={purposeIcons[listing.purpose]} over={describeLand(listing)} name={listing.area_name}>
@@ -68,6 +70,7 @@ function Details({ listing }: { listing: Listing }) {
         >
             {listing.is_mine ? <Notice>{t("listing.mine")}</Notice> : null}
             {error ? <ErrorState message={error} /> : null}
+            {listing.aerial ? <Small>{t("listing.aerialNote")}</Small> : null}
             {listing.description ? (
                 <Section title={t("listing.about")}>
                     <Card>
@@ -116,11 +119,13 @@ function Details({ listing }: { listing: Listing }) {
     );
 }
 
-/** One photo at a time, from edge to edge. */
-function Photos({ paths }: { paths: string[] }) {
+/** One photo at a time, from edge to edge. The one from above comes first. */
+function Photos({ aerial, paths }: { aerial: Aerial | null; paths: string[] }) {
     const { width: screen } = useWindowDimensions();
     const width = Math.min(screen, 640);
     const [shown, setShown] = useState(1);
+    const height = aerial ? Math.min(width, 480) : 340;
+    const total = paths.length + (aerial ? 1 : 0);
     return (
         <View>
             <ScrollView
@@ -130,13 +135,14 @@ function Photos({ paths }: { paths: string[] }) {
                 onScroll={({ nativeEvent }) => setShown(Math.round(nativeEvent.contentOffset.x / width) + 1)}
                 scrollEventThrottle={32}
             >
+                {aerial ? <AerialPhoto aerial={aerial} width={width} height={height} /> : null}
                 {paths.map((path, index) => (
-                    <StoredPhoto key={path} path={path} label={t("listing.photo", { number: index + 1 })} width={width} height={340} />
+                    <StoredPhoto key={path} path={path} label={t("listing.photo", { number: index + 1 })} width={width} height={height} />
                 ))}
             </ScrollView>
-            {paths.length > 1 ? (
+            {total > 1 ? (
                 <View className="absolute bottom-10 right-4 rounded-full bg-foreground px-4 py-1">
-                    <Text className="text-sm font-sans-semibold text-on-primary">{t("result.progress", { done: shown, total: paths.length })}</Text>
+                    <Text className="text-sm font-sans-semibold text-on-primary">{t("result.progress", { done: shown, total })}</Text>
                 </View>
             ) : null}
         </View>

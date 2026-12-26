@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
+import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { openListing } from "@/components/market/ListingRow";
 import { NotFound } from "@/components/NotFound";
 import { Body, Button, Card, Choices, ErrorState, Group, Heading, Loading, Notice, Row, Screen, Section, Small, TextField, Toggle } from "@/components/ui";
@@ -15,7 +16,8 @@ import { checkName, newId } from "@/lib/landFile";
 import {
     addOrganisation, changeListing, commissionRate, listingTodo, myListing, myListingReports, myOrganisations, replyToReport, saveListing, submitListing,
 } from "@/lib/market/api";
-import { MAX_PHOTOS, publishedPhotos, publishPhoto, sendSellerId, unpublishPhoto, type PublishedPhoto } from "@/lib/market/photos";
+import type { Aerial } from "@/lib/market/outline";
+import { MAX_PHOTOS, myAerial, publishedPhotos, publishPhoto, removeAerial, sendSellerId, unpublishPhoto, type PublishedPhoto } from "@/lib/market/photos";
 import { PURPOSES, type ListingReport, type MyListing, type Organisation, type Purpose } from "@/lib/market/types";
 import { documentUrl } from "@/lib/remote";
 import { useApp } from "@/lib/session/AppProvider";
@@ -33,9 +35,9 @@ export default function Sell() {
     const read = useCallback(async () => {
         await syncNow(); // The database checks what is online, so this phone's work goes first.
         const [listing, organisations] = await Promise.all([myListing(fileId), myOrganisations()]);
-        if (!listing) return { listing, organisations, todo: [], photos: [], reports: [] };
-        const [todo, photos, reports] = await Promise.all([listingTodo(listing.id), publishedPhotos(listing.id), myListingReports(listing.id)]);
-        return { listing, organisations, todo, photos, reports };
+        if (!listing) return { listing, organisations, todo: [], photos: [], aerial: null, reports: [] };
+        const [todo, photos, aerial, reports] = await Promise.all([listingTodo(listing.id), publishedPhotos(listing.id), myAerial(listing.id), myListingReports(listing.id)]);
+        return { listing, organisations, todo, photos, aerial, reports };
     }, [fileId, syncNow]);
     const { data, failed, reload } = useLoad(read);
     const { busy, error, run } = useAction();
@@ -53,7 +55,7 @@ export default function Sell() {
             await work();
             await reload();
         });
-    const { listing, organisations, todo, photos, reports } = data;
+    const { listing, organisations, todo, photos, aerial, reports } = data;
     if (!listing || editing) {
         return (
             <DetailsForm
@@ -82,6 +84,7 @@ export default function Sell() {
             {isDraft ? (
                 <>
                     {listing.status === "draft" ? <Photos listing={listing} documents={land.documents} photos={photos} busy={busy} act={act} /> : null}
+                    {listing.status === "draft" ? <FromAbove listing={listing} aerial={aerial} busy={busy} act={act} /> : null}
                     <SellerId needed={todo.includes("identity")} busy={busy} act={act} />
                     <Missing todo={todo} fileId={fileId} />
                     {listing.status_reason === "report" ? null : <Terms listing={listing} ready={todo.length === 0} busy={busy} act={act} />}
@@ -225,6 +228,28 @@ function Photos({ listing, documents, photos, busy, act }: PartProps & { listing
                 label={t("sell.photosTake")}
                 onPress={() => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id: listing.land_file_id, checkId: "site_visit" } })}
             />
+        </Section>
+    );
+}
+
+/** Extra. It never replaces the photos taken at the land. */
+function FromAbove({ listing, aerial, busy, act }: PartProps & { listing: MyListing; aerial: Aerial | null }) {
+    const width = Math.min(useWindowDimensions().width, 640) - 32;
+    const mark = () => router.push({ pathname: "/file/[id]/aerial", params: { id: listing.land_file_id } });
+    const remove = async () => {
+        if (await confirm(t("sell.aerialConfirm"), t("sell.aerialRemove"))) act(() => removeAerial(listing.id));
+    };
+    return (
+        <Section title={t("sell.aerial")} help={t("sell.aerialHelp")}>
+            {aerial ? (
+                <Group>
+                    <AerialPhoto aerial={aerial} width={width} height={Math.min(width * 1.2, 520)} words={{ place: listing.area_name, price: listing.price_ugx }} />
+                    <Row icon="pencil-simple" label={t("sell.aerialMove")} disabled={busy} onPress={mark} />
+                    <Row danger icon="trash" label={t("sell.aerialRemove")} disabled={busy} onPress={() => void remove()} />
+                </Group>
+            ) : (
+                <Button kind="secondary" icon="image" label={t("sell.aerialAdd")} disabled={busy} onPress={mark} />
+            )}
         </Section>
     );
 }

@@ -66,6 +66,19 @@ insert into public.documents (id, land_file_id, kind, storage_path, sha256, mime
     (pg_temp.id('e2'), pg_temp.id('f1'), 'site_photo', pg_temp.id('a1') || '/' || pg_temp.id('f1') || '/s2.jpg', repeat('a', 64), 'image/jpeg', false);
 select pg_temp.check_that(pg_temp.blocked($q$insert into public.listing_photos (id, listing_id, document_id, storage_path)
     values (pg_temp.id('92'), pg_temp.the('listing'), pg_temp.id('e2'), pg_temp.the('listing') || '/' || pg_temp.id('92') || '.jpg')$q$), 'only photos taken in the app');
+-- A photo from above is extra. It never stands in for the photo taken at the land.
+select pg_temp.check_that(pg_temp.blocked($q$insert into public.listing_aerials (id, listing_id, storage_path, width, height, outline)
+    values (pg_temp.id('93'), pg_temp.the('listing'), pg_temp.the('listing') || '/other.jpg', 1600, 1200, '{0.1,0.1,0.9,0.1,0.5,0.9}')$q$), 'the photo from above is named after itself');
+do $$ declare bad text; begin
+    foreach bad in array array['{}', '{0.1,0.1,0.9,0.1}', '{0.1,0.1,0.9,0.1,0.5}', '{0.1,0.1,0.9,0.1,0.5,1.2}', '{0.1,0.1,0.9,0.1,0.5,-0.2}', '{0.1,0.1,0.9,0.1,0.5,NULL}', '{0.1,0.1,0.9,0.1,0.5,NaN}', '{{0.1,0.1},{0.9,0.1},{0.5,0.9}}'] loop
+        perform pg_temp.check_that(pg_temp.blocked(format($q$insert into public.listing_aerials (id, listing_id, storage_path, width, height, outline)
+            values (pg_temp.id('93'), pg_temp.the('listing'), pg_temp.the('listing') || '/' || pg_temp.id('93') || '.jpg', 1600, 1200, %L)$q$, bad)), 'not an outline: ' || bad);
+    end loop; end $$;
+insert into public.listing_aerials (id, listing_id, storage_path, width, height, outline)
+values (pg_temp.id('93'), pg_temp.the('listing'), pg_temp.the('listing') || '/' || pg_temp.id('93') || '.jpg', 1600, 1200, '{0.1,0.1,0.9,0.1,0.5,0.9}');
+insert into storage.objects (bucket_id, name) values ('listing-photos', pg_temp.the('listing') || '/' || pg_temp.id('93') || '.jpg');
+update public.listing_aerials set outline = '{0.2,0.1,0.9,0.1,0.5,0.9}';
+select pg_temp.check_that(array['photos'] <@ public.listing_todo(pg_temp.the('listing')), 'a photo from above does not replace a photo taken at the land');
 insert into public.listing_photos (id, listing_id, document_id, storage_path)
 values (pg_temp.id('91'), pg_temp.the('listing'), pg_temp.id('e1'), pg_temp.the('listing') || '/' || pg_temp.id('91') || '.jpg');
 insert into storage.objects (bucket_id, name) values
@@ -76,6 +89,9 @@ select pg_temp.check_that(public.listing_todo(pg_temp.the('listing')) = '{}', 'n
 select public.submit_listing(pg_temp.the('listing'), 'v1');
 select pg_temp.check_that(pg_temp.status() = 'in_review', 'sent for review');
 select pg_temp.check_that(pg_temp.blocked($q$delete from storage.objects where bucket_id in ('listing-photos', 'land-documents')$q$), 'what the reviewer sees cannot be swapped');
+update public.listing_aerials set outline = '{0.3,0.1,0.9,0.1,0.5,0.9}';
+delete from public.listing_aerials;
+select pg_temp.check_that((select outline[1] = 0.2 from public.listing_aerials), 'nor can its outline be moved or removed');
 
 -- ---------------------------------------------------------------- strangers see nothing before approval
 select pg_temp.act_as(null);
@@ -93,6 +109,7 @@ select pg_temp.check_that(pg_temp.blocked($q$update public.listings set status =
 select pg_temp.check_that(pg_temp.blocked($q$update public.listings set status = 'live', reviewed_by = pg_temp.id('b1')$q$), 'the reviewer must be a reviewer');
 select pg_temp.act_as(pg_temp.id('d1'));
 select pg_temp.check_that((public.review_listing(pg_temp.the('listing')) || jsonb_build_object('q', public.review_queue()))::text !~* 'price|commission|50000000', 'a reviewer never sees the price or the commission');
+select pg_temp.check_that(public.review_listing(pg_temp.the('listing')) -> 'aerial' -> 'outline' is not null and (select count(*) = 2 from storage.objects where bucket_id = 'listing-photos'), 'a reviewer sees the photo from above');
 select pg_temp.check_that(exists (select 1 from storage.objects where bucket_id = 'seller-id') and exists (select 1 from storage.objects where bucket_id = 'land-documents'), 'a reviewer can open the papers');
 select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), true)$q$), 'not without the ID seen and our own search');
 select public.record_seller_check(pg_temp.the('listing'), 'identity', true);
@@ -124,10 +141,11 @@ select pg_temp.check_that(regexp_replace((public.get_listing(pg_temp.the('listin
     !~ '361234|714321|"block"|"plot"|"110"|secret note|0772|00000000a1"|test.invalid|"seller_id"', 'no exact place, plot number, note, phone or seller id');
 select pg_temp.check_that(public.get_listing(pg_temp.the('listing')) ->> 'reviewer_name' = 'Reviewer One'
     and exists (select 1 from jsonb_array_elements(public.get_listing(pg_temp.the('listing')) -> 'checks') c where c ->> 'check_id' = 'boundary_survey' or c ->> 'status' = 'todo'), 'who checked, and what is unchecked');
-select pg_temp.check_that((select count(*) = 1 from storage.objects), 'only the public photo can be seen');
+select pg_temp.check_that((select count(*) = 2 from storage.objects), 'only the public photos can be seen');
+select pg_temp.check_that(public.search_listings() -> 0 -> 'aerial' -> 'outline' = '[0.2000, 0.1000, 0.9000, 0.1000, 0.5000, 0.9000]' and public.get_listing(pg_temp.the('listing')) -> 'aerial' ->> 'width' = '1600', 'the photo from above and its outline are public');
 select pg_temp.check_that(pg_temp.blocked($q$select public.request_plot_numbers(pg_temp.the('listing'))$q$) and pg_temp.blocked($q$select public.start_enquiry(pg_temp.the('listing'))$q$), 'sign in to ask');
 do $$ declare t text; begin
-    foreach t in array array['organisations', 'seller_checks', 'listings', 'listing_photos', 'platform_searches', 'plot_requests', 'enquiries',
+    foreach t in array array['organisations', 'seller_checks', 'listings', 'listing_photos', 'listing_aerials', 'platform_searches', 'plot_requests', 'enquiries',
         'messages', 'visits', 'blocks', 'listing_reports', 'deals', 'commissions'] loop
         perform pg_temp.check_that(pg_temp.blocked('select 1 from public.' || t), 'a visitor cannot read ' || t);
     end loop; end $$;
@@ -157,7 +175,7 @@ select pg_temp.check_that(pg_temp.blocked($q$select public.get_enquiry(pg_temp.t
     and pg_temp.blocked($q$select public.answer_visit(pg_temp.the('visit'), 'accepted')$q$) and pg_temp.blocked($q$select public.complete_deal(pg_temp.the('enquiry'), 1)$q$)
     and pg_temp.blocked('select 1 from public.messages') and pg_temp.blocked('select 1 from public.visits') and public.seller_proof(pg_temp.the('buyer_file')) = '[]'
     and public.my_enquiries() = '[]', 'a stranger cannot join in or read');
-select pg_temp.check_that((select count(*) = 1 from storage.objects), 'a stranger sees only the public photo');
+select pg_temp.check_that((select count(*) = 2 from storage.objects), 'a stranger sees only the public photos');
 select pg_temp.check_that(pg_temp.blocked($q$select public.deal_facts(pg_temp.the('enquiry'))$q$) and pg_temp.blocked('select 1 from public.deals') and pg_temp.blocked('select 1 from public.commissions'), 'nobody reads deals or commission directly');
 
 select pg_temp.act_as(pg_temp.id('a1'));

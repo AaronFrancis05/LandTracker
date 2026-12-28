@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useState } from "react";
 import { Platform, Share, View } from "react-native";
 
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { ReportBody, ReportHead } from "@/components/ReportBody";
 import { Body, Button, Chips, ErrorState, Group, Notice, Row, Screen, Section, Toggle } from "@/components/ui";
 import { t } from "@/i18n";
@@ -53,7 +53,7 @@ export default function ReportScreen() {
         void Promise.resolve().then(loadLinks);
     }, [loadLinks]);
 
-    if (!land || !fileId) return <NotFound />;
+    if (!land || !fileId) return <NoLandFile />;
 
     // The server makes the copy from its own rows, so everything must be online first.
     const create = () =>

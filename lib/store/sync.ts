@@ -15,6 +15,9 @@ export interface Remote {
     pull(): Promise<ServerRows>;
 }
 
+/** Set after everything was brought to this phone for the first time. Cleared at sign-out with the rest. */
+export const DOWNLOADED = "downloaded";
+
 export type SyncOutcome = "done" | "offline" | "some_failed";
 
 /** Files first, because the server refuses parts of a file it does not know. */
@@ -60,6 +63,8 @@ export async function sync(store: LandStore, remote: Remote): Promise<SyncOutcom
             }
         }
         await store.mergeServerRows(await remote.pull());
+        // Until this is there, "no land files" only means that they have not arrived yet.
+        if (!store.meta(DOWNLOADED)) await store.setMeta(DOWNLOADED, true);
     } catch (error) {
         if (error instanceof TemporaryError) return "offline";
         throw error;

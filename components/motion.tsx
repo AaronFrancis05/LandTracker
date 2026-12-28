@@ -57,14 +57,18 @@ export function Fill({ from, to, ms = motion.slow, style }: { from: number; to: 
     return <Animated.View style={[style, width]} />;
 }
 
-/** The white tile behind the chosen part of a tray. It slides to the next one. */
+/** The white tile behind the chosen part of a tray. It slides to the next one, and goes away when no part is chosen. */
 export function Slider({ place, style }: { place?: { x: number; width: number }; style: StyleProp<ViewStyle> }) {
     const x = useSharedValue(0);
     const width = useSharedValue(0);
     // It is simply there the first time, and slides after that.
     const placed = useRef(false);
     useEffect(() => {
-        if (!place) return;
+        if (!place) {
+            width.set(0);
+            placed.current = false;
+            return;
+        }
         const go = (to: number) => (placed.current ? withTiming(to, { duration: motion.normal, easing: Easing.out(Easing.cubic) }) : to);
         x.set(go(place.x));
         width.set(go(place.width));

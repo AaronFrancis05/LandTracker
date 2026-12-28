@@ -5,7 +5,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { openListing } from "@/components/market/ListingRow";
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { Body, Button, Card, Choices, ErrorState, Group, Heading, Loading, Notice, Row, Screen, Section, Small, TextField, Toggle } from "@/components/ui";
 import { sellerTerms } from "@/content/seller-terms";
 import { localized, t, type TextKey } from "@/i18n";
@@ -33,7 +33,8 @@ export default function Sell() {
     const { syncNow } = useApp();
     const fileId = land?.file.id ?? "";
     const read = useCallback(async () => {
-        await syncNow(); // The database checks what is online, so this phone's work goes first.
+        // The database checks what is online, so this phone's work goes first.
+        if ((await syncNow()) === "offline") throw new Error("offline");
         const [listing, organisations] = await Promise.all([myListing(fileId), myOrganisations()]);
         if (!listing) return { listing, organisations, todo: [], photos: [], aerial: null, reports: [] };
         const [todo, photos, aerial, reports] = await Promise.all([listingTodo(listing.id), publishedPhotos(listing.id), myAerial(listing.id), myListingReports(listing.id)]);
@@ -42,7 +43,7 @@ export default function Sell() {
     const { data, failed, reload } = useLoad(read);
     const { busy, error, run } = useAction();
     const [editing, setEditing] = useState(false);
-    if (!land) return <NotFound />;
+    if (!land) return <NoLandFile />;
     if (!data) {
         return (
             <Screen back title={t("sell.title")}>

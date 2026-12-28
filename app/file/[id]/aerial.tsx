@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { CornerMarker } from "@/components/market/CornerMarker";
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile, NotFound } from "@/components/NotFound";
 import { Body, Button, ErrorState, Icon, Loading, Notice, Screen, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { myListing } from "@/lib/market/api";
@@ -23,7 +23,7 @@ export default function AerialScreen() {
         return { listing, saved, picture: saved && (await aerialPicture(saved)) };
     }, [fileId]);
     const { data, failed, reload } = useLoad(read);
-    if (!land) return <NotFound />;
+    if (!land) return <NoLandFile />;
     if (!data) {
         return (
             <Screen back title={t("aerial.title")}>

@@ -4,7 +4,7 @@ import { CheckList } from "@/components/CheckList";
 import { openInMaps } from "@/components/LandForm";
 import { interestIcons } from "@/components/LandCard";
 import { LandResult, resultOf } from "@/components/LandResult";
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { SyncStatus } from "@/components/SyncStatus";
 import { Body, Button, Card, Group, Heading, Notice, Row, Screen, Section } from "@/components/ui";
 import { isReviewed } from "@/content/types";
@@ -19,7 +19,7 @@ import { useLandFile } from "@/lib/useLandFile";
 export default function LandFileScreen() {
     const { store, features } = useApp();
     const land = useLandFile();
-    if (!land) return <NotFound />;
+    if (!land) return <NoLandFile />;
     const { file, summary, checks, people } = land;
     const { id } = file;
     const openCheck = (checkId: string) => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id, checkId } });

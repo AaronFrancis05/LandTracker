@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type LayoutRectangle } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
@@ -8,7 +8,7 @@ import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { colors, motion, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import { formatUgxShort } from "@/lib/format";
-import { edgesAt, frame, middle, outlinePath, toPoints, type Aerial, type Point } from "@/lib/market/outline";
+import { edgesAt, frame, middle, outlinePath, runsThrough, toPoints, type Aerial, type Point } from "@/lib/market/outline";
 
 interface OutlineProps {
     points: Point[];
@@ -45,37 +45,56 @@ interface Props {
 export function AerialPhoto({ aerial, width, height, words, small = false, dim = true }: Props) {
     const points = toPoints(aerial.outline);
     const photo = frame(aerial, { width, height }, words ? 0.62 : 0.5);
-    const [wordsEnd, setWordsEnd] = useState(0);
+    // Where the "under offer" label ends, and where the name is. The name is measured while it is on the photo.
+    const [labelEnd, setLabelEnd] = useState(0);
+    const [name, setName] = useState<LayoutRectangle | null>(null);
     const land = middle(points);
     const edges = edgesAt(points, land.x);
     // On a small piece of land the sign stands at the far edge, or it would hide the land.
     const smallLand = edges !== null && (edges.bottom - edges.top) * photo.height < 160;
     const stands = smallLand ? edges.top * photo.height + spacing[2] : land.y * photo.height;
-    const foot = Math.min(height - spacing[4], Math.max(photo.top + stands, wordsEnd + spacing[16]));
+    // The name goes under the photo when there is no room above the sign, or when the line would run through it.
+    const nameFits =
+        name === null ||
+        (name.y + name.height + spacing[16] <= photo.top + stands &&
+            !runsThrough(points, {
+                left: (name.x - photo.left) / photo.width,
+                top: (name.y - photo.top) / photo.height,
+                width: name.width / photo.width,
+                height: name.height / photo.height,
+            }));
+    const foot = Math.min(height - spacing[4], Math.max(photo.top + stands, labelEnd + spacing[16]));
     const across = Math.min(width - spacing[24], Math.max(spacing[24], photo.left + land.x * photo.width));
     return (
-        <View className="overflow-hidden bg-soft" style={{ width, height }}>
-            <View className="absolute" style={{ left: photo.left, top: photo.top }}>
-                <StoredPhoto path={aerial.path} label={t("listing.aerial")} width={photo.width} height={photo.height} />
-                <Animated.View style={{ position: "absolute" }} pointerEvents="none" entering={small ? undefined : FadeIn.delay(motion.normal).duration(motion.slow)}>
-                    <Outline points={points} width={photo.width} height={photo.height} small={small} dim={dim} />
-                </Animated.View>
+        <View>
+            <View className="overflow-hidden bg-soft" style={{ width, height }}>
+                <View className="absolute" style={{ left: photo.left, top: photo.top }}>
+                    <StoredPhoto path={aerial.path} label={t("listing.aerial")} width={photo.width} height={photo.height} />
+                    <Animated.View style={{ position: "absolute" }} pointerEvents="none" entering={small ? undefined : FadeIn.delay(motion.normal).duration(motion.slow)}>
+                        <Outline points={points} width={photo.width} height={photo.height} small={small} dim={dim} />
+                    </Animated.View>
+                </View>
+                {words ? (
+                    <>
+                        <View className="items-center gap-2 px-5 pt-6">
+                            {words.underOffer ? (
+                                <View className="items-center" onLayout={({ nativeEvent: { layout } }) => setLabelEnd(layout.y + layout.height)}>
+                                    <Pill>{t("listingStatus.under_offer")}</Pill>
+                                </View>
+                            ) : null}
+                            {nameFits ? (
+                                <View onLayout={({ nativeEvent: { layout } }) => setName(layout)}>
+                                    <Place name={words.place} />
+                                </View>
+                            ) : null}
+                        </View>
+                        <View className="absolute w-60 items-center" style={{ left: across - SIGN / 2, bottom: height - foot }}>
+                            <PriceSign price={words.price} />
+                        </View>
+                    </>
+                ) : null}
             </View>
-            {words ? (
-                <>
-                    <View className="items-center gap-2 px-5 pt-6" onLayout={({ nativeEvent: { layout } }) => setWordsEnd(layout.y + layout.height)}>
-                        {words.underOffer ? (
-                            <View className="items-center">
-                                <Pill>{t("listingStatus.under_offer")}</Pill>
-                            </View>
-                        ) : null}
-                        <Place name={words.place} />
-                    </View>
-                    <View className="absolute w-60 items-center" style={{ left: across - SIGN / 2, bottom: height - foot }}>
-                        <PriceSign price={words.price} />
-                    </View>
-                </>
-            ) : null}
+            {words && !nameFits ? <Text className="p-5 text-xl font-sans-bold text-foreground">{words.place}</Text> : null}
         </View>
     );
 }
@@ -93,14 +112,14 @@ function Place({ name }: { name: string }) {
 
 const SIGN = 240;
 
-/** A sign standing in the ground. Not a map pin: it marks a price, not a place. */
+/** A sign standing in the ground. Not a map pin: it marks a price, not a place. It grows only a little with large text, or it would hide the land. */
 function PriceSign({ price }: { price: number }) {
     const [unit, amount] = formatUgxShort(price).split(" ");
     return (
         <>
             <View className="rounded-control bg-surface px-4 py-2">
-                <Text className="text-xl font-sans text-foreground">
-                    {unit} <Text className="font-sans-bold">{amount}</Text>
+                <Text maxFontSizeMultiplier={1.2} className="text-xl font-sans text-foreground">
+                    {unit} <Text maxFontSizeMultiplier={1.2} className="font-sans-bold">{amount}</Text>
                 </Text>
             </View>
             <Svg width={20} height={10}>

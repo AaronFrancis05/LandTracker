@@ -1,5 +1,5 @@
 import { formatUgxShort } from "@/lib/format";
-import { crosses, edgesAt, frame, middle, outlinePath, toOutline, toPoints } from "@/lib/market/outline";
+import { crosses, edgesAt, frame, middle, outlinePath, runsThrough, toOutline, toPoints } from "@/lib/market/outline";
 
 const square = [0.2, 0.2, 0.8, 0.2, 0.8, 0.8, 0.2, 0.8];
 const photo = { width: 1600, height: 900, outline: square };
@@ -18,6 +18,15 @@ describe("the outline on a photo from above", () => {
         // A bent shape is fine.
         expect(crosses(toPoints([0.1, 0.1, 0.9, 0.1, 0.9, 0.9, 0.5, 0.3, 0.1, 0.9]))).toBe(false);
         expect(crosses([])).toBe(false);
+    });
+
+    it("knows when the line runs through words on the photo", () => {
+        const words = (top: number) => ({ left: 0.4, top, width: 0.2, height: 0.1 });
+        expect(runsThrough(toPoints(square), words(0.15))).toBe(true);
+        expect(runsThrough(toPoints(square), words(0.05))).toBe(false);
+        // Inside the land there is no line either.
+        expect(runsThrough(toPoints(square), words(0.4))).toBe(false);
+        expect(runsThrough([], words(0.4))).toBe(false);
     });
 
     it("finds the middle, also before there is a shape", () => {

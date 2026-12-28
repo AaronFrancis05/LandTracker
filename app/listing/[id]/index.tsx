@@ -59,7 +59,7 @@ function Details({ listing }: { listing: Listing }) {
                 <LandCard icon={purposeIcons[listing.purpose]} over={describeLand(listing)} name={listing.area_name}>
                     <View className="gap-3">
                         {listing.status === "under_offer" ? <Pill>{t("listingStatus.under_offer")}</Pill> : null}
-                        <Text className="text-2xl font-sans-bold text-on-dark">{formatUgx(listing.price_ugx)}</Text>
+                        <Text maxFontSizeMultiplier={1.3} className="text-2xl font-sans-bold text-on-dark">{formatUgx(listing.price_ugx)}</Text>
                         <View className="flex-row flex-wrap justify-between gap-x-6 gap-y-2">
                             <Text className="text-base font-sans text-on-dark">{t("listing.size", { size: formatNumber(listing.size_m2) })}</Text>
                             <Text className="text-base font-sans text-on-dark">{t(`purpose.${listing.purpose}`)}</Text>

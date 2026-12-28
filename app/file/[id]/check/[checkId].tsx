@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { DateField } from "@/components/DateField";
 import { FromSeller } from "@/components/market/FromSeller";
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile, NotFound } from "@/components/NotFound";
 import { ProofList } from "@/components/ProofList";
 import { DraftNote, Sources, Steps } from "@/components/Sources";
 import { Body, Button, Card, Choices, Disclosure, ErrorState, Fact, Group, Heading, Notice, Screen, Section, StatusLabel, statusLook, TextField } from "@/components/ui";
@@ -25,7 +25,8 @@ export default function CheckScreen() {
     const land = useLandFile();
     const { features } = useApp();
     const check = checkById.get(checkId);
-    if (!land || !check) return <NotFound />;
+    if (!land) return <NoLandFile />;
+    if (!check) return <NotFound />;
     if (!isVisible(check)) {
         return (
             <Screen back title={checkName(checkId)}>

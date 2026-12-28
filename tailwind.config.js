@@ -7,6 +7,8 @@ module.exports = {
   // Add any new folder that contains NativeWind classes.
   content: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
+  // There is only a light look. With the default, "media", NativeWind throws an error on the web as soon as the page loads.
+  darkMode: "class",
   theme: {
     extend: {
       // Colours, text sizes, corners and spacing are defined in constants/theme.ts. Do not add any here.

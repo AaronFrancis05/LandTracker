@@ -20,7 +20,7 @@ export type Color = keyof typeof colors;
 
 /** One set of icons, Phosphor. Lines for things you can do, filled for a status or the open tab. */
 export const Icon = ({ name, color = "foreground", size = 24 }: { name: IconName; color?: Color; size?: number }) => (
-    <Svg width={size} height={size} viewBox="0 0 256 256" aria-hidden importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size} viewBox="0 0 256 256" style={styles.icon} aria-hidden importantForAccessibility="no-hide-descendants">
         <Path d={iconPaths[name]} fill={colors[color]} />
     </Svg>
 );
@@ -632,4 +632,4 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?():
     );
 }
 
-const styles = StyleSheet.create({ tray: { position: "absolute", left: 0, top: 4, bottom: 4, borderRadius: radii.control, backgroundColor: colors.surface } });
+const styles = StyleSheet.create({ icon: { flexShrink: 0 }, tray: { position: "absolute", left: 0, top: 4, bottom: 4, borderRadius: radii.control, backgroundColor: colors.surface } });

@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { Button, ErrorState, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/lib/session/AppProvider";
@@ -12,7 +12,7 @@ import { useLandFile } from "@/lib/useLandFile";
 
 export default function EditFile() {
     const land = useLandFile();
-    return land ? <Form file={land.file} /> : <NotFound />;
+    return land ? <Form file={land.file} /> : <NoLandFile />;
 }
 
 function Form({ file }: { file: LandFile }) {

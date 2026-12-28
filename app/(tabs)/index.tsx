@@ -4,6 +4,7 @@ import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 
 import { Contours } from "@/components/Contours";
+import { FirstDownload } from "@/components/FirstDownload";
 import { GuideList } from "@/components/GuideList";
 import { ResultLabel } from "@/components/LandResult";
 import { Appear, Press } from "@/components/motion";
@@ -17,6 +18,7 @@ import type { DisplayStatus } from "@/lib/checks";
 import { describeLand, placeText, proofIds, resultText, summarize } from "@/lib/landFile";
 import { useOpened } from "@/lib/opened";
 import { useApp, useStore } from "@/lib/session/AppProvider";
+import { DOWNLOADED } from "@/lib/store/sync";
 import type { LandFile } from "@/lib/store/types";
 import { isBackendConfigured } from "@/lib/supabase";
 import { useWalk } from "@/lib/useWalk";
@@ -27,10 +29,13 @@ export default function MyLand() {
     if (!user) return <Welcome />;
 
     const files = store.files().filter((file) => !file.archived_at);
+    const arriving = files.length === 0 && !store.meta(DOWNLOADED);
     return (
         <Screen title={t("land.title")} footer={<Button icon="plus" label={t("land.start")} onPress={() => router.push("/file/new")} />}>
-            <SyncStatus />
-            {files.length === 0 ? (
+            {arriving ? null : <SyncStatus />}
+            {arriving ? (
+                <FirstDownload />
+            ) : files.length === 0 ? (
                 <EmptyState title={t("land.emptyTitle")} body={t("land.emptyBody")}>
                     <Photo name="mark" height={200} />
                 </EmptyState>

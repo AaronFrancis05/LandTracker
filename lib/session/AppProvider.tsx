@@ -38,7 +38,8 @@ interface AppValue {
     withdrawConsent(): Promise<void>;
     signOut(): Promise<void>;
     deleteAccount(): Promise<void>;
-    syncNow(): Promise<void>;
+    /** Says how it ended. "idle" when there is nobody to save for. */
+    syncNow(): Promise<SyncState>;
 }
 
 const AppContext = createContext<AppValue | null>(null);
@@ -83,7 +84,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     const [language, setLanguageState] = useState<Language>(() => store.meta<Language>("language") ?? "en");
     const [syncState, setSyncState] = useState<SyncState>("idle");
     const [features, setFeatures] = useState<Features>(() => store.meta<Features>("features") ?? ALL_OFF);
-    const running = useRef<Promise<void> | null>(null);
+    const running = useRef<Promise<SyncState> | null>(null);
 
     const forgetUser = useCallback(async () => {
         const keep = store.meta<Language>("language");
@@ -95,23 +96,25 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
         setSyncState("idle");
     }, [store]);
 
-    const runSync = useCallback(async () => {
+    const runSync = useCallback(async (): Promise<SyncState> => {
         const { data } = await supabase.auth.getSession();
         const owner = store.meta<User>("user");
         // Never mix two people's files, and never treat "signed out" as "no files".
-        if (!data.session || data.session.user.id !== owner?.id) return setSyncState("offline");
+        if (!data.session || data.session.user.id !== owner?.id) return "offline";
         setSyncState("saving");
-        setSyncState(await sync(store, remote));
+        return sync(store, remote);
     }, [store]);
 
     const syncNow = useCallback(async () => {
-        if (!isBackendConfigured || !store.meta("user") || store.meta("consent") !== consentText.version) return;
+        if (!isBackendConfigured || !store.meta("user") || store.meta("consent") !== consentText.version) return "idle";
         running.current ??= runSync()
-            .catch(() => setSyncState("error"))
-            .finally(() => {
+            .catch((): SyncState => "error")
+            .then((outcome) => {
+                setSyncState(outcome);
                 running.current = null;
+                return outcome;
             });
-        await running.current;
+        return running.current;
     }, [runSync, store]);
 
     useEffect(() => {

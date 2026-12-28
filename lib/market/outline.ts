@@ -70,6 +70,19 @@ export interface Frame {
     height: number;
 }
 
+/** True when an edge of the land runs through a box on the same photo. Words cannot be read there. */
+export function runsThrough(points: Point[], box: Frame): boolean {
+    const STEPS = 60;
+    return points.some((from, index) => {
+        const to = points[(index + 1) % points.length] ?? from;
+        return Array.from({ length: STEPS + 1 }, (_, step) => step / STEPS).some((along) => {
+            const x = from.x + (to.x - from.x) * along;
+            const y = from.y + (to.y - from.y) * along;
+            return x >= box.left && x <= box.left + box.width && y >= box.top && y <= box.top + box.height;
+        });
+    });
+}
+
 /**
  * Where the whole photo goes so that it fills a box and the land is as near as it can be to the middle of it.
  * `down` puts the land lower, from 0 to 1, to leave room for words above it.

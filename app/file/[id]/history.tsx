@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { Body, EmptyState, ErrorState, Group, Loading, Row, Screen } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
 import type { CheckStatus } from "@/lib/checks";
@@ -47,7 +47,7 @@ export default function History() {
         void Promise.resolve().then(load);
     }, [load]);
 
-    if (!land) return <NotFound />;
+    if (!land) return <NoLandFile />;
     return (
         <Screen back title={t("history.title")}>
             <Body muted>{t("history.help")}</Body>

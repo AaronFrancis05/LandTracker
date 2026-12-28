@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Platform, Share, View } from "react-native";
 
-import { NotFound } from "@/components/NotFound";
+import { NoLandFile } from "@/components/NotFound";
 import { Body, Button, Choices, EmptyState, ErrorState, Group, Notice, Row, Screen, Section, TextField } from "@/components/ui";
 import { peopleNotice } from "@/content/people-notice";
 import { isReviewed } from "@/content/types";
@@ -21,7 +21,7 @@ export default function People() {
     const [form, setForm] = useState<typeof blank | null>(null);
     const [nameError, setNameError] = useState<string | null>(null);
     const { busy, error, run } = useAction();
-    if (!land) return <NotFound />;
+    if (!land) return <NoLandFile />;
 
     const add = () => {
         if (!form?.name.trim()) return setNameError(t("people.nameNeeded"));

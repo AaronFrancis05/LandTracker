@@ -50,7 +50,7 @@ export default function Settings() {
                         <Contours>
                             <View className="flex-row items-center gap-4 px-5 py-8">
                                 <RoundIcon large icon="user" />
-                                <Text className="flex-1 text-base font-sans-semibold text-on-dark">{t("settings.signedInAs", { email: user.email ?? "" })}</Text>
+                                <Text className="min-w-0 flex-1 text-base font-sans-semibold text-on-dark">{t("settings.signedInAs", { email: user.email ?? "" })}</Text>
                             </View>
                         </Contours>
                     </View>

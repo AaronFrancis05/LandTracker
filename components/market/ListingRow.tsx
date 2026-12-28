@@ -40,7 +40,7 @@ export function ListingRow({ listing }: { listing: ListingCard }) {
                     height={Math.min(width * 1.2, 520)}
                     words={{ place: listing.area_name, price: listing.price_ugx, underOffer: listing.status === "under_offer" }}
                 />
-                <View className="gap-3 p-5">
+                <View className="gap-3 border-t border-border p-5">
                     <View className="flex-row flex-wrap gap-x-5 gap-y-2">
                         <Facts listing={listing} />
                     </View>

@@ -1,6 +1,6 @@
 import { memoryStore, type KeyValueStore } from "@/lib/store/kv";
 import { LandStore } from "@/lib/store/landStore";
-import { sync, TemporaryError, type Remote } from "@/lib/store/sync";
+import { DOWNLOADED, sync, TemporaryError, type Remote } from "@/lib/store/sync";
 import type { CheckResult, LandDocument, LandFile, Person } from "@/lib/store/types";
 
 const file = (id: string, title = "Plot"): LandFile => ({
@@ -173,6 +173,18 @@ it("brings in changes from another device and drops what was deleted there", asy
     server.files.clear();
     await sync(store, server);
     expect(store.files()).toEqual([]);
+});
+
+it("knows the difference between no land files and files that have not arrived yet", async () => {
+    server.online = false;
+    await sync(store, server);
+    expect(store.meta(DOWNLOADED)).toBeUndefined();
+    server.online = true;
+    await sync(store, server);
+    expect(store.files()).toHaveLength(0);
+    expect((await LandStore.open(disk)).meta(DOWNLOADED)).toBe(true);
+    await store.clear();
+    expect(store.meta(DOWNLOADED)).toBeUndefined();
 });
 
 it("keeps memory unchanged when the disk write fails", async () => {

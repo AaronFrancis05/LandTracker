@@ -6,9 +6,10 @@ import { t } from "@/i18n";
 export function confirm(message: string, action: string): Promise<boolean> {
     if (Platform.OS === "web") return Promise.resolve(window.confirm(message));
     return new Promise((resolve) =>
+        // Android cuts a title after two lines, so the question itself goes underneath.
         Alert.alert(
+            action,
             message,
-            undefined,
             [
                 { text: t("common.cancel"), style: "cancel", onPress: () => resolve(false) },
                 { text: action, style: "destructive", onPress: () => resolve(true) },

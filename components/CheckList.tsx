@@ -1,44 +1,35 @@
-import { Group, Row, Section, StatusLabel, statusLook } from "@/components/ui";
-import type { CheckContent } from "@/content/types";
-import { localized, t } from "@/i18n";
-import type { DisplayStatus } from "@/lib/checks";
+import { View } from "react-native";
+
+import { CheckGroups } from "@/components/CheckMark";
+import { DraftLine } from "@/components/Sources";
+import { Heading, Small } from "@/components/ui";
+import { isReviewed } from "@/content/types";
+import { t } from "@/i18n";
 import { isVisible } from "@/lib/content";
-import { checkName, type CheckLine } from "@/lib/landFile";
+import { formatDate } from "@/lib/format";
+import type { CheckLine } from "@/lib/landFile";
+import type { CheckResult } from "@/lib/store/types";
 
-const GROUPS: { title: "group.problem" | "group.warning" | "group.todo" | "group.done"; statuses: DisplayStatus[] }[] = [
-    { title: "group.problem", statuses: ["problem"] },
-    { title: "group.warning", statuses: ["warning"] },
-    { title: "group.todo", statuses: ["todo"] },
-    { title: "group.done", statuses: ["ok", "no_proof", "not_applicable"] },
-];
+/** Problems first, then the checks that must be done before anyone pays. */
+export const whatNext = (lines: CheckLine[]) => [...lines.filter((line) => line.status === "problem"), ...lines.filter((line) => line.status === "todo" && line.check.critical)];
 
-function advice(check: CheckContent, status: DisplayStatus) {
-    if (!isVisible(check)) return undefined;
-    if (status === "problem") return localized(check).ifProblem;
-    return status === "warning" ? localized(check).warning?.then : undefined;
-}
-
-export function CheckList({ lines, onOpen }: { lines: CheckLine[]; onOpen?(checkId: string): void }) {
-    return GROUPS.map(({ title, statuses }) => {
-        const group = lines.filter((line) => statuses.includes(line.status));
-        if (group.length === 0) return null;
-        return (
-            <Section key={title} title={`${t(title)} (${group.length})`}>
-                <Group>
-                    {group.map(({ check, status }) => (
-                        <Row
-                            key={check.id}
-                            label={checkName(check.id)}
-                            icon={statusLook[status].icon}
-                            iconColor={statusLook[status].color}
-                            detail={advice(check, status)}
-                            onPress={onOpen && (() => onOpen(check.id))}
-                        >
-                            {title === "group.done" ? <StatusLabel status={status} /> : null}
-                        </Row>
-                    ))}
-                </Group>
-            </Section>
-        );
+/** Every check of a land file, with who checked it and when. */
+export function CheckList({ lines, saved = [], onOpen }: { lines: CheckLine[]; saved?: CheckResult[]; onOpen?(checkId: string): void }) {
+    const hidden = lines.filter((line) => !isVisible(line.check)).length;
+    const draft = lines.some((line) => isVisible(line.check) && !isReviewed(line.check));
+    // The ones that must be done before paying come first in their group.
+    const ordered = [...lines].sort((a, b) => Number(b.check.critical) - Number(a.check.critical));
+    const checks = ordered.map(({ check, status }) => {
+        const row = saved.find((one) => one.check_id === check.id);
+        const facts = status === "todo" || !row ? [] : [row.checked_by_name, row.checked_on && formatDate(row.checked_on)];
+        return { id: check.id, status, detail: facts.filter(Boolean).join(", ") || undefined };
     });
+    return (
+        <View className="gap-4">
+            <Heading>{t("result.all")}</Heading>
+            <CheckGroups checks={checks} onOpen={onOpen} />
+            {hidden > 0 ? <Small>{t("file.hiddenNote", { count: hidden })}</Small> : null}
+            {draft ? <DraftLine /> : null}
+        </View>
+    );
 }

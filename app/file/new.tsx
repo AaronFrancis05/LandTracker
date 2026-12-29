@@ -1,4 +1,4 @@
-import { Redirect, router } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -15,14 +15,13 @@ const STEPS = ["what", "tenure", "where", "numbers", "who"] as const;
 
 /** One question on each screen. "I am not sure" is always allowed. */
 export default function NewFile() {
-    const { store, user } = useApp();
+    const { store } = useApp();
     const [draft, setDraft] = useState<Draft>(() => toDraft(emptyFile()));
     const [seller, setSeller] = useState({ name: "", phone: "" });
     const [step, setStep] = useState(0);
     const [back, setBack] = useState(false);
     const [titleError, setTitleError] = useState<string | null>(null);
     const { busy, error, run } = useAction();
-    if (!user) return <Redirect href="/sign-in" />;
 
     const change = (part: Partial<Draft>) => {
         setTitleError(null);

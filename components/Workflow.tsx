@@ -1,45 +1,30 @@
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { ZoomIn, useReducedMotion } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import { ZoomIn, useReducedMotion } from "react-native-reanimated";
 
 import { Contours } from "@/components/Contours";
 import { Mark } from "@/components/Mark";
-import { Fill } from "@/components/motion";
+import { Enter, Fill } from "@/components/motion";
+import { PlotBoundary } from "@/components/PlotBoundary";
 import { RoundIcon } from "@/components/ui";
 import { colors, spacing } from "@/constants/theme";
 import { t, type TextKey } from "@/i18n";
+import type { DisplayStatus } from "@/lib/checks";
 import { useWalk } from "@/lib/useWalk";
 
 const STEPS: TextKey[] = ["land.how1", "land.how2", "land.how3"];
 const LAST = STEPS.length - 1;
 const STEP_MS = 3200;
-const SCENE = 212;
+const SCENE = 250;
 
-/** The boundary around the glass, in short stretches. Made up, not the shape of a real plot. */
-const EACH = 5;
-const posts = [[8, 12], [91, 5], [96, 90], [4, 95]] as const;
-const stretches = posts.flatMap(([x, y], corner) => {
-    const [nextX, nextY] = posts[(corner + 1) % posts.length] ?? [x, y];
-    const at = (part: number) => `${(x + (nextX - x) * part).toFixed(2)} ${(y + (nextY - y) * part).toFixed(2)}`;
-    return Array.from({ length: EACH }, (_, index) => `M${at((index + 0.12) / EACH)}L${at((index + 0.88) / EACH)}`);
-});
-/** In the second step most checks are done. The boundary closes only in the last one. */
-const WALKED = [0, 14, stretches.length];
+/** Made up: 15 checks, most of them done in the second step. The boundary closes only in the last one. */
+const CHECKS = 15;
+const DONE = [0, 11, CHECKS];
 
 function Edge({ step }: { step: number }) {
-    const done = useWalk(WALKED[step] ?? 0, true, 110);
-    return (
-        <Svg width="100%" height="100%" viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
-            {stretches.map((d, index) => (
-                <Path key={d} d={d} stroke={index < done ? colors.onDark : colors.onDarkMuted} strokeWidth={index < done ? 1.8 : 1} strokeOpacity={index < done ? 1 : 0.5} strokeLinecap="round" />
-            ))}
-            {posts.map(([x, y]) => (
-                <Circle key={`${x}-${y}`} cx={x} cy={y} r={2} fill={colors.beacon} />
-            ))}
-        </Svg>
-    );
+    const done = useWalk(DONE[step] ?? 0, true, 130);
+    return <PlotBoundary ground="dark" size={SCENE} statuses={Array.from({ length: CHECKS }, (_, index): DisplayStatus => (index < done ? "ok" : "todo"))} />;
 }
 
 /**
@@ -58,17 +43,17 @@ export function Workflow({ seen }: { seen: boolean }) {
     }, [moving, step]);
     return (
         <View className="overflow-hidden rounded-panel bg-surface">
-            <Contours>
+            <Contours green>
                 <View className="items-center py-6">
                     <View style={styles.scene}>
                         {/* The land is found again when someone goes back to the first step. */}
-                        {seen ? <Edge step={step} /> : null}
-                        <Mark key={seen && step === 0 ? "start" : "on"} size={150} findAt={seen && step === 0 ? 250 : undefined} />
+                        <View style={StyleSheet.absoluteFill}>{seen ? <Edge step={step} /> : null}</View>
+                        <Mark key={seen && step === 0 ? "start" : "on"} size={128} findAt={seen && step === 0 ? 250 : undefined} />
                     </View>
                     {step === LAST ? (
-                        <Animated.View entering={ZoomIn.delay(still ? 0 : 900).duration(260)} style={styles.advocate}>
+                        <Enter entering={ZoomIn.delay(900).duration(260)} style={styles.advocate}>
                             <RoundIcon large icon="scales" />
-                        </Animated.View>
+                        </Enter>
                     ) : null}
                 </View>
             </Contours>
@@ -84,10 +69,10 @@ export function Workflow({ seen }: { seen: boolean }) {
                                 setPlays(false);
                                 setStep(index);
                             }}
-                            className={clsx("min-h-14 overflow-hidden rounded-control px-3 py-4", open ? "bg-soft" : "active:bg-soft")}
+                            className={clsx("min-h-14 overflow-hidden rounded-control px-3 py-4", open ? "bg-paper" : "active:bg-soft")}
                         >
                             <View className="flex-row items-center gap-4">
-                                <View className={clsx("h-8 w-8 items-center justify-center rounded-full", open ? "bg-primary" : "bg-soft")}>
+                                <View className={clsx("h-8 w-8 items-center justify-center rounded-full", open ? "bg-primary" : "bg-paper")}>
                                     <Text className={clsx("text-sm font-sans-bold", open ? "text-on-primary" : "text-primary")}>{index + 1}</Text>
                                 </View>
                                 <Text className={clsx("flex-1 text-base text-foreground", open ? "font-sans-semibold" : "font-sans")}>{t(text)}</Text>

@@ -19,9 +19,11 @@ module.exports = {
       ),
       borderRadius: Object.fromEntries(Object.entries(radii).map(([name, value]) => [name, `${value}px`])),
       fontFamily: {
+        // Files are loaded in app/_layout.tsx.
         sans: ["sans"],
         "sans-semibold": ["sans-semibold"],
         "sans-bold": ["sans-bold"],
+        display: ["display"],
       },
     },
   },

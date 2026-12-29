@@ -1,40 +1,42 @@
-import { Redirect } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
-import { Contours } from "@/components/Contours";
-import { Mark } from "@/components/Mark";
-import { Body, Button, ErrorState, Notice, Screen, TextField } from "@/components/ui";
+import { SocialSignIn } from "@/components/SocialSignIn";
+import { Body, Button, ErrorState, FormError, Notice, Screen, Small, TextField } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { t } from "@/i18n";
 import { isVisible } from "@/lib/content";
-import { useApp } from "@/lib/session/AppProvider";
-import { isBackendConfigured, supabase } from "@/lib/supabase";
+import { choosePassword, confirmEmail, createAccount, enter, enterWithApple, enterWithGoogle, finishGoogle, sendConfirmCode, sendPasswordCode } from "@/lib/session/signIn";
+import { CODE_MAX, CODE_MIN, emailFrom, PASSWORD_MIN } from "@/lib/session/signInRules";
+import { isBackendConfigured, signInWays } from "@/lib/supabase";
 import { useAction } from "@/lib/useAction";
+import { useLoad } from "@/lib/useLoad";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Supabase lets the project choose 6 to 10 digits. */
-const CODE_MIN = 6;
-const CODE_MAX = 10;
 const RESEND_SECONDS = 60;
+const RETRY_MS = 20_000;
 
-/** Plain words for what went wrong. Never shows the server's own text. */
-function explain(error: { status?: number; code?: string; name?: string }, fallback: string): string {
-    if (error.name === "AuthRetryableFetchError" || error.status === 0) return t("common.offline");
-    if (error.status === 429) return t("signIn.tooMany");
-    return fallback;
-}
+/** "code" confirms a new email. "reset" takes a code and a new password together. */
+type Step = "new" | "old" | "code" | "forgot" | "reset";
+type Field = "email" | "password" | "code";
+
+const titles = { new: "signIn.newTitle", old: "signIn.title", code: "signIn.codeTitle", forgot: "signIn.forgotTitle", reset: "signIn.forgotTitle" } as const;
+const actions = { new: "signIn.create", old: "signIn.title", code: "signIn.confirm", forgot: "signIn.send", reset: "signIn.savePassword" } as const;
 
 export default function SignIn() {
-    const { user } = useApp();
+    const params = useLocalSearchParams<{ start?: string; code?: string }>();
+    const [step, setStep] = useState<Step>(params.start === "new" ? "new" : "old");
     const [email, setEmail] = useState("");
-    const [code, setCode] = useState("");
     const [password, setPassword] = useState("");
-    const [usesPassword, setUsesPassword] = useState(false);
-    const [sent, setSent] = useState(false);
+    const [code, setCode] = useState("");
+    const [wrong, setWrong] = useState<{ field: Field; text: string } | null>(null);
     const [resent, setResent] = useState(false);
     const [wait, setWait] = useState(0);
-    const { busy, error, setError, run } = useAction();
+    // The page stays busy until the app has opened the person's own pages.
+    const [done, setDone] = useState(false);
+    const { data: ways } = useLoad(signInWays, RETRY_MS);
+    const { busy: working, error, setError, run } = useAction();
+    const busy = working || done;
 
     useEffect(() => {
         if (wait === 0) return;
@@ -42,7 +44,16 @@ export default function SignIn() {
         return () => clearTimeout(timer);
     }, [wait]);
 
-    if (user) return <Redirect href="/" />;
+    // Back from Google.
+    const answer = params.code;
+    useEffect(() => {
+        if (!answer) return;
+        void run(async () => {
+            await finishGoogle(answer);
+            setDone(true);
+        });
+    }, [answer, run]);
+
     // We may not ask for an email before we can say how it will be used.
     if (!isVisible(consent)) {
         return (
@@ -52,133 +63,129 @@ export default function SignIn() {
         );
     }
 
-    const address = email.trim().toLowerCase();
-    const send = (again: boolean) => {
-        if (!EMAIL.test(address)) return setError(t("signIn.emailWrong"));
-        void run(async () => {
-            const { error: failure } = await supabase.auth.signInWithOtp({ email: address });
-            if (failure) throw new Error(explain(failure, t("signIn.failed")));
-            setSent(true);
-            setResent(again);
-            setCode("");
-            setWait(RESEND_SECONDS);
-        });
+    const go = (next: Step) => {
+        setStep(next);
+        setWrong(null);
+        setError(null);
+        setResent(false);
+        setCode("");
+        if (next !== "code") setPassword("");
     };
-    const verify = () => {
-        if (code.length < CODE_MIN) return setError(t("signIn.codeLength", { min: CODE_MIN }));
+    const typed = (set: (text: string) => void) => (text: string) => {
+        set(text);
+        setWrong(null);
+        setError(null);
+    };
+    const refuse = (field: Field, text: string) => setWrong({ field, text });
+
+    const asksCode = step === "code" || step === "reset";
+    const choosesPassword = step === "new" || step === "reset";
+    const address = emailFrom(email);
+
+    const submit = () => {
+        if (!address) return refuse("email", t("signIn.emailWrong"));
+        if (asksCode && code.length < CODE_MIN) return refuse("code", t("signIn.codeLength", { min: CODE_MIN }));
+        if (choosesPassword && password.length < PASSWORD_MIN) return refuse("password", t("signIn.passwordRule", { min: PASSWORD_MIN }));
+        if (step === "old" && !password) return refuse("password", t("signIn.passwordNeeded"));
         setResent(false);
         void run(async () => {
-            const { error: failure } = await supabase.auth.verifyOtp({ email: address, token: code, type: "email" });
-            if (failure) throw new Error(explain(failure, t("signIn.wrongCode")));
+            if (step === "forgot") {
+                await sendPasswordCode(address);
+                go("reset");
+                return setWait(RESEND_SECONDS);
+            }
+            if (step === "code") await confirmEmail(address, code);
+            else if (step === "reset") await choosePassword(address, code, password);
+            else if ((await (step === "new" ? createAccount : enter)(address, password)) === "code") {
+                go("code");
+                return setWait(RESEND_SECONDS);
+            }
+            setDone(true);
         });
     };
-
-    /** For store reviewers, who cannot open the email with the code. Nobody can make a password in the app. */
-    const enter = () => {
-        if (!EMAIL.test(address)) return setError(t("signIn.emailWrong"));
+    const resend = () =>
         void run(async () => {
-            const { error: failure } = await supabase.auth.signInWithPassword({ email: address, password });
-            if (failure) throw new Error(explain(failure, t("signIn.wrongPassword")));
+            if (!address) return;
+            await (step === "reset" ? sendPasswordCode : sendConfirmCode)(address);
+            setCode("");
+            setResent(true);
+            setWait(RESEND_SECONDS);
         });
-    };
-    const submit = () => (usesPassword ? enter() : send(false));
+    const social = (work: () => Promise<boolean>) => () => void run(async () => setDone(await work()));
+    const errorOf = (field: Field) => (wrong?.field === field ? wrong.text : undefined);
 
-    if (!sent) {
-        return (
-            <Screen
-                back
-                photo={<Cover />}
-                title={t("signIn.title")}
-                footer={
-                    <Button
-                        label={t(usesPassword ? "signIn.verify" : "signIn.send")}
-                        busy={busy}
-                        disabled={!isBackendConfigured || !address || (usesPassword && !password)}
-                        onPress={submit}
-                    />
-                }
-            >
-                <Body>{t(usesPassword ? "signIn.passwordHelp" : "signIn.subtitle")}</Body>
-                {isBackendConfigured ? null : <ErrorState message={t("app.notConfigured")} />}
-                <TextField
-                    label={t("signIn.email")}
-                    value={email}
-                    onChangeText={(text) => {
-                        setEmail(text);
-                        setError(null);
-                    }}
-                    error={error}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="email"
-                    keyboardType="email-address"
-                    returnKeyType={usesPassword ? "next" : "send"}
-                    onSubmitEditing={usesPassword ? undefined : submit}
-                />
-                {usesPassword ? (
+    return (
+        <Screen back title={t(titles[step])} onBack={step === "code" || step === "forgot" ? () => go("old") : step === "reset" ? () => go("forgot") : undefined}>
+            {isBackendConfigured ? null : <ErrorState message={t("app.notConfigured")} />}
+            {step === "forgot" ? <Body>{t("signIn.forgotBody")}</Body> : null}
+            {asksCode ? <Body>{t("signIn.codeSubtitle", { email: address ?? "" })}</Body> : null}
+            {step === "new" || step === "old" ? (
+                <SocialSignIn ways={ways ?? { google: false, apple: false }} disabled={busy} onGoogle={social(enterWithGoogle)} onApple={social(enterWithApple)} />
+            ) : null}
+
+            <View className="gap-5">
+                {asksCode ? (
                     <TextField
-                        label={t("signIn.password")}
-                        value={password}
-                        onChangeText={(text) => {
-                            setPassword(text);
-                            setError(null);
-                        }}
-                        secureTextEntry
+                        large
+                        label={t("signIn.code")}
+                        value={code}
+                        onChangeText={typed((text) => setCode(text.replace(/\D/g, "")))}
+                        error={errorOf("code")}
+                        keyboardType="number-pad"
+                        autoComplete="one-time-code"
+                        textContentType="oneTimeCode"
+                        maxLength={CODE_MAX}
+                        onSubmitEditing={step === "code" ? submit : undefined}
+                    />
+                ) : (
+                    <TextField
+                        label={t("signIn.email")}
+                        value={email}
+                        onChangeText={typed(setEmail)}
+                        error={errorOf("email")}
                         autoCapitalize="none"
                         autoCorrect={false}
-                        autoComplete="current-password"
+                        autoComplete="email"
+                        textContentType="username"
+                        keyboardType="email-address"
+                        returnKeyType={step === "forgot" ? "send" : "next"}
+                        onSubmitEditing={step === "forgot" ? submit : undefined}
+                    />
+                )}
+                {step === "code" || step === "forgot" ? null : (
+                    <TextField
+                        secret
+                        label={t(step === "reset" ? "signIn.newPassword" : "signIn.password")}
+                        help={choosesPassword ? t("signIn.passwordRule", { min: PASSWORD_MIN }) : undefined}
+                        value={password}
+                        onChangeText={typed(setPassword)}
+                        error={errorOf("password")}
+                        autoComplete={choosesPassword ? "new-password" : "current-password"}
+                        textContentType={choosesPassword ? "newPassword" : "password"}
+                        returnKeyType="go"
                         onSubmitEditing={submit}
                     />
-                ) : null}
-                <Button
-                    kind="quiet"
-                    label={t(usesPassword ? "signIn.useCode" : "signIn.usePassword")}
-                    disabled={busy}
-                    onPress={() => {
-                        setUsesPassword(!usesPassword);
-                        setPassword("");
-                        setError(null);
-                    }}
-                />
-            </Screen>
-        );
-    }
-    return (
-        <Screen
-            photo={<Cover />}
-            title={t("signIn.codeTitle")}
-            onBack={() => {
-                setSent(false);
-                setError(null);
-            }}
-            footer={<Button label={t("signIn.verify")} busy={busy} disabled={code.length < CODE_MIN} onPress={verify} />}
-        >
-            <Body>{t("signIn.codeSubtitle", { email: address })}</Body>
+                )}
+            </View>
+
+            {error ? <FormError>{error}</FormError> : null}
             {resent ? <Notice icon="envelope-simple">{t("signIn.resent")}</Notice> : null}
-            <TextField
-                large
-                label={t("signIn.code")}
-                value={code}
-                onChangeText={(text) => {
-                    setCode(text.replace(/\D/g, ""));
-                    setError(null);
-                }}
-                error={error}
-                keyboardType="number-pad"
-                autoComplete="one-time-code"
-                textContentType="oneTimeCode"
-                maxLength={CODE_MAX}
-                onSubmitEditing={verify}
-            />
-            {wait > 0 ? <Body muted>{t("signIn.resendIn", { seconds: wait })}</Body> : <Button kind="quiet" label={t("signIn.resend")} disabled={busy} onPress={() => send(true)} />}
+            <Button label={t(actions[step])} busy={busy} disabled={!isBackendConfigured} onPress={submit} />
+
+            <View className="gap-1">
+                {step === "old" ? <Button kind="quiet" label={t("signIn.forgot")} disabled={busy} onPress={() => go("forgot")} /> : null}
+                {step === "old" ? <Button kind="quiet" label={t("signIn.toNew")} disabled={busy} onPress={() => go("new")} /> : null}
+                {step === "new" ? <Button kind="quiet" label={t("signIn.toOld")} disabled={busy} onPress={() => go("old")} /> : null}
+                {step === "new" ? <Button kind="quiet" label={t("signIn.privacy")} onPress={() => router.push("/privacy")} /> : null}
+                {asksCode && wait > 0 ? <Small>{t("signIn.resendIn", { seconds: wait })}</Small> : null}
+                {asksCode && wait === 0 ? <Button kind="quiet" label={t("signIn.resend")} disabled={busy} onPress={resend} /> : null}
+            </View>
+            {step === "code" ? (
+                <View className="gap-1">
+                    <Small>{t("signIn.codeNone")}</Small>
+                    <Button kind="quiet" label={t("signIn.toOld")} disabled={busy} onPress={() => go("old")} />
+                </View>
+            ) : null}
         </Screen>
     );
 }
-
-const Cover = () => (
-    <Contours green>
-        <View className="items-center justify-center pb-6 pt-4" style={{ height: 190 }}>
-            <Mark size={144} findAt={250} />
-        </View>
-    </Contours>
-);

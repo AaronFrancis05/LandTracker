@@ -1,35 +1,29 @@
 import { View } from "react-native";
 
-import { Body, Button, Icon, Small } from "@/components/ui";
+import { Explain } from "@/components/Sheet";
+import { Button, Notice } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 
-/** Says where the user's work is: on this phone only, or saved online. */
-export function SyncStatus() {
-    const { store, syncState, syncNow, user } = useApp();
-    const view = useStore();
+/** A small sign for where the user's work is: on this phone only, or saved online. It says more when it is pressed. */
+export function SyncSign() {
+    const { syncState, user } = useApp();
+    const waiting = useStore().outbox().size;
     if (!user) return null;
-    const entries = [...view.outbox().values()];
-    const failed = entries.filter((entry) => entry.error).length;
+    if (syncState === "saving") return <Explain icon="arrows-clockwise" title={t("sync.saving")} body={t("sync.waitingHelp")} />;
+    if (waiting > 0) return <Explain icon="device-mobile" color="warning" title={t("sync.waiting", { count: waiting })} body={t("sync.waitingHelp")} />;
+    return syncState === "done" ? <Explain icon="cloud-check" color="success" title={t("sync.done")} body={t("sync.doneHelp")} /> : null;
+}
 
-    if (failed > 0) {
-        return (
-            <View className="gap-3">
-                <View className="flex-row items-center gap-2">
-                    <Icon name="warning-circle-fill" color="destructive" size={20} />
-                    <Body>{t("sync.failed", { count: failed })}</Body>
-                </View>
-                <Button kind="secondary" label={t("settings.retry")} onPress={() => void store.retryFailed().then(syncNow)} />
-            </View>
-        );
-    }
-    const text =
-        syncState === "saving" ? t("sync.saving") : entries.length > 0 ? t("sync.waiting", { count: entries.length }) : syncState === "done" ? t("sync.done") : null;
-    if (!text) return null;
+/** In full view only when something has to be done about it. */
+export function SyncProblem() {
+    const { store, syncNow, user } = useApp();
+    const failed = [...useStore().outbox().values()].filter((entry) => entry.error).length;
+    if (!user || failed === 0) return null;
     return (
-        <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2">
-            <Icon name={entries.length > 0 ? "device-mobile" : "cloud-check"} color="mutedForeground" size={20} />
-            <Small>{text}</Small>
+        <View className="gap-3">
+            <Notice tone="problem">{t("sync.failed", { count: failed })}</Notice>
+            <Button kind="secondary" label={t("settings.retry")} onPress={() => void store.retryFailed().then(syncNow)} />
         </View>
     );
 }

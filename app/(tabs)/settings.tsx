@@ -3,9 +3,8 @@ import { useCallback } from "react";
 import { Text, View } from "react-native";
 
 import { ConsentPoints } from "@/components/ConsentPoints";
-import { Contours } from "@/components/Contours";
-import { SyncStatus } from "@/components/SyncStatus";
-import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, RoundIcon, Row, Screen, Section } from "@/components/ui";
+import { SyncProblem, SyncSign } from "@/components/SyncStatus";
+import { Body, Card, Choices, Disclosure, ErrorState, Group, RoundIcon, Row, Screen, Section } from "@/components/ui";
 import { languages, t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { exportMyData } from "@/lib/exportData";
@@ -43,22 +42,14 @@ export default function Settings() {
     };
 
     return (
-        <Screen title={t("settings.title")}>
-            {user ? (
-                <View className="gap-4">
-                    <View className="overflow-hidden rounded-panel">
-                        <Contours>
-                            <View className="flex-row items-center gap-4 px-5 py-8">
-                                <RoundIcon large icon="user" />
-                                <Text className="min-w-0 flex-1 text-base font-sans-semibold text-on-dark">{t("settings.signedInAs", { email: user.email ?? "" })}</Text>
-                            </View>
-                        </Contours>
-                    </View>
-                    <SyncStatus />
+        <Screen tab title={t("settings.title")} action={<SyncSign />}>
+            <View className="gap-4">
+                <View className="flex-row items-center gap-4 rounded-panel bg-primary p-5">
+                    <RoundIcon large icon="user" />
+                    <Text className="min-w-0 flex-1 text-base font-sans-semibold text-on-primary">{user?.email ?? ""}</Text>
                 </View>
-            ) : (
-                <Button label={t("land.signIn")} onPress={() => router.push("/sign-in")} />
-            )}
+                <SyncProblem />
+            </View>
 
             {languages.length > 1 ? (
                 <Section title={t("settings.language")}>
@@ -71,19 +62,17 @@ export default function Settings() {
                     <Disclosure icon="lock-simple" title={t("settings.privacy")}>
                         <ConsentPoints />
                     </Disclosure>
-                    {user ? <Row icon="download-simple" label={t("settings.download")} disabled={busy} onPress={() => void run(download)} /> : null}
-                    {user && hasConsent ? <Row icon="hand-palm" label={t("settings.withdraw")} disabled={busy} onPress={() => void run(askWithdraw)} /> : null}
+                    <Row icon="download-simple" label={t("settings.download")} disabled={busy} onPress={() => void run(download)} />
+                    {hasConsent ? <Row icon="prohibit" label={t("settings.withdraw")} disabled={busy} onPress={() => void run(askWithdraw)} /> : null}
                 </Group>
             </Section>
-            {user ? (
-                <Section title={t("settings.account")}>
-                    <Group>
-                        {profile?.role === "reviewer" ? <Row icon="clipboard-text" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
-                        <Row icon="sign-out" label={t("settings.signOut")} disabled={busy} onPress={() => void run(askSignOut)} />
-                        <Row danger icon="trash" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
-                    </Group>
-                </Section>
-            ) : null}
+            <Section title={t("settings.account")}>
+                <Group>
+                    {profile?.role === "reviewer" ? <Row icon="clipboard-text" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
+                    <Row icon="sign-out" label={t("settings.signOut")} disabled={busy} onPress={() => void run(askSignOut)} />
+                    <Row danger icon="trash" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
+                </Group>
+            </Section>
             <Section title={t("about.title")}>
                 <Card>
                     <Body>{t("about.notGovernment")}</Body>

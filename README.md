@@ -23,11 +23,32 @@ npm start
 
 Scan the QR code with the phone, or press `a` for an emulator.
 
-Copy `.env.example` to `.env` and fill in the two Supabase values, or the app opens without sign-in. Never commit `.env`.
+Copy `.env.example` to `.env` and fill in the two Supabase values, or nobody can sign in. Never commit `.env`.
 
-### Sign-in codes
+### Sign-in
 
-The app asks for a code, but Supabase emails a link by default. In the Supabase dashboard, open Authentication > Emails and put `{{ .Token }}` in both the "Magic link" and "Confirm signup" templates. Add your own email server (SMTP) before real users sign in: the built-in one sends only a few emails an hour.
+Nobody uses the app without an account. Everyone can use an email and a password. Android also has Google, and an iPhone also has Apple. The Google and Apple buttons show only after they are switched on in Supabase, so they never lead nowhere. All of this is done in the dashboards. No key goes in this repository or in `.env`.
+
+**Email.** In Supabase, open Authentication:
+
+1. Emails > Templates: put `{{ .Token }}` in "Confirm signup" and in "Reset password". The app asks for a code, but Supabase sends a link by default.
+2. Sign In / Providers > Email: keep "Confirm email" on, and set the shortest password to 8.
+3. Emails > SMTP: add your own email server before real people sign up. The built-in one sends only a few emails an hour.
+
+Accounts made earlier with a code have no password yet. "Forgot your password?" gives them one.
+
+**Google (Android).**
+
+1. In the Google Cloud console, fill in the consent screen (app name, support email), then make an OAuth client of the type **Web application**. Supabase talks to Google, not the app, so it is not the type "Android".
+2. As its redirect address, use the callback address that Supabase shows under Sign In / Providers > Google. It ends in `/auth/v1/callback`.
+3. Put the client ID and the client secret in that same place in Supabase, and switch Google on.
+4. In Supabase, open URL Configuration and add `ttaka://sign-in` to the redirect addresses.
+
+**Apple (iPhone).** This needs a paid Apple Developer account and a real iPhone build.
+
+1. In the Apple Developer portal, switch on "Sign in with Apple" for the app ID `com.ttaka.app`.
+2. In Supabase, switch Apple on and put `com.ttaka.app` under Client IDs. The iPhone shows Apple's own sheet, so no secret key is needed.
+3. Still to build before the App Store: when someone deletes their account, Apple wants the app to cancel its Apple sign-in too. `supabase/functions/delete-account` does not do that yet.
 
 ## Check it
 

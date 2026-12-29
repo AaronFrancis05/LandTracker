@@ -5,7 +5,7 @@ import { mapHtml } from "@/lib/map/html";
 
 import type { AreaMapProps } from "./AreaMap";
 
-export function AreaMap({ areas, label, height, onOpen }: AreaMapProps) {
+export function AreaMap({ areas, label, height, over, onOpen }: AreaMapProps) {
     // Half the screen at most, so there is always somewhere to scroll the page from.
     const { height: screen } = useWindowDimensions();
     const frame = useRef<HTMLIFrameElement>(null);
@@ -18,8 +18,8 @@ export function AreaMap({ areas, label, height, onOpen }: AreaMapProps) {
         return () => window.removeEventListener("message", listen);
     }, [onOpen]);
     return (
-        <View className="overflow-hidden rounded-panel border border-border" style={{ height: height ?? Math.min(420, screen / 2) }}>
-            <iframe ref={frame} title={label} srcDoc={mapHtml(areas, { moves: !height })} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />
+        <View className={over ? "flex-1" : "overflow-hidden rounded-panel bg-surface"} style={over ? undefined : { height: height ?? Math.min(420, screen / 2) }}>
+            <iframe ref={frame} title={label} srcDoc={mapHtml(areas, { moves: !height, ...over })} sandbox="allow-scripts" style={{ border: 0, width: "100%", height: "100%" }} />
         </View>
     );
 }

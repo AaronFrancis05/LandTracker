@@ -1,12 +1,22 @@
 import { Linking, Pressable, Text, View } from "react-native";
 
-import { Body, Heading, Icon, Notice, Small } from "@/components/ui";
+import { Body, Heading, Icon, Small } from "@/components/ui";
 import { isReviewed, type Reviewable } from "@/content/types";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
 /** Goes at the top, where it is seen before the text it is about. */
-export const DraftNote = ({ item }: { item: Reviewable }) => (isReviewed(item) ? null : <Notice icon="scales" iconColor="warning">{t("file.draftNote")}</Notice>);
+export const DraftNote = ({ item }: { item: Reviewable }) => (isReviewed(item) ? null : <DraftLine />);
+
+/** One quiet line, but always in view. */
+export const DraftLine = () => (
+    <View className="flex-row items-center gap-3">
+        <Icon name="scales" color="warning" size={22} />
+        <View className="flex-1">
+            <Small>{t("file.draftNote")}</Small>
+        </View>
+    </View>
+);
 
 /** Every legal statement shows where it comes from and who reviewed it. */
 export function Sources({ item }: { item: Reviewable }) {
@@ -31,10 +41,10 @@ export function Steps({ steps }: { steps: string[] }) {
         <View className="gap-5">
             {steps.map((step, index) => (
                 <View key={step} className="flex-row gap-4">
-                    <View className="h-8 w-8 items-center justify-center rounded-full bg-soft">
-                        <Text className="text-sm font-sans-bold text-primary">{index + 1}</Text>
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-surface">
+                        <Text allowFontScaling={false} className="text-base font-display text-primary">{index + 1}</Text>
                     </View>
-                    <View className="flex-1 pt-1">
+                    <View className="flex-1 pt-1.5">
                         <Body>{step}</Body>
                     </View>
                 </View>

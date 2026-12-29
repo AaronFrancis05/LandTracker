@@ -3,14 +3,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const NAMES = `
-arrow-left arrow-right caret-down caret-right plus x magnifying-glass magnifying-glass-bold sliders-horizontal
+eye-slash arrow-left arrow-right caret-down caret-right plus magnifying-glass magnifying-glass-bold sliders-horizontal
 map-trifold map-trifold-fill chat-circle chat-circle-fill book-open book-open-fill gear-six gear-six-fill
-circle-dashed check-circle-fill chat-circle-text-fill warning-circle-fill warning-fill minus-circle-fill hand-palm-fill list-checks
+circle-dashed check-circle-fill chat-circle-text-fill warning-circle-fill warning-fill minus-circle-fill list-checks
 circle check-square-fill square info warning-circle
 arrow-square-out arrow-counter-clockwise arrows-clockwise arrows-left-right buildings calendar-blank camera chat-circle-text clipboard-text clock cloud-check
-crosshair device-mobile download-simple envelope-simple eye file file-magnifying-glass file-pdf file-text flag folder-simple hand-palm
+crosshair device-mobile download-simple envelope-simple eye file file-magnifying-glass file-pdf file-text flag folder-simple
 handshake hard-drives house-line identification-card image key link-simple lock-simple map-pin paper-plane-right-fill pencil-simple phone
 prohibit question scales share-network sign-out storefront tag trash trend-up user user-plus users users-three certificate ruler factory plant
+check-bold exclamation-mark-bold dots-three-bold minus-bold
+x-bold
 `.trim().split(/\s+/);
 
 const assets = path.join(import.meta.dirname, "../node_modules/@phosphor-icons/core/assets");

@@ -3,15 +3,17 @@ import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
+import { purposeIcons } from "@/components/LandCard";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
+import { Price } from "@/components/market/Price";
 import { openListing } from "@/components/market/ListingRow";
 import { NoLandFile } from "@/components/NotFound";
-import { Body, Button, Card, Choices, ErrorState, Group, Heading, Loading, Notice, Row, Screen, Section, Small, TextField, Toggle } from "@/components/ui";
+import { Body, Button, Card, Chips, Choices, ErrorState, Group, Heading, IconButton, Loading, Notice, Row, Screen, Section, Small, TextField, Tiles, Toggle } from "@/components/ui";
 import { sellerTerms } from "@/content/seller-terms";
 import { localized, t, type TextKey } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { isVisible } from "@/lib/content";
-import { formatDate, formatUgx, parseAmount } from "@/lib/format";
+import { formatDate, parseAmount } from "@/lib/format";
 import { checkName, newId } from "@/lib/landFile";
 import {
     addOrganisation, changeListing, commissionRate, listingTodo, myListing, myListingReports, myOrganisations, replyToReport, saveListing, submitListing,
@@ -76,12 +78,16 @@ export default function Sell() {
             {error ? <ErrorState message={error} /> : null}
             <State listing={listing} busy={busy} act={act} />
             <Reports reports={reports} busy={busy} act={act} />
-            <Group>
-                <Row label={formatUgx(listing.price_ugx)} detail={`${listing.area_name}. ${t(`purpose.${listing.purpose}`)}.`} icon="tag" />
-                {listing.status === "sold" || listing.status === "removed" ? null : (
-                    <Row icon="pencil-simple" label={t("sell.edit")} detail={isDraft ? undefined : t("sell.changeWarning")} onPress={() => setEditing(true)} />
-                )}
-            </Group>
+            <View className="gap-2 rounded-panel bg-surface p-5">
+                <View className="flex-row items-start gap-3">
+                    <View className="flex-1">
+                        <Price large amount={listing.price_ugx} />
+                    </View>
+                    {listing.status === "sold" || listing.status === "removed" ? null : <IconButton kind="onPhoto" icon="pencil-simple" label={t("sell.edit")} onPress={() => setEditing(true)} />}
+                </View>
+                <Body>{`${listing.area_name}. ${t(`purpose.${listing.purpose}`)}.`}</Body>
+                {isDraft || listing.status === "sold" || listing.status === "removed" ? null : <Small>{t("sell.changeWarning")}</Small>}
+            </View>
             {isDraft ? (
                 <>
                     {listing.status === "draft" ? <Photos listing={listing} documents={land.documents} photos={photos} busy={busy} act={act} /> : null}
@@ -188,7 +194,7 @@ function DetailsForm({ file, listing, organisations, onDone }: { file: LandFile;
             <TextField label={t("sell.size")} help={t("file.sizeHelp")} value={size} onChangeText={setSize} error={wrong.size} keyboardType="decimal-pad" />
             <TextField label={t("sell.area")} help={t("sell.areaHelp")} value={area} onChangeText={setArea} error={wrong.area} maxLength={80} />
             <Section title={t("find.purpose")}>
-                <Choices value={purpose} onChange={(next) => setPurpose(next)} options={PURPOSES.map((value) => ({ value, label: t(`purpose.${value}`) }))} />
+                <Chips label={t("find.purpose")} value={purpose} onChange={(next) => setPurpose(next)} options={PURPOSES.map((value) => ({ value, label: t(`purpose.${value}`), icon: purposeIcons[value] }))} />
             </Section>
             <Section title={t("sell.who")}>
                 <Choices value={seller} onChange={(next) => setSeller(next)} options={[{ value: "me", label: t("sell.me") }, { value: "company", label: t("sell.company") }]} />
@@ -269,10 +275,13 @@ function SellerId({ needed, busy, act }: PartProps & { needed: boolean }) {
     return (
         <Section title={t("sell.id")} help={t("sell.idHelp")}>
             {needed && user ? (
-                <Group>
-                    <Row icon="camera" label={t("sell.idSend")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "camera"))} />
-                    <Row icon="image" label={t("sell.idChoose")} disabled={busy} onPress={() => act(() => sendSellerId(user.id, "library"))} />
-                </Group>
+                <Tiles
+                    disabled={busy}
+                    options={[
+                        { icon: "camera", label: t("sell.idSend"), onPress: () => act(() => sendSellerId(user.id, "camera")) },
+                        { icon: "image", label: t("sell.idChoose"), onPress: () => act(() => sendSellerId(user.id, "library")) },
+                    ]}
+                />
             ) : (
                 <Notice icon="lock-simple">{t("sell.idSent")}</Notice>
             )}

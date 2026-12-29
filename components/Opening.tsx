@@ -1,7 +1,8 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, interpolate, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 import { runOnJS } from "react-native-worklets";
 
 import { Contours } from "@/components/Contours";
@@ -10,6 +11,7 @@ import { MARK } from "@/constants/mark";
 import { colors, fontSizes, markColors, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import { setOpened } from "@/lib/opened";
+import { boundaryStretches } from "@/lib/plotShape";
 
 /** The glass is at the same place and size as in the phone's own splash screen (app.json), so one becomes the other. */
 const SIZE = 200;
@@ -20,15 +22,40 @@ const FIND_AT = 940;
 const LETTERS_AT = 1080;
 /** Long enough for the land to be found and the name to be read. */
 const LEAST_MS = 2500;
-const LEAST_STILL_MS = 700;
+const LEAST_STILL_MS = 1700;
 const LEAVE_MS = 700;
+
+/** The line around the plot, in stretches. It closes a moment before the page opens. */
+const PLOT = 330;
+const LINE_AT = 0.06;
+const LINE_END = 0.84;
+const stretches = boundaryStretches(22, 5.4);
+const whole = stretches.join("");
+/** The app is never kept waiting for longer than this, whatever happens to the drawing. */
+const MOST_MS = 7000;
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** The boundary is drawn around the glass, one stretch after the other. Nothing moves, so it is drawn on every phone. */
+function Boundary({ clock }: { clock: SharedValue<number> }) {
+    const line = useAnimatedProps(() => {
+        const drawn = Math.round(interpolate(clock.get(), [LINE_AT, LINE_END], [0, stretches.length], "clamp"));
+        return { d: stretches.slice(0, drawn).join("") };
+    });
+    return (
+        <Svg width={PLOT} height={PLOT} viewBox="0 0 100 100" style={styles.plot}>
+            <Path d={whole} fill="none" stroke={markColors.line} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+            <AnimatedPath animatedProps={line} fill="none" stroke={colors.beacon} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+    );
+}
 
 function Letter({ letter, index, still }: { letter: string; index: number; still: boolean }) {
     const up = useSharedValue(still ? 1 : 0);
     useEffect(() => {
         if (!still) up.set(withDelay(LETTERS_AT + index * 60, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) })));
     }, [index, still, up]);
-    const style = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - up.get()) * 64 }] }));
+    const style = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - up.get()) * 76 }] }));
     return <Animated.Text style={[styles.letter, style]}>{letter}</Animated.Text>;
 }
 
@@ -67,11 +94,19 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
     const started = useRef(false);
     const leaving = useSharedValue(0);
     const lines = useSharedValue(still ? 1 : 0);
+    // It runs apart from the rest of the app, which is busy while it starts, so the line is always closed before the page opens.
+    const clock = useSharedValue(0);
     useEffect(() => {
-        const timer = setTimeout(() => setWaited(true), still ? LEAST_STILL_MS : LEAST_MS);
+        const enough = () => setWaited(true);
+        const timer = setTimeout(enough, MOST_MS);
+        clock.set(
+            withTiming(1, { duration: still ? LEAST_STILL_MS : LEAST_MS, easing: Easing.linear, reduceMotion: ReduceMotion.Never }, () => {
+                runOnJS(enough)();
+            }),
+        );
         if (!still) lines.set(withTiming(1, { duration: LEAST_MS, easing: Easing.out(Easing.cubic) }));
         return () => clearTimeout(timer);
-    }, [still, lines]);
+    }, [still, lines, clock]);
     useEffect(() => {
         if (!ready || !waited || started.current) return;
         started.current = true;
@@ -80,7 +115,7 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
             setOpened();
         };
         leaving.set(
-            withTiming(1, { duration: LEAVE_MS, easing: Easing.inOut(Easing.cubic) }, () => {
+            withTiming(1, { duration: LEAVE_MS, easing: Easing.inOut(Easing.cubic), reduceMotion: ReduceMotion.Never }, () => {
                 runOnJS(finish)();
             }),
         );
@@ -100,7 +135,8 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
                 <Contours tall fill green />
             </Animated.View>
             <View style={styles.middle}>
-                <Animated.View style={drawing}>
+                <Animated.View style={[styles.middle, StyleSheet.absoluteFill, drawing]}>
+                    <Boundary clock={clock} />
                     <Searching size={SIZE} at={SEARCH_AT} ms={SEARCH_MS}>
                         <Mark size={SIZE} findAt={FIND_AT} />
                     </Searching>
@@ -114,14 +150,15 @@ export function Opening({ ready, hasFonts }: { ready: boolean; hasFonts: boolean
     );
 }
 
-const [letterSize, letterLine, letterSpace] = fontSizes["3xl"];
+const [letterSize, letterLine, letterSpace] = fontSizes["4xl"];
 const [size, line, space] = fontSizes.base;
 const styles = StyleSheet.create({
     ground: { backgroundColor: markColors.deep, overflow: "hidden" },
     page: { position: "absolute", backgroundColor: colors.background },
     middle: { flex: 1, alignItems: "center", justifyContent: "center" },
-    name: { position: "absolute", left: spacing[6], right: spacing[6], top: "50%", marginTop: SIZE / 2 + spacing[6], alignItems: "center", gap: spacing[1] },
+    plot: { position: "absolute" },
+    name: { position: "absolute", left: spacing[6], right: spacing[6], top: "50%", marginTop: PLOT / 2 + spacing[2], alignItems: "center", gap: spacing[1] },
     letters: { flexDirection: "row", overflow: "hidden" },
-    letter: { fontFamily: "sans-bold", fontSize: letterSize, lineHeight: letterLine + spacing[2], letterSpacing: letterSpace, color: colors.onDark },
+    letter: { fontFamily: "display", fontSize: letterSize, lineHeight: letterLine + spacing[2], letterSpacing: letterSpace, color: colors.onDark },
     tagline: { fontFamily: "sans", fontSize: size, lineHeight: line, letterSpacing: space, color: colors.onDarkMuted, textAlign: "center" },
 });

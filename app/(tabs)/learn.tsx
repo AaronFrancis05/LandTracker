@@ -1,15 +1,14 @@
 import { router } from "expo-router";
 
 import { GuideList, visibleGuides } from "@/components/GuideList";
-import { Body, EmptyState, Group, Row, Screen, Section } from "@/components/ui";
+import { EmptyState, Group, Row, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/lib/session/AppProvider";
 
 export default function Learn() {
     const { features } = useApp();
     return (
-        <Screen title={t("learn.title")}>
-            <Body muted>{t("learn.intro")}</Body>
+        <Screen tab title={t("learn.title")}>
             {visibleGuides().length === 0 ? (
                 <EmptyState icon="book-open" title={t("learn.none")} />
             ) : (

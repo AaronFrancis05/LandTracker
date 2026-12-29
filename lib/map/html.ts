@@ -21,11 +21,11 @@ const SCRIPT = `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dis
 const HOME: MapArea["bounds"] = [0.05, 32.35, 0.6, 32.95];
 
 /** A small web page with the map, used inside the app and on the web. Seller text is only ever set as text, never as HTML. */
-export function mapHtml(areas: readonly MapArea[], { moves = true } = {}): string {
+export function mapHtml(areas: readonly MapArea[], { moves = true, top = 0, bottom = 0 }: { moves?: boolean; /** How much of the map the page covers with other things. */ top?: number; bottom?: number } = {}): string {
     const data = areas.map(({ id, bounds, label, color, fill = 0.35, line = 1.5 }) => ({ id, bounds, label, color: colors[color], fill, line }));
     const json = JSON.stringify({ areas: data, home: HOME }).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${SCRIPT}
-<style>html,body,#map{height:100%;margin:0;background:${colors.background}}body{font:16px sans-serif}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;color:${colors.primary}!important}.leaflet-tile-pane{filter:saturate(.55)}.leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;box-shadow:none!important}#none{position:absolute;left:0;right:0;top:0;z-index:900;margin:0;padding:16px 16px 16px 72px;pointer-events:none;color:${colors.foreground}}</style></head>
+<style>html,body,#map{height:100%;margin:0;background:${colors.background}}body{font:16px sans-serif}.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;color:${colors.primary}!important}.leaflet-tile-pane{filter:saturate(.55)}.leaflet-bar{border:0!important;border-radius:22px;overflow:hidden;box-shadow:none!important}.leaflet-top{top:${top}px}.leaflet-left .leaflet-control{margin-left:16px}.leaflet-bottom{bottom:${bottom}px}#none{position:absolute;left:0;right:0;top:${top}px;z-index:900;margin:0;padding:16px 16px 16px 72px;pointer-events:none;color:${colors.foreground}}</style></head>
 <body><div id="map"></div><p id="none" role="status" hidden></p><script>
 const send = (id) => (window.ReactNativeWebView ? window.ReactNativeWebView.postMessage(id) : parent.postMessage({ landtrackerArea: id }, "*"));
 const none = document.getElementById("none");
@@ -50,7 +50,7 @@ if (!window.L) {
     shape.bindTooltip(label).on("click", () => send(area.id));
     all = all ? all.extend(shape.getBounds()) : L.latLngBounds(shape.getBounds());
   }
-  map.fitBounds(all || box(home), { padding: [24, 24], maxZoom: 13 });
+  map.fitBounds(all || box(home), { paddingTopLeft: [24, ${top + 24}], paddingBottomRight: [24, ${bottom + 24}], maxZoom: 13 });
 }
 </script></body></html>`;
 }

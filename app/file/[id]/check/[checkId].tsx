@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
+import { Standing } from "@/components/CheckMark";
 import { DateField } from "@/components/DateField";
 import { FromSeller } from "@/components/market/FromSeller";
 import { NoLandFile, NotFound } from "@/components/NotFound";
@@ -38,20 +39,16 @@ export default function CheckScreen() {
     const saved = land.checks.find((row) => row.check_id === checkId);
     const documents = land.documents.filter((document) => document.check_id === checkId);
     const text = localized(check);
+    const standing = <Standing status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />;
     const intro = (
         <>
-            <Card>
-                <Body>{text.question}</Body>
-                <StatusLabel status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />
-            </Card>
+            <Text className="text-lg font-sans text-foreground">{text.question}</Text>
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
             {saved?.status === "warning" && text.warning ? <Notice tone="warning">{text.warning.then}</Notice> : null}
             <DraftNote item={check} />
             <Section title={t("check.how")}>
-                <Card>
-                    <Steps steps={text.howTo} />
-                </Card>
+                <Steps steps={text.howTo} />
             </Section>
             {checkId === "registry_search" ? (
                 <Button kind="secondary" icon="book-open" label={t("check.guide")} onPress={() => router.push({ pathname: "/learn/[id]", params: { id: "search-letter" } })} />
@@ -72,7 +69,7 @@ export default function CheckScreen() {
     );
     if (saved?.conflict) {
         return (
-            <Screen back title={checkName(checkId)}>
+            <Screen back top={standing} title={checkName(checkId)}>
                 <Conflict mine={saved} theirs={saved.conflict} />
                 {intro}
             </Screen>
@@ -80,7 +77,7 @@ export default function CheckScreen() {
     }
     // A new version means another phone's answer arrived, so the form starts again from it.
     return (
-        <AnswerForm key={saved?.version ?? 0} landFileId={land.file.id} check={check} saved={saved}>
+        <AnswerForm key={saved?.version ?? 0} landFileId={land.file.id} check={check} saved={saved} standing={standing}>
             {intro}
         </AnswerForm>
     );
@@ -98,10 +95,11 @@ interface AnswerFormProps {
     landFileId: string;
     check: CheckContent;
     saved?: CheckResult;
+    standing: ReactNode;
     children: ReactNode;
 }
 
-function AnswerForm({ landFileId, check, saved, children }: AnswerFormProps) {
+function AnswerForm({ landFileId, check, saved, standing, children }: AnswerFormProps) {
     const { store } = useApp();
     const { warning } = localized(check);
     const [status, setStatus] = useState<CheckStatus>(saved?.status ?? "todo");
@@ -129,7 +127,7 @@ function AnswerForm({ landFileId, check, saved, children }: AnswerFormProps) {
         });
     };
     return (
-        <Screen back title={checkName(check.id)} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
+        <Screen back top={standing} title={checkName(check.id)} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
             {error ? <ErrorState /> : null}
             {children}
             <Section title={t("check.answer")}>

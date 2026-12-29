@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Linking, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
-import { Body, ErrorState, Group, Icon, Notice, Row, Section, Small } from "@/components/ui";
+import { Body, ErrorState, Group, Icon, Notice, Row, Section, Small, Tiles } from "@/components/ui";
 import { t } from "@/i18n";
 import { daysBetween, isSearchLetterOld } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -35,11 +35,7 @@ export function ProofList({ landFileId, checkId, documents }: { landFileId: stri
             {documents.map((document) => (
                 <Proof key={document.id} document={document} />
             ))}
-            <Group>
-                {SOURCES.map(({ source, label, icon }) => (
-                    <Row key={source} icon={icon} disabled={busy} label={t(label)} onPress={() => void add(source)} />
-                ))}
-            </Group>
+            <Tiles disabled={busy} options={SOURCES.map(({ source, label, icon }) => ({ icon, label: t(label), onPress: () => void add(source) }))} />
             {error ? <ErrorState message={error} /> : null}
         </Section>
     );

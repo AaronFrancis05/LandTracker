@@ -1,23 +1,29 @@
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { Easing, FadeInDown, FadeInLeft, FadeInRight, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, FadeInLeft, FadeInRight, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 import { motion } from "@/constants/theme";
 
 // Every movement here answers a person or shows what changed. All of it stops when the phone asks for less movement.
 
+/** Something that comes in with a movement. Without movement it is given none at all: on Android it could otherwise stay invisible. */
+export function Enter({ entering, ...rest }: ComponentProps<typeof Animated.View>) {
+    const still = useReducedMotion();
+    return <Animated.View {...rest} entering={still ? undefined : entering} />;
+}
+
 const LAST_IN_TURN = 5;
 
 /** A card that comes up when a list has loaded, one after the other. The later ones do not keep anyone waiting. */
 export const Appear = ({ index = 0, style, children }: { index?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) => (
-    <Animated.View style={style} entering={FadeInDown.duration(motion.slow).delay(Math.min(index, LAST_IN_TURN) * 60).easing(Easing.out(Easing.cubic))}>
+    <Enter style={style} entering={FadeInDown.duration(motion.slow).delay(Math.min(index, LAST_IN_TURN) * 60).easing(Easing.out(Easing.cubic))}>
         {children}
-    </Animated.View>
+    </Enter>
 );
 
 /** The next step comes in from the right and the step before from the left. */
 export const StepIn = ({ back, children }: { back: boolean; children: ReactNode }) => (
-    <Animated.View entering={(back ? FadeInLeft : FadeInRight).duration(motion.normal).easing(Easing.out(Easing.cubic))}>{children}</Animated.View>
+    <Enter entering={(back ? FadeInLeft : FadeInRight).duration(motion.normal).easing(Easing.out(Easing.cubic))}>{children}</Enter>
 );
 
 /** Something large that is pressed, a button or a card. It gives way a little under the finger. */

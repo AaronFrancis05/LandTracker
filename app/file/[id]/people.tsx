@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Platform, Share, View } from "react-native";
 
 import { NoLandFile } from "@/components/NotFound";
-import { Body, Button, Choices, EmptyState, ErrorState, Group, Notice, Row, Screen, Section, TextField } from "@/components/ui";
+import { Body, Button, Choices, EmptyState, ErrorState, Group, IconButton, Notice, RoundIcon, Row, Screen, Section, Small, TextField } from "@/components/ui";
 import { peopleNotice } from "@/content/people-notice";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -55,12 +55,15 @@ export default function People() {
             <Notice icon="lock-simple">{t("people.privacy")}</Notice>
             {land.people.length === 0 && !form ? <EmptyState icon="users" title={t("people.none")} /> : null}
             {land.people.map((person) => (
-                <Group key={person.id}>
-                    <Row icon="user" label={person.name} detail={[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}>
+                <View key={person.id} className="flex-row items-start gap-4 rounded-panel bg-surface p-5">
+                    <RoundIcon icon="user" />
+                    <View className="flex-1 gap-1">
+                        <Body strong>{person.name}</Body>
+                        <Small>{[t(`relation.${person.relation}`), person.phone].filter(Boolean).join(", ")}</Small>
                         {person.note ? <Body>{person.note}</Body> : null}
-                    </Row>
-                    <Row danger icon="trash" label={t("common.delete")} onPress={() => void remove(person)} />
-                </Group>
+                    </View>
+                    <IconButton kind="onPhoto" icon="trash" label={`${t("common.delete")}: ${person.name}`} onPress={() => void remove(person)} />
+                </View>
             ))}
             {form ? (
                 <View className="gap-6">

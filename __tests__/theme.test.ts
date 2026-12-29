@@ -16,16 +16,22 @@ type Color = keyof typeof colors;
 const pairs = (texts: Color[], surfaces: Color[]) => surfaces.flatMap((surface) => texts.map((text) => [text, surface] as const));
 
 it.each([
-    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface", "soft"]),
+    ...pairs(["foreground", "mutedForeground", "primary", "success", "warning", "destructive"], ["background", "surface", "paper", "soft"]),
     ["destructive", "destructiveSoft"],
     ...pairs(["onDark", "onDarkMuted", "onDarkSuccess", "onDarkProblem", "beacon"], ["dark"]),
-    ["onPrimary", "primary"], ["beacon", "primary"], ["foreground", "beacon"], ["dark", "beacon"], ["onPrimary", "destructive"],
+    ["onPrimary", "primary"], ["beacon", "primary"], ["foreground", "beacon"], ["primary", "beacon"], ["dark", "beacon"], ["onPrimary", "destructive"],
 ] as const)("text %s on %s has a contrast of at least 4.5:1", (text, surface) => {
     expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5);
 });
 
 it("edges of controls have a contrast of at least 3:1", () => {
     for (const page of ["surface", "background", "soft"] as const) expect(contrast(colors.control, colors[page])).toBeGreaterThanOrEqual(3);
+});
+
+it("the marks of a check have a contrast of at least 3:1 with the page and with the sign inside them", () => {
+    for (const mark of ["markOk", "markCareful", "markProblem"] as const) {
+        for (const other of ["background", "surface", "onPrimary"] as const) expect(contrast(colors[mark], colors[other])).toBeGreaterThanOrEqual(3);
+    }
 });
 
 it("no text is smaller than 15", () => {

@@ -159,8 +159,8 @@ The project has no rules file and no land rules. Its "rules" are the prompts ins
 | Rule today | Problem | Better rule |
 |---|---|---|
 | "Track every recurring spend", "managing subscriptions", "billing history" | Wrong promise on the sign-in screens | Land wording, written for someone about to buy land |
-| Email and password required (8+ characters) | Many users rely on a phone number more than email | One-time code by email first, then by phone before the pilot. No password to forget |
-| Every screen needs sign-in | People cannot judge the app before handing over details | Guides and a sample land file are open. Sign-in is needed only to save |
+| Email and password required (8+ characters) | Many users rely on a phone number more than email | One-time code by email first, then by phone before the pilot. No password to forget. **Changed by Aaron on 29 Dec 2026:** email and password (8+), plus Google on Android and Apple on iPhone |
+| Every screen needs sign-in | People cannot judge the app before handing over details | Guides and a sample land file are open. Sign-in is needed only to save. **Changed by Aaron on 29 Dec 2026:** an account comes first. Only a shared report, the privacy page and the page about deleting an account are open |
 | `.gitignore` covers `.env*.local` only | `.env` gets committed | Ignore `.env` and `.env.*`; keep a `.env.example` with names only |
 | Colours and spacing are written in three places | `global.css`, `tailwind.config.js` and `constants/theme.ts` drift apart | One source: `constants/theme.ts`, imported by the Tailwind config |
 | Orange `#ea7a53` used for links on cream | Contrast is 2.69:1; the accessibility minimum for text is 4.5:1 | Keep orange for button backgrounds. Use a darker shade for text |

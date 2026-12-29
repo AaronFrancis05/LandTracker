@@ -1,17 +1,17 @@
 import { clsx } from "clsx";
-import { router, useIsFocused } from "expo-router";
+import { router, useFocusEffect, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Children, useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Children, useCallback, useEffect, useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from "react";
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 import { Contours } from "@/components/Contours";
 import { MarkWaiting } from "@/components/Mark";
-import { Press, Slider, Turn } from "@/components/motion";
+import { Enter, Press, Slider, Turn } from "@/components/motion";
 import { iconPaths } from "@/components/ui/icons";
-import { colors, motion, radii, spacing } from "@/constants/theme";
+import { colors, components, motion, radii, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
 
@@ -30,18 +30,18 @@ interface IconButtonProps {
     /** Said by screen readers, because there is no word to see. Only for actions everyone knows. */
     label: string;
     onPress(): void;
-    /** Plain, white on top of a photo, filled, or with an edge. */
-    kind?: "plain" | "onPhoto" | "primary" | "outline";
+    /** Plain, white on top of a photo, green for the main thing, or yellow for the one thing that adds something. */
+    kind?: "plain" | "onPhoto" | "primary" | "bright";
     disabled?: boolean;
     busy?: boolean;
     expanded?: boolean;
 }
 
 const iconButtonLook: Record<NonNullable<IconButtonProps["kind"]>, { box: string; color: Color }> = {
-    plain: { box: "h-12 w-12 rounded-control active:bg-soft", color: "primary" },
-    onPhoto: { box: "h-12 w-12 rounded-control bg-surface active:bg-soft", color: "primary" },
-    primary: { box: "h-14 w-14 rounded-control bg-primary active:opacity-85", color: "onPrimary" },
-    outline: { box: "h-14 w-14 rounded-control border border-control bg-surface active:bg-soft", color: "primary" },
+    plain: { box: "h-12 w-12 rounded-full bg-surface active:bg-soft", color: "foreground" },
+    onPhoto: { box: "h-12 w-12 rounded-full bg-paper active:bg-soft", color: "foreground" },
+    primary: { box: "h-14 w-14 rounded-full bg-primary active:opacity-85", color: "onPrimary" },
+    bright: { box: "h-14 w-14 rounded-full bg-beacon active:opacity-85", color: "foreground" },
 };
 
 export function IconButton({ icon, label, onPress, kind = "plain", disabled = false, busy = false, expanded }: IconButtonProps) {
@@ -82,11 +82,31 @@ interface ScreenProps {
     action?: ReactNode;
     /** Stays under the bar, for example tabs. */
     under?: ReactNode;
+    /** One of the five main pages, with the floating bar under it. */
+    tab?: boolean;
     /** For conversations: opens at the newest message and stays there. */
     startAtEnd?: boolean;
 }
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+/** The back button of an Android phone goes one step back too, so nobody loses what they typed. */
+function PhoneBack({ onBack }: { onBack(): void }) {
+    const latest = useRef(onBack);
+    useEffect(() => {
+        latest.current = onBack;
+    });
+    useFocusEffect(
+        useCallback(() => {
+            const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+                latest.current();
+                return true;
+            });
+            return () => listener.remove();
+        }, []),
+    );
+    return null;
+}
 
 /** Keeps the clock and the battery readable on any photo. */
 export function PhotoStatusBar() {
@@ -105,7 +125,10 @@ export function photoMoves(offset: number) {
     return offset < 0 ? { transform: [{ translateY: offset / 2 }, { scale: 1 - offset / 300 }] } : { transform: [{ translateY: offset * 0.35 }, { scale: 1 }] };
 }
 
-export function Screen({ children, title, back = false, onBack, footer, top, heading, photo, bar, action, under, startAtEnd = false }: ScreenProps) {
+/** How much of the bottom the floating bar takes. */
+export const overTabs = (safeBottom: number) => components.tabBar.height + components.tabBar.gap + safeBottom;
+
+export function Screen({ children, title, back = false, onBack, footer, top, heading, photo, bar, action, under, tab = false, startAtEnd = false }: ScreenProps) {
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     // Where the large title ends. After it scrolls away, a small one takes its place in the bar.
     const pageStart = useRef(0);
@@ -121,7 +144,7 @@ export function Screen({ children, title, back = false, onBack, footer, top, hea
     const onPhoto = Boolean(photo) && !passed;
     const small = bar ?? (passed && hasBack ? title : undefined);
     const barRow = (
-        <View className={clsx("min-h-14 flex-row items-center gap-1 px-2", small && !under && "border-b border-border")}>
+        <View className={clsx("min-h-16 flex-row items-center gap-3 px-4", small && !under && "border-b border-border")}>
             <IconButton icon="arrow-left" label={t("common.back")} onPress={onBack ?? goBack} />
             <Text numberOfLines={1} className="flex-1 text-base font-sans-semibold text-foreground">
                 {small}
@@ -129,9 +152,10 @@ export function Screen({ children, title, back = false, onBack, footer, top, hea
             {action}
         </View>
     );
-    const { top: safeTop } = useSafeAreaInsets();
+    const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
     return (
         <View className="flex-1 bg-background">
+            {onBack && Platform.OS === "android" ? <PhoneBack onBack={onBack} /> : null}
             <SafeAreaView className="flex-1" edges={["left", "right", ...(footer ? (["bottom"] as const) : []), ...(photo ? [] : (["top"] as const))]}>
                 <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
                     <View className="w-full max-w-[640px] flex-1 self-center">
@@ -148,18 +172,28 @@ export function Screen({ children, title, back = false, onBack, footer, top, hea
                             }}
                             scrollEventThrottle={16}
                             className="flex-1"
-                            contentContainerClassName="pb-16"
+                            contentContainerStyle={{ paddingBottom: tab ? overTabs(safeBottom) + spacing[8] : spacing[12] }}
                             keyboardShouldPersistTaps="handled"
                         >
                             {photo ? <Animated.View style={behind}>{photo}</Animated.View> : null}
                             <View
                                 onLayout={({ nativeEvent: { layout } }) => (pageStart.current = layout.y)}
-                                className={clsx("px-4", photo ? "-mt-7 rounded-t-sheet bg-background" : "", photo ? "pt-4" : bar || !hasBack ? "pt-6" : "pt-2")}
+                                className={clsx("px-4", photo ? "-mt-7 rounded-t-sheet bg-background" : "", photo ? "pt-7" : bar || !hasBack ? "pt-5" : "pt-3")}
                             >
                                 {top}
                                 {title ? (
                                     <View onLayout={({ nativeEvent: { layout } }) => (titleEnd.current = layout.y + layout.height)}>
-                                        {heading ?? <Title>{title}</Title>}
+                                        {heading ??
+                                            (hasBack || !action ? (
+                                                <Title>{title}</Title>
+                                            ) : (
+                                                <View className="flex-row items-center gap-3">
+                                                    <View className="flex-1">
+                                                        <Title>{title}</Title>
+                                                    </View>
+                                                    {action}
+                                                </View>
+                                            ))}
                                     </View>
                                 ) : null}
                                 <View className={clsx("gap-6", title && "pt-5")}>{children}</View>
@@ -176,7 +210,7 @@ export function Screen({ children, title, back = false, onBack, footer, top, hea
                             </View>
                         ) : null}
                         {onPhoto ? <PhotoStatusBar /> : null}
-                        {footer ? <View className="gap-2 border-t border-border bg-background px-4 py-4">{footer}</View> : null}
+                        {footer ? <View className="gap-2 px-4 pb-4 pt-2" style={tab ? { marginBottom: overTabs(safeBottom) } : undefined}>{footer}</View> : null}
                     </View>
                 </KeyboardAvoidingView>
             </SafeAreaView>
@@ -184,14 +218,15 @@ export function Screen({ children, title, back = false, onBack, footer, top, hea
     );
 }
 
-export const Title = ({ children }: { children: ReactNode }) => (
-    <Text accessibilityRole="header" aria-level={1} className="text-2xl font-sans-bold text-foreground">
+/** A long name is written smaller, and a title is large already, so what comes under it stays in view. */
+export const Title = ({ children }: { children: string }) => (
+    <Text accessibilityRole="header" aria-level={1} maxFontSizeMultiplier={1.3} className={clsx("font-display text-foreground", children.length > 34 ? "text-2xl" : "text-3xl")}>
         {children}
     </Text>
 );
 
 export const Heading = ({ children }: { children: ReactNode }) => (
-    <Text accessibilityRole="header" aria-level={2} className="text-lg font-sans-bold text-primary">
+    <Text accessibilityRole="header" aria-level={2} className="text-xl font-display text-foreground">
         {children}
     </Text>
 );
@@ -256,10 +291,10 @@ interface RowProps {
     children?: ReactNode;
 }
 
-/** An icon for a thing or a place. A status has no circle, so the two are never mixed up. */
-export const RoundIcon = ({ icon, large = false }: { icon: IconName; large?: boolean }) => (
-    <View className={clsx("items-center justify-center rounded-full bg-soft", large ? "h-12 w-12" : "h-10 w-10")}>
-        <Icon name={icon} color="primary" size={large ? 26 : 22} />
+/** An icon in a white circle, on a tile. */
+export const RoundIcon = ({ icon, color = "primary", large = false }: { icon: IconName; color?: Color; large?: boolean }) => (
+    <View className={clsx("items-center justify-center rounded-full bg-paper", large ? "h-14 w-14" : "h-11 w-11")}>
+        <Icon name={icon} color={color} size={large ? 28 : 22} />
     </View>
 );
 
@@ -276,13 +311,9 @@ export function Row({ label, detail, icon, iconColor, leading, danger = false, d
             {leading ??
                 (icon ? (
                     danger ? (
-                        <View className="w-10 items-center">
-                            <Icon name={icon} color="destructive" />
-                        </View>
-                    ) : iconColor ? (
-                        <Icon name={icon} color={iconColor} />
+                        <RoundIcon icon={icon} color="destructive" />
                     ) : (
-                        <RoundIcon icon={icon} />
+                        <RoundIcon icon={icon} color={iconColor} />
                     )
                 ) : null)}
             <View className="flex-1 gap-1">
@@ -309,7 +340,7 @@ interface ButtonProps {
 
 const buttonLook: Record<NonNullable<ButtonProps["kind"]>, { box: string; text: string; icon: Color }> = {
     primary: { box: "bg-primary active:opacity-85", text: "text-on-primary", icon: "onPrimary" },
-    secondary: { box: "bg-soft active:opacity-75", text: "text-primary", icon: "primary" },
+    secondary: { box: "bg-soft active:opacity-75", text: "text-foreground", icon: "foreground" },
     quiet: { box: "active:bg-soft", text: "text-primary", icon: "primary" },
     danger: { box: "active:bg-destructive-soft", text: "text-destructive", icon: "destructive" },
 };
@@ -323,7 +354,7 @@ export function Button({ label, over, onPress, kind = "primary", icon, disabled 
             accessibilityState={{ disabled: inactive, busy }}
             disabled={inactive}
             onPress={onPress}
-            className={clsx("min-h-14 flex-row items-center justify-center gap-3 rounded-control px-5 py-3", look.box, inactive && "opacity-50")}
+            className={clsx("min-h-14 flex-row items-center justify-center gap-3 rounded-full px-6 py-3", look.box, inactive && "opacity-50")}
         >
             {busy ? <ActivityIndicator color={colors[look.icon]} /> : icon ? <Icon name={icon} color={look.icon} /> : null}
             {over ? (
@@ -341,6 +372,29 @@ export function Button({ label, over, onPress, kind = "primary", icon, disabled 
     );
 }
 
+/** Two or three ways to do the same thing, as tiles beside each other. Under each other when the text on the phone is large. */
+export function Tiles({ options, disabled = false }: { options: { label: string; icon: IconName; onPress(): void }[]; disabled?: boolean }) {
+    const large = useWindowDimensions().fontScale > 1.25;
+    return (
+        <View className={clsx("gap-3", !large && "flex-row")}>
+            {options.map(({ label, icon, onPress }) => (
+                <View key={label} className={large ? undefined : "flex-1"}>
+                    <Press
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled }}
+                        disabled={disabled}
+                        onPress={onPress}
+                        className={clsx("items-center gap-3 rounded-panel bg-surface px-2 py-5 active:bg-soft", large ? "flex-row px-5" : "min-h-36 grow", disabled && "opacity-50")}
+                    >
+                        <RoundIcon large icon={icon} />
+                        <Text className={clsx("text-sm font-sans-semibold text-foreground", large ? "flex-1" : "text-center")}>{label}</Text>
+                    </Press>
+                </View>
+            ))}
+        </View>
+    );
+}
+
 /** The message box: one line that grows, with the send button beside it. */
 export function Composer({ label, sendLabel, value, onChangeText, onSend, busy }: { label: string; sendLabel: string; value: string; onChangeText(text: string): void; onSend(): void; busy: boolean }) {
     return (
@@ -354,17 +408,26 @@ export function Composer({ label, sendLabel, value, onChangeText, onSend, busy }
                 multiline
                 rows={1}
                 maxLength={2000}
-                className="max-h-32 min-h-14 flex-1 rounded-control border border-control bg-surface px-4 py-3.5 text-base font-sans text-foreground outline-none"
+                className="max-h-32 min-h-14 flex-1 rounded-control border border-control bg-paper px-5 py-3.5 text-base font-sans text-foreground outline-none"
             />
             <IconButton kind="primary" icon="paper-plane-right-fill" label={sendLabel} busy={busy} disabled={!value.trim()} onPress={onSend} />
         </View>
     );
 }
 
-type FieldProps = Omit<ComponentProps<typeof TextInput>, "className"> & { label: string; error?: string | null; help?: string; optional?: boolean; icon?: IconName; /** For a short code. */ large?: boolean };
+/** One small line about what to change in a form. */
+export const FormError = ({ children }: { children: string }) => (
+    <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2">
+        <Icon name="warning-circle-fill" color="destructive" size={20} />
+        <Text className="flex-1 text-sm font-sans-semibold text-destructive">{children}</Text>
+    </View>
+);
 
-export function TextField({ label, error, help, optional = false, icon, large = false, onFocus, onBlur, ...input }: FieldProps) {
+type FieldProps = Omit<ComponentProps<typeof TextInput>, "className"> & { label: string; error?: string | null; help?: string; optional?: boolean; icon?: IconName; /** For a short code. */ large?: boolean; /** For a password. The eye shows what was typed. */ secret?: boolean };
+
+export function TextField({ label, error, help, optional = false, icon, large = false, secret = false, onFocus, onBlur, ...input }: FieldProps) {
     const [focused, setFocused] = useState(false);
+    const [shown, setShown] = useState(false);
     return (
         <View className="gap-2">
             <Text className="text-base font-sans-semibold text-foreground">
@@ -373,7 +436,8 @@ export function TextField({ label, error, help, optional = false, icon, large = 
             </Text>
             <View
                 className={clsx(
-                    "min-h-14 flex-row items-center gap-3 rounded-control border bg-surface px-4",
+                    "flex-row items-center gap-3 rounded-control border bg-paper px-4",
+                    large ? "min-h-20" : "min-h-14",
                     error ? "border-destructive" : focused ? "border-2 border-primary" : "border-control",
                 )}
             >
@@ -397,14 +461,22 @@ export function TextField({ label, error, help, optional = false, icon, large = 
                         input.multiline && "min-h-24",
                     )}
                     textAlignVertical={input.multiline ? "top" : "center"}
+                    {...(secret && { secureTextEntry: !shown, autoCapitalize: "none", autoCorrect: false })}
                     {...input}
                 />
+                {secret ? (
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t(shown ? "signIn.hide" : "signIn.show")}
+                        onPress={() => setShown(!shown)}
+                        className="-mr-3 h-12 w-12 items-center justify-center active:opacity-70"
+                    >
+                        <Icon name={shown ? "eye-slash" : "eye"} color="mutedForeground" />
+                    </Pressable>
+                ) : null}
             </View>
             {error ? (
-                <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2">
-                    <Icon name="warning-circle-fill" color="destructive" size={20} />
-                    <Text className="flex-1 text-sm font-sans-semibold text-destructive">{error}</Text>
-                </View>
+                <FormError>{error}</FormError>
             ) : help ? (
                 <Small>{help}</Small>
             ) : null}
@@ -416,13 +488,13 @@ interface ChoiceProps<T extends string> {
     options: { value: T; label: string; help?: string; icon?: IconName; iconColor?: Color }[];
     value: T | null;
     onChange(value: T): void;
-    /** Already on a white card, so it does not bring its own. */
+    /** Already on a tile, so the choices are white. */
     inCard?: boolean;
 }
 
 export function Choices<T extends string>({ options, value, onChange, inCard = false }: ChoiceProps<T>) {
     return (
-        <View accessibilityRole="radiogroup" className={clsx("gap-1", inCard ? "-mx-3" : "rounded-panel bg-surface p-2")}>
+        <View accessibilityRole="radiogroup" className="gap-2">
             {options.map((option) => {
                 const selected = option.value === value;
                 return (
@@ -433,18 +505,18 @@ export function Choices<T extends string>({ options, value, onChange, inCard = f
                         aria-checked={selected}
                         onPress={() => onChange(option.value)}
                         className={clsx(
-                            "min-h-14 flex-row items-center gap-4 rounded-control px-3 py-4",
-                            selected ? "bg-soft" : "active:bg-soft",
+                            "min-h-16 flex-row items-center gap-4 rounded-panel px-4 py-4",
+                            selected ? "bg-primary" : inCard ? "bg-paper active:bg-soft" : "bg-surface active:bg-soft",
                         )}
                     >
-                        {option.icon ? option.iconColor ? <Icon name={option.icon} color={option.iconColor} /> : <RoundIcon icon={option.icon} /> : null}
+                        {option.icon ? <RoundIcon icon={option.icon} color={option.iconColor} /> : null}
                         <View className="flex-1 gap-1">
-                            <Text className={clsx("text-base text-foreground", option.help || selected ? "font-sans-semibold" : "font-sans")}>{option.label}</Text>
-                            {option.help ? <Small>{option.help}</Small> : null}
+                            <Text className={clsx("text-base font-sans-semibold", selected ? "text-on-primary" : "text-foreground")}>{option.label}</Text>
+                            {option.help ? <Text className={clsx("text-sm font-sans", selected ? "text-on-primary" : "text-muted-foreground")}>{option.help}</Text> : null}
                         </View>
-                        <Animated.View key={String(selected)} entering={selected ? FadeIn.duration(motion.quick) : undefined}>
-                            <Icon name={selected ? "check-circle-fill" : "circle"} color={selected ? "primary" : "control"} />
-                        </Animated.View>
+                        <Enter key={String(selected)} entering={selected ? FadeIn.duration(motion.quick) : undefined}>
+                            <Icon name={selected ? "check-circle-fill" : "circle"} color={selected ? "beacon" : "control"} />
+                        </Enter>
                     </Pressable>
                 );
             })}
@@ -453,7 +525,7 @@ export function Choices<T extends string>({ options, value, onChange, inCard = f
 }
 
 /** Short choices side by side. They slide when there are too many for the screen. */
-export function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange(value: T): void }) {
+export function Chips<T extends string>({ label, options, value, onChange, onMap = false }: { label: string; options: { value: T; label: string; icon?: IconName }[]; value: T; onChange(value: T): void; /** White, over a map. */ onMap?: boolean }) {
     return (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 grow-0" contentContainerClassName="gap-2 px-4" keyboardShouldPersistTaps="handled">
             <View accessibilityRole="radiogroup" accessibilityLabel={label} className="flex-row gap-2">
@@ -466,8 +538,9 @@ export function Chips<T extends string>({ label, options, value, onChange }: { l
                             accessibilityState={{ checked: selected }}
                             aria-checked={selected}
                             onPress={() => onChange(option.value)}
-                            className={clsx("min-h-12 justify-center rounded-control px-5", selected ? "bg-primary" : "bg-surface active:bg-soft")}
+                            className={clsx("min-h-12 flex-row items-center justify-center gap-2 rounded-full px-5", selected ? "bg-primary" : onMap ? "bg-paper active:bg-soft" : "bg-surface active:bg-soft")}
                         >
+                            {option.icon ? <Icon name={option.icon} color={selected ? "onPrimary" : "foreground"} size={20} /> : null}
                             <Text className={clsx("text-base", selected ? "font-sans-semibold text-on-primary" : "font-sans-semibold text-foreground")}>{option.label}</Text>
                         </Pressable>
                     );
@@ -481,7 +554,7 @@ export function Chips<T extends string>({ label, options, value, onChange }: { l
 export function Segments<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange(value: T): void }) {
     const [places, setPlaces] = useState<Partial<Record<T, { x: number; width: number }>>>({});
     return (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 rounded-control bg-soft" contentContainerClassName="min-w-full" keyboardShouldPersistTaps="handled">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0 rounded-full bg-surface" contentContainerClassName="min-w-full" keyboardShouldPersistTaps="handled">
             <View accessibilityRole="tablist" className="flex-1 flex-row gap-1 px-1">
                 <Slider place={places[value]} style={styles.tray} />
                 {options.map((option) => {
@@ -497,7 +570,7 @@ export function Segments<T extends string>({ options, value, onChange }: { optio
                             className="min-h-14 grow justify-center active:opacity-60"
                         >
                             <View className="min-h-12 items-center justify-center px-4">
-                                <Text className={clsx("text-base font-sans-semibold", selected ? "text-primary" : "text-muted-foreground")}>{option.label}</Text>
+                                <Text className={clsx("text-base font-sans-semibold", selected ? "text-on-primary" : "text-muted-foreground")}>{option.label}</Text>
                             </View>
                         </Pressable>
                     );
@@ -541,9 +614,9 @@ export function Disclosure({ title, icon, children, open: startsOpen = false }: 
                 </Turn>
             </Pressable>
             {open ? (
-                <Animated.View entering={startsOpen ? undefined : FadeInDown.duration(motion.normal)}>
+                <Enter entering={startsOpen ? undefined : FadeInDown.duration(motion.normal)}>
                     <View className="gap-4 px-5 pb-6 pt-1">{children}</View>
-                </Animated.View>
+                </Enter>
             ) : null}
         </View>
     );
@@ -573,25 +646,23 @@ interface NoticeProps {
     children: ReactNode;
     icon?: IconName;
     iconColor?: Color;
-    /** problem: a solid red sign, only for something wrong with the land or the listing. warning: on the dark ground. */
+    /** problem: pale red, only for something wrong with the land or the listing. warning: pale yellow. */
     tone?: "info" | "warning" | "problem";
 }
 
-export function Notice({ children, icon, iconColor = "primary", tone = "info" }: NoticeProps) {
-    if (tone === "problem")
-        return (
-            <View accessibilityLiveRegion="polite" className="flex-row items-center gap-4 rounded-panel bg-destructive p-5">
-                <Text className="flex-1 text-base font-sans-semibold text-on-primary">{children}</Text>
-                <Icon name={icon ?? "warning-fill"} color="onPrimary" size={36} />
-            </View>
-        );
-    const dark = tone === "warning";
+export function Notice({ children, icon, iconColor = "mutedForeground", tone = "info" }: NoticeProps) {
+    const problem = tone === "problem";
+    const warns = tone === "warning";
+    const sign = icon ?? (problem ? "warning-fill" : warns ? "warning-circle-fill" : undefined);
     return (
-        <View accessibilityLiveRegion="polite" className={clsx("flex-row items-center gap-4 rounded-panel p-5", dark ? "bg-dark" : "bg-surface")}>
-            <View className={clsx("h-11 w-11 items-center justify-center rounded-full", dark ? "bg-beacon" : "bg-soft")}>
-                <Icon name={icon ?? (dark ? "warning-circle-fill" : "info")} color={dark ? "dark" : iconColor} />
-            </View>
-            <Text className={clsx("flex-1 text-base font-sans", dark ? "text-on-dark" : "text-foreground")}>{children}</Text>
+        <View accessibilityLiveRegion="polite" className={clsx("flex-row gap-3 rounded-panel p-5", problem ? "bg-destructive-soft" : warns ? "bg-beacon" : "bg-surface")}>
+            {/* As high as the first line of the words. */}
+            {sign ? (
+                <View className="pt-0.5">
+                    <Icon name={sign} color={problem ? "destructive" : warns ? "warning" : iconColor} size={22} />
+                </View>
+            ) : null}
+            <Text className={clsx("flex-1 text-base text-foreground", problem ? "font-sans-semibold" : "font-sans")}>{children}</Text>
         </View>
     );
 }
@@ -615,7 +686,7 @@ export function EmptyState({ title, body, icon, children }: { title: string; bod
                 </Contours>
             ) : null}
             <View className="items-center gap-3 px-6 py-6">
-                <Text className="text-center text-xl font-sans-bold text-foreground">{title}</Text>
+                <Text className="text-center text-xl font-display text-foreground">{title}</Text>
                 {body ? <Text className="text-center text-base font-sans text-muted-foreground">{body}</Text> : null}
             </View>
         </View>
@@ -632,4 +703,4 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?():
     );
 }
 
-const styles = StyleSheet.create({ icon: { flexShrink: 0 }, tray: { position: "absolute", left: 0, top: 4, bottom: 4, borderRadius: radii.control, backgroundColor: colors.surface } });
+const styles = StyleSheet.create({ icon: { flexShrink: 0 }, tray: { position: "absolute", left: 0, top: 4, bottom: 4, borderRadius: radii.sheet, backgroundColor: colors.primary } });

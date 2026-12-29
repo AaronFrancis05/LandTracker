@@ -1,17 +1,14 @@
 import { router } from "expo-router";
 
-import { CheckList } from "@/components/CheckList";
+import { CheckList, whatNext } from "@/components/CheckList";
 import { openInMaps } from "@/components/LandForm";
-import { interestIcons } from "@/components/LandCard";
 import { LandResult, resultOf } from "@/components/LandResult";
 import { NoLandFile } from "@/components/NotFound";
-import { SyncStatus } from "@/components/SyncStatus";
-import { Body, Button, Card, Group, Heading, Notice, Row, Screen, Section } from "@/components/ui";
-import { isReviewed } from "@/content/types";
+import { SyncProblem, SyncSign } from "@/components/SyncStatus";
+import { Body, Button, Card, Group, Heading, IconButton, Row, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
 import { isSettled } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
-import { isVisible } from "@/lib/content";
 import { checkName, describeLand, numbersText, placeText } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import { useLandFile } from "@/lib/useLandFile";
@@ -23,8 +20,6 @@ export default function LandFileScreen() {
     const { file, summary, checks, people } = land;
     const { id } = file;
     const openCheck = (checkId: string) => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id, checkId } });
-    const hidden = summary.lines.filter((line) => !isVisible(line.check)).length;
-    const problems = summary.result.kind === "stop" ? summary.result.problems : [];
     const conflicts = checks.filter((check) => check.conflict);
 
     const remove = async () => {
@@ -33,18 +28,23 @@ export default function LandFileScreen() {
         router.replace("/");
     };
 
-    const nextId = problems[0] ?? summary.next?.check.id;
+    const next = whatNext(summary.lines)[0];
+    const report = () => router.push({ pathname: "/file/[id]/report", params: { id } });
     const settled = isSettled(file);
 
     return (
         <Screen
             back
             title={file.title}
-            heading={<LandResult {...resultOf(summary)} icon={interestIcons[file.interest]} over={[placeText(file), describeLand(file)].filter(Boolean).join(". ")} name={file.title} />}
+            action={
+                <>
+                    <SyncSign />
+                    <IconButton icon="share-network" label={t("report.make")} onPress={report} />
+                </>
+            }
+            heading={<LandResult {...resultOf(summary)} over={[placeText(file), describeLand(file)].filter(Boolean).join(" · ")} name={file.title} />}
             footer={
-                settled && nextId ? (
-                    <Button over={t(problems.length > 0 ? "result.solve" : "result.next")} label={checkName(nextId)} onPress={() => openCheck(nextId)} />
-                ) : undefined
+                settled && next ? <Button label={t(next.status === "problem" ? "result.solve" : "result.next")} onPress={() => openCheck(next.check.id)} /> : undefined
             }
         >
             {settled ? null : (
@@ -64,19 +64,17 @@ export default function LandFileScreen() {
                     </Group>
                 </Section>
             ) : null}
-            <SyncStatus />
-            {hidden > 0 ? <Notice>{t("file.hiddenNote", { count: hidden })}</Notice> : null}
-            {summary.lines.some((line) => isVisible(line.check) && !isReviewed(line.check)) ? <Notice icon="scales" iconColor="warning">{t("file.draftNote")}</Notice> : null}
-            <CheckList lines={summary.lines} onOpen={openCheck} />
+            <SyncProblem />
+            <CheckList lines={summary.lines} saved={checks} onOpen={openCheck} />
             <Section title={t("file.more")}>
                 <Group>
-                    <Row icon="file-text" label={t("report.make")} detail={t("report.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/report", params: { id } })} />
-                    <Row icon="users" label={t("people.title")} detail={people.length ? people.map((person) => person.name).join(", ") : t("people.none")} onPress={() => router.push({ pathname: "/file/[id]/people", params: { id } })} />
+                    <Row icon="file-text" label={t("report.make")} onPress={report} />
+                    <Row icon="users" label={t("people.title")} detail={people.length ? people.map((person) => person.name).join(", ") : undefined} onPress={() => router.push({ pathname: "/file/[id]/people", params: { id } })} />
                     {file.latitude !== null && file.longitude !== null ? (
                         <Row icon="map-pin" label={t("file.locationOpen")} detail={t("file.locationSketch")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
                     ) : null}
                     {features.marketplace_enabled ? (
-                        <Row icon="tag" label={t("sell.row")} detail={t("sell.rowHelp")} onPress={() => router.push({ pathname: "/file/[id]/sell", params: { id } })} />
+                        <Row icon="tag" label={t("sell.row")} onPress={() => router.push({ pathname: "/file/[id]/sell", params: { id } })} />
                     ) : null}
                     <Row icon="pencil-simple" label={t("file.edit")} detail={numbersText(file) || undefined} onPress={() => router.push({ pathname: "/file/[id]/edit", params: { id } })} />
                     <Row icon="clock" label={t("history.title")} onPress={() => router.push({ pathname: "/file/[id]/history", params: { id } })} />

@@ -8,7 +8,6 @@ import type { ReportView } from "@/lib/report/build";
 /** The land and the result, in place of the title of the page. */
 export const ReportHead = ({ view }: { view: ReportView }) => (
     <LandResult
-        icon="file-text"
         over={view.madeOn}
         name={view.title}
         statuses={view.sections.flatMap((section) => section.items.map(() => section.status))}

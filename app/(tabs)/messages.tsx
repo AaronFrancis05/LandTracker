@@ -1,27 +1,15 @@
 import { router } from "expo-router";
 
-import { Button, EmptyState, ErrorState, Group, Loading, Row, Screen, Small } from "@/components/ui";
+import { EmptyState, ErrorState, Group, Loading, Row, Screen, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { myEnquiries } from "@/lib/market/api";
-import { useApp } from "@/lib/session/AppProvider";
 import { useLoad } from "@/lib/useLoad";
 
 export default function Messages() {
-    const { user } = useApp();
-    return user ? (
-        <Conversations />
-    ) : (
-        <Screen title={t("messages.title")} footer={<Button label={t("land.signIn")} onPress={() => router.push("/sign-in")} />}>
-            <EmptyState icon="chat-circle" title={t("messages.signIn")} />
-        </Screen>
-    );
-}
-
-function Conversations() {
     const { data: enquiries, failed, reload } = useLoad(myEnquiries, 30_000);
     return (
-        <Screen title={t("messages.title")}>
+        <Screen tab title={t("messages.title")}>
             {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : null}
             {!enquiries && !failed ? <Loading /> : null}
             {enquiries?.length === 0 ? <EmptyState icon="chat-circle" title={t("messages.emptyTitle")} body={t("messages.emptyBody")} /> : null}
@@ -44,4 +32,4 @@ function Conversations() {
     );
 }
 
-const shorten = (text: string) => (text.length > 90 ? `${text.slice(0, 90)}...` : text);
+const shorten = (text: string) => (text.length > 56 ? `${text.slice(0, 56)}...` : text);

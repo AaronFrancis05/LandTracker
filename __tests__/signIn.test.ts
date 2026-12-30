@@ -1,4 +1,4 @@
-import { codeIn, emailFrom, failureText } from "@/lib/session/signInRules";
+import { codeIn, emailFrom, failureText, isFullPhone } from "@/lib/session/signInRules";
 
 it("cleans an email address and refuses half of one", () => {
     expect(emailFrom("  Sarah@Example.COM ")).toBe("sarah@example.com");
@@ -22,4 +22,9 @@ it("finds the code that Google sends back", () => {
     expect(codeIn("ttaka://sign-in?code=ab-12")).toBe("ab-12");
     expect(codeIn("ttaka://sign-in?state=x&code=ab-12#")).toBe("ab-12");
     expect(codeIn("ttaka://sign-in?error=access_denied&error_code=1")).toBeNull();
+});
+
+it("a phone number is long enough, and has nothing but a number in it", () => {
+    for (const good of ["0700 000 000", "+256 700 000 000", "(0700) 000-000"]) expect(isFullPhone(good)).toBe(true);
+    for (const bad of ["", "0700", "0700 000 00a", "+256 700 000 000 000 000", "call me"]) expect(isFullPhone(bad)).toBe(false);
 });

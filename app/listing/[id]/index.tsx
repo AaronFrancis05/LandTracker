@@ -2,14 +2,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 
-import { CheckGroups, StatusMark } from "@/components/CheckMark";
-import { Pill } from "@/components/LandCard";
+import { CheckGroups } from "@/components/CheckMark";
+import { Pill } from "@/components/market/Pill";
 import { AreaMap } from "@/components/map/AreaMap";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { Price } from "@/components/market/Price";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { Sheet } from "@/components/Sheet";
-import { Body, Button, EmptyState, ErrorState, Group, Heading, Icon, Loading, Notice, Row, Screen, Section, Small, type IconName } from "@/components/ui";
+import { Loading, LoadingPhoto } from "@/components/Skeleton";
+import { Body, Button, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, Small } from "@/components/ui";
 import { checkById } from "@/content/checks";
 import { t, type TextKey } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
@@ -22,13 +23,22 @@ import type { Listing, ListingCheck } from "@/lib/market/types";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
 
+const PHOTO_HEIGHT = 380;
+
 export default function ListingScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
-    const { data: listing, failed, reload } = useLoad(useCallback(() => getListing(id), [id]));
+    const { data: listing, failed, retry } = useLoad(useCallback(() => getListing(id), [id]));
+    if (listing === undefined && !failed) {
+        return (
+            <Screen back photo={<LoadingPhoto height={PHOTO_HEIGHT} />}>
+                <Loading shape="listing" />
+            </Screen>
+        );
+    }
     if (!listing) {
         return (
             <Screen back>
-                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : listing === null ? <EmptyState icon="map-trifold" title={t("listing.gone")} /> : <Loading />}
+                {failed ? <ErrorState offline onRetry={retry} /> : <EmptyState icon="map-trifold" title={t("listing.gone")} />}
             </Screen>
         );
     }
@@ -46,11 +56,11 @@ function Details({ listing }: { listing: Listing }) {
 
     const area = toArea(listing);
     // Facts only. Never a badge or a score.
-    const facts: { icon: IconName; text: string }[] = [];
-    if (listing.identity_seen_on) facts.push({ icon: "identification-card", text: t("listing.idSeen", { date: formatDate(listing.identity_seen_on) }) });
-    if (listing.platform_search_on) facts.push({ icon: "file-magnifying-glass", text: t("listing.ourSearch", { date: formatDate(listing.platform_search_on) }) });
-    if (listing.reviewer_name && listing.reviewed_at) facts.push({ icon: "user", text: t("listing.reviewedBy", { name: listing.reviewer_name, date: formatDate(listing.reviewed_at) }) });
-    if (listing.organisation_name) facts.push({ icon: "buildings", text: t("listing.company", { name: listing.organisation_name }) });
+    const facts: string[] = [];
+    if (listing.identity_seen_on) facts.push(t("listing.idSeen", { date: formatDate(listing.identity_seen_on) }));
+    if (listing.platform_search_on) facts.push(t("listing.ourSearch", { date: formatDate(listing.platform_search_on) }));
+    if (listing.reviewer_name && listing.reviewed_at) facts.push(t("listing.reviewedBy", { name: listing.reviewer_name, date: formatDate(listing.reviewed_at) }));
+    if (listing.organisation_name) facts.push(t("listing.company", { name: listing.organisation_name }));
 
     const signs = checks.filter((check) => checkById.has(check.check_id)).map((check) => ({ id: check.check_id, status: shownStatus(check) }));
     const one = signs.find((sign) => sign.id === asked);
@@ -58,6 +68,7 @@ function Details({ listing }: { listing: Listing }) {
     return (
         <Screen
             back
+            error={error}
             footer={listing.is_mine ? undefined : <Button icon="chat-circle-text" label={t("listing.ask")} busy={busy} onPress={ask} />}
             photo={listing.aerial || listing.photos.length > 0 ? <Photos aerial={listing.aerial} paths={listing.photos} /> : undefined}
             title={listing.area_name}
@@ -65,14 +76,13 @@ function Details({ listing }: { listing: Listing }) {
                 <View className="gap-1">
                     {listing.status === "under_offer" ? <Pill>{t("listingStatus.under_offer")}</Pill> : null}
                     <Price large amount={listing.price_ugx} />
-                    <Text accessibilityRole="header" aria-level={1} className="text-xl font-sans-semibold text-foreground">
+                    <Text accessibilityRole="header" aria-level={1} className="text-base font-normal text-muted-foreground">
                         {listing.area_name}
                     </Text>
                 </View>
             }
         >
             {listing.is_mine ? <Notice>{t("listing.mine")}</Notice> : null}
-            {error ? <ErrorState message={error} /> : null}
             <View className="border-b border-border">
                 <Spec label={t("listing.sizeLabel")} value={t("listing.size", { size: formatNumber(listing.size_m2) })} />
                 <Spec label={t("listing.kind")} value={describeLand(listing)} />
@@ -88,19 +98,16 @@ function Details({ listing }: { listing: Listing }) {
             ) : null}
             {listing.description ? <Body>{listing.description}</Body> : null}
 
-            <View className="gap-4 pt-4">
+            <View className="gap-3 pt-3">
                 <Heading>{t("listing.before")}</Heading>
                 <CheckGroups checks={signs} says={(status) => shownWords[status]} onOpen={setAsked} />
                 <Notice>{t("listing.yours")}</Notice>
             </View>
             {one ? (
                 <Sheet title={checkName(one.id)} onClose={() => setAsked(null)}>
-                    <View className="flex-row gap-4">
-                        <StatusMark large status={one.status} />
-                        <View className="flex-1 gap-1">
-                            <Body strong>{t(shownWords[one.status].name)}</Body>
-                            <Body>{t(shownWords[one.status].body)}</Body>
-                        </View>
+                    <View className="gap-1">
+                        <Body strong>{t(shownWords[one.status].name)}</Body>
+                        <Body>{t(shownWords[one.status].body)}</Body>
                     </View>
                 </Sheet>
             ) : null}
@@ -109,7 +116,7 @@ function Details({ listing }: { listing: Listing }) {
                 <Section title={t("listing.facts")}>
                     <Group>
                         {facts.map((fact) => (
-                            <Row key={fact.text} icon={fact.icon} label={fact.text} />
+                            <Row key={fact} label={fact} />
                         ))}
                     </Group>
                     <Small>{t("app.notGuarantee")}</Small>
@@ -153,9 +160,9 @@ const shownStatus = ({ status, has_proof }: ListingCheck): DisplayStatus => (sta
 
 /** One fact about the land on a line of its own. */
 const Spec = ({ label, value }: { label: string; value: string }) => (
-    <View className="flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border py-4">
-        <Text className="text-base font-sans text-muted-foreground">{label}</Text>
-        <Text className="shrink text-base font-sans-semibold text-foreground">{value}</Text>
+    <View className="flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border py-3">
+        <Text className="text-base font-normal text-muted-foreground">{label}</Text>
+        <Text className="shrink text-base font-normal text-foreground">{value}</Text>
     </View>
 );
 
@@ -164,7 +171,7 @@ function Photos({ aerial, paths }: { aerial: Aerial | null; paths: string[] }) {
     const { width: screen } = useWindowDimensions();
     const width = Math.min(screen, 640);
     const [shown, setShown] = useState(1);
-    const height = aerial ? Math.min(width * 1.05, 520) : 380;
+    const height = aerial ? Math.min(width * 1.05, 520) : PHOTO_HEIGHT;
     const total = paths.length + (aerial ? 1 : 0);
     return (
         <View>
@@ -181,8 +188,8 @@ function Photos({ aerial, paths }: { aerial: Aerial | null; paths: string[] }) {
                 ))}
             </ScrollView>
             {total > 1 ? (
-                <View className="absolute bottom-10 right-4 rounded-full bg-foreground px-4 py-1">
-                    <Text className="text-sm font-sans-semibold text-on-primary">{t("result.progress", { done: shown, total })}</Text>
+                <View className="absolute bottom-10 right-4 rounded-control bg-foreground px-3 py-1">
+                    <Text className="text-sm font-medium text-on-primary">{t("result.progress", { done: shown, total })}</Text>
                 </View>
             ) : null}
         </View>

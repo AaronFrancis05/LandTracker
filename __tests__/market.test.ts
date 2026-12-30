@@ -1,4 +1,5 @@
-import { atTime, formatNumber, formatUgx, parseAmount } from "@/lib/format";
+import { NO_MORE, readMore } from "@/lib/market/filters";
+import { atTime, formatNumber, formatPhone, formatUgx, parseAmount } from "@/lib/format";
 import { mapHtml } from "@/lib/map/html";
 
 it("reads and writes amounts", () => {
@@ -19,4 +20,19 @@ it("a seller's text cannot run as code on the map", () => {
     const html = mapHtml([{ id: "a", bounds: [0, 32, 0.01, 32.01], label: '</script><img src=x onerror="alert(1)">', color: "primary" }]);
     expect(html).not.toContain("<img");
     expect(html.match(/<\/script>/g)).toHaveLength(2);
+});
+
+describe("the choices in the address of Find land", () => {
+    it("reads a tenure and amounts", () => {
+        expect(readMore({ tenure: "mailo", minPrice: "50,000,000", maxSize: "450" })).toEqual({ tenure: "mailo", minPrice: 50_000_000, maxPrice: null, minSize: null, maxSize: 450 });
+    });
+    it("leaves out what it does not know", () => {
+        expect(readMore({ tenure: "kibanja", minPrice: "-1", maxPrice: "abc" })).toEqual(readMore(NO_MORE));
+    });
+});
+
+it("puts spaces in a phone number, and leaves a number it does not know alone", () => {
+    expect(formatPhone("0700000000")).toBe("0700 000 000");
+    expect(formatPhone("+256700000000")).toBe("+256 700 000 000");
+    for (const other of ["0700 000 000", "+254700000000", "0414 123"]) expect(formatPhone(other)).toBe(other);
 });

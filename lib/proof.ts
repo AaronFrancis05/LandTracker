@@ -38,7 +38,8 @@ export interface Picked {
     width?: number;
 }
 
-export async function pick(source: ProofSource): Promise<Picked | null> {
+/** `square`: the phone's own page to cut the photo comes after it. */
+export async function pick(source: ProofSource, square = false): Promise<Picked | null> {
     if (source === "pdf") {
         const result = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true });
         const file = result.canceled ? undefined : result.assets[0];
@@ -47,7 +48,7 @@ export async function pick(source: ProofSource): Promise<Picked | null> {
     if (source === "camera" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
         throw new Error(t("check.cameraDenied"));
     }
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7, exif: false };
+    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7, exif: false, ...(square && { allowsEditing: true, aspect: [1, 1] }) };
     const result = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     const photo = result.canceled ? undefined : result.assets[0];
     return photo ? { uri: photo.uri, mimeType: mimeTypeOf(photo.mimeType, photo.fileName ?? photo.uri), width: photo.width } : null;

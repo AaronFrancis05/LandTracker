@@ -9,7 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
-# Native
+# Native. The android and ios folders are made from app.json by "expo prebuild".
+/android/
+/ios/
 .kotlin/
 *.orig.*
 *.jks

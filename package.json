@@ -19,6 +19,8 @@
     "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@react-native-google-signin/google-signin": "~17.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",
     "expo": "~58.1.5",
@@ -72,6 +74,15 @@
     "typescript": "~6.0.3"
   },
   "private": true,
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@react-native-google-signin/google-signin"
+        ]
+      }
+    }
+  },
   "jest": {
     "preset": "jest-expo"
   }

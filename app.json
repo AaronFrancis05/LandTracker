@@ -38,16 +38,6 @@
           "backgroundColor": "#174634"
         }
       ],
-      [
-        "expo-font",
-        {
-          "fonts": [
-            "./assets/fonts/Manrope-Regular.ttf",
-            "./assets/fonts/Manrope-SemiBold.ttf",
-            "./assets/fonts/Manrope-Bold.ttf"
-          ]
-        }
-      ],
       "expo-sqlite",
       "expo-localization",
       "expo-sharing",
@@ -71,7 +61,8 @@
       ],
       ["expo-secure-store", { "faceIDPermission": false }],
       "expo-web-browser",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "./plugins/with-material-theme"
     ],
     "experiments": {
       "typedRoutes": true,

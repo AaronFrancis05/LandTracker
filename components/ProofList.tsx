@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Linking, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
-import { Body, ErrorState, Group, Icon, Notice, Row, Section, Small, Tiles } from "@/components/ui";
+import { Body, ErrorNote, Group, Icon, Notice, Row, Section, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { daysBetween, isSearchLetterOld } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -35,8 +35,12 @@ export function ProofList({ landFileId, checkId, documents }: { landFileId: stri
             {documents.map((document) => (
                 <Proof key={document.id} document={document} />
             ))}
-            <Tiles disabled={busy} options={SOURCES.map(({ source, label, icon }) => ({ icon, label: t(label), onPress: () => void add(source) }))} />
-            {error ? <ErrorState message={error} /> : null}
+            <Group>
+                {SOURCES.map(({ source, label, icon }) => (
+                    <Row key={source} adds icon={icon} label={t(label)} disabled={busy} onPress={() => void add(source)} />
+                ))}
+            </Group>
+            {error ? <ErrorNote>{error}</ErrorNote> : null}
         </Section>
     );
 }
@@ -69,7 +73,7 @@ function Proof({ document }: { document: LandDocument }) {
     };
     return (
         <Group>
-            <View className="gap-3 p-5">
+            <View className="gap-3 p-4">
                 {document.mime_type.startsWith("image/") && url ? (
                     <View className="overflow-hidden rounded-control bg-soft">
                         <Image source={{ uri: url }} style={{ width: "100%", height: 240 }} contentFit="contain" accessibilityLabel={t("check.proof")} />
@@ -81,7 +85,7 @@ function Proof({ document }: { document: LandDocument }) {
                     </View>
                 )}
                 <Small>{t("check.addedOn", { date: formatDate(document.created_at) })}</Small>
-                {failed ? <Body muted>{t("common.offline")}</Body> : null}
+                {failed ? <ErrorNote inCard>{t("common.offline")}</ErrorNote> : null}
                 {isLetter ? <LetterDate document={document} /> : null}
             </View>
             {document.mime_type === "application/pdf" ? <Row icon="arrow-square-out" label={t("check.openPdf")} onPress={() => void open()} /> : null}

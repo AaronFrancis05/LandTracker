@@ -31,18 +31,21 @@ Nobody uses the app without an account. Everyone can use an email and a password
 
 **Email.** In Supabase, open Authentication:
 
-1. Emails > Templates: put `{{ .Token }}` in "Confirm signup" and in "Reset password". The app asks for a code, but Supabase sends a link by default.
-2. Sign In / Providers > Email: keep "Confirm email" on, and set the shortest password to 8.
-3. Emails > SMTP: add your own email server before real people sign up. The built-in one sends only a few emails an hour.
+1. Emails > SMTP: add your own email server first, for example Resend. Supabase does not let you change the emails without it, and its own server sends only a few emails, to people in the Supabase team.
+2. Emails > Templates: put `{{ .Token }}` in "Confirm signup" and in "Reset password". The app asks for a code, but Supabase sends a link by default.
+3. Sign In / Providers > Email: keep "Confirm email" on, and set the shortest password to 8.
+
+Until then, someone in the Supabase team can press the link in the email and then sign in with their password. A new password cannot be set.
 
 Accounts made earlier with a code have no password yet. "Forgot your password?" gives them one.
 
-**Google (Android).**
+**Google (Android).** The app opens Android's own window with the Google accounts on the phone. Where that cannot work (Expo Go, no Google Play, or step 5 is missing), it opens Google's web page, which shows the Supabase address.
 
-1. In the Google Cloud console, fill in the consent screen (app name, support email), then make an OAuth client of the type **Web application**. Supabase talks to Google, not the app, so it is not the type "Android".
+1. In the Google Cloud console, fill in Branding (app name, support email), then make an OAuth client of the type **Web application**. Supabase uses this one.
 2. As its redirect address, use the callback address that Supabase shows under Sign In / Providers > Google. It ends in `/auth/v1/callback`.
-3. Put the client ID and the client secret in that same place in Supabase, and switch Google on.
-4. In Supabase, open URL Configuration and add `ttaka://sign-in` to the redirect addresses.
+3. Put the client ID and the client secret in that same place in Supabase, and switch Google on. Put the client ID, never the secret, in `.env` as `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+4. In Supabase, open URL Configuration and add `ttaka://sign-in` to the redirect addresses. To try Google in Expo Go, also add `exp://**`, and take it out before launch.
+5. In Google Cloud, in the same project, make a second OAuth client of the type **Android**: package name `com.ttaka.app`, and the SHA-1 of the key that signs the app. Each key needs its own client: one for test builds, and later one for the key in Play Console > App integrity. Nothing from it goes in the app or in Supabase.
 
 **Apple (iPhone).** This needs a paid Apple Developer account and a real iPhone build.
 

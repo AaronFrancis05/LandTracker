@@ -1,45 +1,53 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View } from "react-native";
 
 import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
+import { KeptNote } from "@/components/KeptNote";
 import { Fill, StepIn } from "@/components/motion";
-import { Body, Button, ErrorState, Screen, Small, TextField } from "@/components/ui";
+import { Body, Button, Screen, Small, TextField, type FieldRef } from "@/components/ui";
 import { colors } from "@/constants/theme";
 import { t } from "@/i18n";
 import { emptyFile, newId } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
+import { useDraft } from "@/lib/useDraft";
+
+const blank = () => ({ draft: toDraft(emptyFile()), seller: { name: "", phone: "" }, step: 0 });
 
 const STEPS = ["what", "tenure", "where", "numbers", "who"] as const;
 
 /** One question on each screen. "I am not sure" is always allowed. */
 export default function NewFile() {
     const { store } = useApp();
-    const [draft, setDraft] = useState<Draft>(() => toDraft(emptyFile()));
-    const [seller, setSeller] = useState({ name: "", phone: "" });
-    const [step, setStep] = useState(0);
+    const { value: form, change: setForm, restored, clear, startAgain } = useDraft("new", blank);
+    const { draft, seller, step } = form;
     const [back, setBack] = useState(false);
     const [titleError, setTitleError] = useState<string | null>(null);
     const { busy, error, run } = useAction();
+    const titleField = useRef<FieldRef>(null);
+    const setSeller = (part: Partial<typeof seller>) => setForm((now) => ({ ...now, seller: { ...now.seller, ...part } }));
 
     const change = (part: Partial<Draft>) => {
         setTitleError(null);
-        setDraft((current) => {
-            const next = { ...current, ...part };
+        setForm((now) => {
+            const next = { ...now.draft, ...part };
             // Customary land is the only type that fits a customary sale, so do not ask twice.
             if (part.interest === "customary") next.tenure = "customary";
             else if (part.interest && next.tenure === "customary") next.tenure = "unsure";
-            return next;
+            return { ...now, draft: next };
         });
     };
     const skipTenure = draft.interest === "customary";
     const move = (by: 1 | -1) => {
         setBack(by < 0);
-        setStep((current) => current + (skipTenure && STEPS[current + by] === "tenure" ? by * 2 : by));
+        setForm((now) => ({ ...now, step: now.step + (skipTenure && STEPS[now.step + by] === "tenure" ? by * 2 : by) }));
     };
     const next = () => {
-        if (STEPS[step] === "where" && !draft.title.trim()) return setTitleError(t("file.titleNeeded"));
+        if (STEPS[step] === "where" && !draft.title.trim()) {
+            titleField.current?.focus();
+            return setTitleError(t("file.titleNeeded"));
+        }
         if (sizeError(draft)) return;
         move(1);
     };
@@ -52,6 +60,7 @@ export default function NewFile() {
                     id: newId(), land_file_id: file.id, name: seller.name.trim(), relation: "seller", phone: seller.phone.trim() || null, note: null,
                 });
             }
+            await clear();
             router.replace({ pathname: "/file/[id]", params: { id: file.id } });
         });
 
@@ -65,6 +74,7 @@ export default function NewFile() {
             back={step === 0}
             onBack={step > 0 ? () => move(-1) : undefined}
             title={t(titles[name ?? "what"])}
+            error={Boolean(error)}
             top={<Progress step={position} total={steps} back={back} />}
             footer={
                 name === "who" ? (
@@ -74,7 +84,7 @@ export default function NewFile() {
                 )
             }
         >
-            {error ? <ErrorState /> : null}
+            <KeptNote show={restored} onStartAgain={startAgain} />
             <StepIn back={back}>
                 <View className="gap-6">
                     {name === "what" ? (
@@ -85,7 +95,7 @@ export default function NewFile() {
                     ) : null}
                     {name === "tenure" ? <TenurePart draft={draft} change={change} /> : null}
                     {name === "where" ? (
-                        <PlacePart draft={draft} change={change} error={titleError} />
+                        <PlacePart draft={draft} change={change} error={titleError} titleField={titleField} />
                     ) : null}
                     {name === "numbers" ? (
                         <>
@@ -96,8 +106,8 @@ export default function NewFile() {
                     {name === "who" ? (
                         <>
                             <Body muted>{t("file.whoHelp")}</Body>
-                            <TextField label={t("file.sellerName")} optional maxLength={80} value={seller.name} onChangeText={(text) => setSeller({ ...seller, name: text })} />
-                            <TextField label={t("file.sellerPhone")} optional maxLength={30} keyboardType="phone-pad" value={seller.phone} onChangeText={(text) => setSeller({ ...seller, phone: text })} />
+                            <TextField label={t("file.sellerName")} placeholder={t("example.sellerName")} optional maxLength={80} value={seller.name} onChangeText={(text) => setSeller({ name: text })} />
+                            <TextField label={t("file.sellerPhone")} placeholder={t("example.phone")} optional maxLength={30} keyboardType="phone-pad" value={seller.phone} onChangeText={(text) => setSeller({ phone: text })} />
                         </>
                     ) : null}
                 </View>

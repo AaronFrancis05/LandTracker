@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { SocialSignIn } from "@/components/SocialSignIn";
-import { Body, Button, ErrorState, FormError, Notice, Screen, Small, TextField } from "@/components/ui";
+import { Body, Button, ErrorNote, Notice, Screen, Small, TextField, type FieldRef } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { t } from "@/i18n";
 import { isVisible } from "@/lib/content";
@@ -29,12 +29,13 @@ export default function SignIn() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [code, setCode] = useState("");
+    const passwordField = useRef<FieldRef>(null);
     const [wrong, setWrong] = useState<{ field: Field; text: string } | null>(null);
     const [resent, setResent] = useState(false);
     const [wait, setWait] = useState(0);
     // The page stays busy until the app has opened the person's own pages.
     const [done, setDone] = useState(false);
-    const { data: ways } = useLoad(signInWays, RETRY_MS);
+    const { data: ways, failed: waysFailed } = useLoad(signInWays, RETRY_MS);
     const { busy: working, error, setError, run } = useAction();
     const busy = working || done;
 
@@ -116,11 +117,11 @@ export default function SignIn() {
 
     return (
         <Screen back title={t(titles[step])} onBack={step === "code" || step === "forgot" ? () => go("old") : step === "reset" ? () => go("forgot") : undefined}>
-            {isBackendConfigured ? null : <ErrorState message={t("app.notConfigured")} />}
+            {isBackendConfigured ? null : <ErrorNote>{t("app.notConfigured")}</ErrorNote>}
             {step === "forgot" ? <Body>{t("signIn.forgotBody")}</Body> : null}
             {asksCode ? <Body>{t("signIn.codeSubtitle", { email: address ?? "" })}</Body> : null}
             {step === "new" || step === "old" ? (
-                <SocialSignIn ways={ways ?? { google: false, apple: false }} disabled={busy} onGoogle={social(enterWithGoogle)} onApple={social(enterWithApple)} />
+                <SocialSignIn ways={ways} disabled={busy || (!ways && !waysFailed)} onGoogle={social(enterWithGoogle)} onApple={social(enterWithApple)} />
             ) : null}
 
             <View className="gap-5">
@@ -128,6 +129,7 @@ export default function SignIn() {
                     <TextField
                         large
                         label={t("signIn.code")}
+                        placeholder={t("example.code")}
                         value={code}
                         onChangeText={typed((text) => setCode(text.replace(/\D/g, "")))}
                         error={errorOf("code")}
@@ -140,6 +142,7 @@ export default function SignIn() {
                 ) : (
                     <TextField
                         label={t("signIn.email")}
+                        placeholder={t("example.email")}
                         value={email}
                         onChangeText={typed(setEmail)}
                         error={errorOf("email")}
@@ -149,13 +152,16 @@ export default function SignIn() {
                         textContentType="username"
                         keyboardType="email-address"
                         returnKeyType={step === "forgot" ? "send" : "next"}
-                        onSubmitEditing={step === "forgot" ? submit : undefined}
+                        submitBehavior={step === "forgot" ? undefined : "submit"}
+                        onSubmitEditing={step === "forgot" ? submit : () => passwordField.current?.focus()}
                     />
                 )}
                 {step === "code" || step === "forgot" ? null : (
                     <TextField
+                        ref={passwordField}
                         secret
                         label={t(step === "reset" ? "signIn.newPassword" : "signIn.password")}
+                        placeholder={t(choosesPassword ? "example.newPassword" : "example.password")}
                         help={choosesPassword ? t("signIn.passwordRule", { min: PASSWORD_MIN }) : undefined}
                         value={password}
                         onChangeText={typed(setPassword)}
@@ -168,7 +174,7 @@ export default function SignIn() {
                 )}
             </View>
 
-            {error ? <FormError>{error}</FormError> : null}
+            {error ? <ErrorNote>{error}</ErrorNote> : null}
             {resent ? <Notice icon="envelope-simple">{t("signIn.resent")}</Notice> : null}
             <Button label={t(actions[step])} busy={busy} disabled={!isBackendConfigured} onPress={submit} />
 

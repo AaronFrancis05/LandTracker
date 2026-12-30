@@ -15,11 +15,12 @@ interface Props {
 
 export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props) {
     const [url, setUrl] = useState<string | null>(null);
+    const [missing, setMissing] = useState(false);
     useEffect(() => {
         let current = true;
         signedUrl("listing-photos", path).then(
             (link) => current && setUrl(link),
-            () => undefined,
+            () => current && setMissing(true),
         );
         return () => {
             current = false;
@@ -27,8 +28,8 @@ export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props
     }, [path]);
     return (
         <View className="items-center justify-center bg-soft" style={{ width, height }}>
-            {/* Stays when there is no internet or the photo does not open. */}
-            <Icon name="image" color="control" />
+            {/* Grey while the photo is on its way. The sign comes only when there is no internet or the photo does not open. */}
+            {missing ? <Icon name="image" color="control" /> : null}
             {url ? (
                 // The link changes every hour but the photo does not, so it is kept under its path.
                 <Image
@@ -36,6 +37,7 @@ export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props
                     style={{ position: "absolute", width: "100%", height: "100%" }}
                     contentFit="cover"
                     transition={motion.normal}
+                    onError={() => setMissing(true)}
                     accessibilityLabel={label}
                 />
             ) : null}

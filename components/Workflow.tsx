@@ -1,31 +1,25 @@
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ZoomIn, useReducedMotion } from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 
+import { CheckCount } from "@/components/LandResult";
 import { Contours } from "@/components/Contours";
 import { Mark } from "@/components/Mark";
-import { Enter, Fill } from "@/components/motion";
-import { PlotBoundary } from "@/components/PlotBoundary";
-import { RoundIcon } from "@/components/ui";
-import { colors, spacing } from "@/constants/theme";
+import { Fill } from "@/components/motion";
+import { colors } from "@/constants/theme";
 import { t, type TextKey } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
-import { useWalk } from "@/lib/useWalk";
 
 const STEPS: TextKey[] = ["land.how1", "land.how2", "land.how3"];
 const LAST = STEPS.length - 1;
 const STEP_MS = 3200;
-const SCENE = 250;
 
-/** Made up: 15 checks, most of them done in the second step. The boundary closes only in the last one. */
+/** Made up: 15 checks, most of them done in the second step. The bar is full only in the last one. */
 const CHECKS = 15;
 const DONE = [0, 11, CHECKS];
 
-function Edge({ step }: { step: number }) {
-    const done = useWalk(DONE[step] ?? 0, true, 130);
-    return <PlotBoundary ground="dark" size={SCENE} statuses={Array.from({ length: CHECKS }, (_, index): DisplayStatus => (index < done ? "ok" : "todo"))} />;
-}
+const statusesAt = (step: number) => Array.from({ length: CHECKS }, (_, index): DisplayStatus => (index < (DONE[step] ?? 0) ? "ok" : "todo"));
 
 /**
  * How the app works, shown on one piece of land. It plays once, when it comes into view, and stops at the last step.
@@ -43,18 +37,13 @@ export function Workflow({ seen }: { seen: boolean }) {
     }, [moving, step]);
     return (
         <View className="overflow-hidden rounded-panel bg-surface">
-            <Contours green>
-                <View className="items-center py-6">
-                    <View style={styles.scene}>
+            <Contours>
+                <View className="gap-2 p-5">
+                    <View className="items-center">
                         {/* The land is found again when someone goes back to the first step. */}
-                        <View style={StyleSheet.absoluteFill}>{seen ? <Edge step={step} /> : null}</View>
-                        <Mark key={seen && step === 0 ? "start" : "on"} size={128} findAt={seen && step === 0 ? 250 : undefined} />
+                        <Mark key={seen && step === 0 ? "start" : "on"} size={140} findAt={seen && step === 0 ? 250 : undefined} />
                     </View>
-                    {step === LAST ? (
-                        <Enter entering={ZoomIn.delay(900).duration(260)} style={styles.advocate}>
-                            <RoundIcon large icon="scales" />
-                        </Enter>
-                    ) : null}
+                    <CheckCount dark statuses={statusesAt(seen ? step : 0)} />
                 </View>
             </Contours>
             <View className="gap-1 p-2">
@@ -69,13 +58,11 @@ export function Workflow({ seen }: { seen: boolean }) {
                                 setPlays(false);
                                 setStep(index);
                             }}
-                            className={clsx("min-h-14 overflow-hidden rounded-control px-3 py-4", open ? "bg-paper" : "active:bg-soft")}
+                            className={clsx("min-h-12 overflow-hidden rounded-control px-3 py-3", open ? "bg-paper" : "active:bg-soft")}
                         >
                             <View className="flex-row items-center gap-4">
-                                <View className={clsx("h-8 w-8 items-center justify-center rounded-full", open ? "bg-primary" : "bg-paper")}>
-                                    <Text className={clsx("text-sm font-sans-bold", open ? "text-on-primary" : "text-primary")}>{index + 1}</Text>
-                                </View>
-                                <Text className={clsx("flex-1 text-base text-foreground", open ? "font-sans-semibold" : "font-sans")}>{t(text)}</Text>
+                                <Text className="min-w-4 text-base font-medium text-primary">{index + 1}</Text>
+                                <Text className="flex-1 text-base font-normal text-foreground">{t(text)}</Text>
                             </View>
                             {open && moving ? <Fill key={step} from={0} to={1} ms={STEP_MS} style={styles.time} /> : null}
                         </Pressable>
@@ -86,4 +73,4 @@ export function Workflow({ seen }: { seen: boolean }) {
     );
 }
 
-const styles = StyleSheet.create({ scene: { width: SCENE, height: SCENE, alignItems: "center", justifyContent: "center" }, advocate: { position: "absolute", right: spacing[6], top: spacing[6] }, time: { position: "absolute", left: 0, bottom: 0, height: 3, backgroundColor: colors.primary } });
+const styles = StyleSheet.create({ time: { position: "absolute", left: 0, bottom: 0, height: 2, backgroundColor: colors.primary } });

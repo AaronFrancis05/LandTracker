@@ -6,7 +6,8 @@ import { DateField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
-import { Body, Button, Card, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small, StatusLabel, TextField } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, Card, ErrorState, Group, Notice, Row, Screen, Section, Small, StatusLabel, TextField } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
 import { displayStatus } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -38,10 +39,10 @@ const open = async (bucket: "seller-id" | "land-documents", path: string) => Lin
 
 export default function ReviewScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
-    const { data: review, failed, reload } = useLoad(useCallback(() => reviewListing(id), [id]));
+    const { data: review, failed, reload, retry } = useLoad(useCallback(() => reviewListing(id), [id]));
     const { busy, error, run } = useAction();
     const width = Math.min(useWindowDimensions().width, 640) - 32;
-    if (!review) return <Screen back>{failed ? <ErrorState onRetry={() => void reload()} /> : <Loading />}</Screen>;
+    if (!review) return <Screen back>{failed ? <ErrorState offline onRetry={retry} /> : <Loading shape="page" />}</Screen>;
     const act = (work: () => Promise<unknown>) =>
         void run(async () => {
             await work();
@@ -50,9 +51,8 @@ export default function ReviewScreen() {
     const parts = { review, busy, act };
     const { file } = review;
     return (
-        <Screen back title={review.area_name}>
+        <Screen back title={review.area_name} error={error}>
             <Body muted>{t(`listingStatus.${review.status}`)}</Body>
-            {error ? <ErrorState message={error} /> : null}
             {review.reports.filter((report) => report.status === "open").map((report) => (
                 <Report key={report.id} report={report} {...parts} />
             ))}
@@ -107,7 +107,7 @@ function Checks({ review, act }: PartProps) {
                     const papers = review.documents.filter((document) => document.check_id === check.check_id);
                     return (
                         <View key={check.check_id} className="gap-3 py-5">
-                            <View className="gap-3 px-5">
+                            <View className="gap-3 px-4">
                             <Body strong>{checkName(check.check_id)}</Body>
                             <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
                             {check.reason ? <Body>{check.reason}</Body> : null}
@@ -160,7 +160,7 @@ function OwnSearch({ review, busy, act }: PartProps) {
             ))}
             <Card>
                 <DateField label={t("review.searchDate")} value={date} onChange={setDate} />
-                <TextField label={t("review.note")} optional value={note} onChangeText={setNote} maxLength={500} />
+                <TextField label={t("review.note")} placeholder={t("example.checkNote")} optional value={note} onChangeText={setNote} maxLength={500} />
                 <Button kind="secondary" label={t("review.matches")} disabled={busy || !date} onPress={() => save(true)} />
                 <Button kind="danger" label={t("review.differs")} disabled={busy || !date} onPress={() => save(false)} />
             </Card>
@@ -186,7 +186,7 @@ function Decision({ review, busy, act }: PartProps) {
             ) : (
                 <Button label={t("review.approve")} busy={busy} onPress={() => void approve()} />
             )}
-            <TextField label={t("review.reason")} multiline value={reason} onChangeText={setReason} error={wrong} maxLength={500} />
+            <TextField label={t("review.reason")} placeholder={t("example.sendBack")} multiline value={reason} onChangeText={(text) => (setReason(text), setWrong(null))} error={wrong} maxLength={500} />
             <Button kind="secondary" label={t("review.reject")} disabled={busy} onPress={reject} />
         </Section>
     );
@@ -202,7 +202,7 @@ function Report({ report, busy, act }: PartProps & { report: ListingReport }) {
             <Body strong>{t(`reportLand.${report.reason}`)}</Body>
             {report.detail ? <Body>{report.detail}</Body> : null}
             {report.seller_reply ? <Body>{t("review.sellerReply", { reply: report.seller_reply })}</Body> : null}
-            <TextField label={t("review.reason")} optional value={message} onChangeText={setMessage} maxLength={500} />
+            <TextField label={t("review.reason")} placeholder={t("example.uphold")} optional value={message} onChangeText={setMessage} maxLength={500} />
             <Button kind="secondary" label={t("review.uphold")} disabled={busy} onPress={() => void uphold()} />
             <Button kind="quiet" label={t("review.dismiss")} disabled={busy} onPress={() => act(() => decideReport(report.id, false, ""))} />
         </Card>

@@ -12,6 +12,9 @@ export async function keepLocalCopy(uri: string, name: string): Promise<string> 
     return target.uri;
 }
 
+/** Where a kept copy is now. An iPhone moves the app's folder when the app is updated, so only the name of the file is sure. */
+export const localCopy = (kept: string): string => new File(folder(), kept.split("/").pop() ?? "").uri;
+
 export async function readBytes(uri: string): Promise<Uint8Array<ArrayBuffer>> {
     return new Uint8Array(await new File(uri).arrayBuffer());
 }

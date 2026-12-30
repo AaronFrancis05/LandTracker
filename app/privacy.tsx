@@ -10,7 +10,7 @@ import { t } from "@/i18n";
 export default function Privacy() {
     return (
         <Screen back title={t("settings.privacy")}>
-            {isReviewed(consent) ? null : <Notice icon="scales" iconColor="warning">{t("consent.draft")}</Notice>}
+            {isReviewed(consent) ? null : <Notice tone="warning">{t("consent.draft")}</Notice>}
             <Card>
                 <ConsentPoints />
             </Card>

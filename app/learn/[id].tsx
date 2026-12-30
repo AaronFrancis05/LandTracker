@@ -4,7 +4,7 @@ import { Linking } from "react-native";
 import { guidePhoto } from "@/components/GuideList";
 import { Photo } from "@/components/Photo";
 import { DraftNote, Sources, Steps } from "@/components/Sources";
-import { Body, Button, Card, ErrorState, Screen, Section } from "@/components/ui";
+import { Body, Button, Card, EmptyState, Screen, Section } from "@/components/ui";
 import { guideById } from "@/content/guides";
 import { isReviewed } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -16,7 +16,7 @@ export default function Guide() {
     if (!guide || !isVisible(guide)) {
         return (
             <Screen back>
-                <ErrorState message={t("common.notFound")} />
+                <EmptyState icon="file-text" title={t("common.notFound")} body={t("common.notFoundBody")} />
             </Screen>
         );
     }
@@ -28,10 +28,8 @@ export default function Guide() {
             <DraftNote item={guide} />
             {text.sections.map((section) => (
                 <Section key={section.heading} title={section.heading}>
-                    <Card>
-                        {section.paragraphs?.map((paragraph) => <Body key={paragraph}>{paragraph}</Body>)}
-                        {section.steps ? <Steps steps={section.steps} /> : null}
-                    </Card>
+                    {section.paragraphs?.map((paragraph) => <Body key={paragraph}>{paragraph}</Body>)}
+                    {section.steps ? <Steps steps={section.steps} /> : null}
                 </Section>
             ))}
             {link ? <Button icon="arrow-square-out" label={link.label} onPress={() => void Linking.openURL(link.url)} /> : null}

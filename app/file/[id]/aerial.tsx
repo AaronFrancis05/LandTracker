@@ -4,7 +4,8 @@ import { useWindowDimensions, View } from "react-native";
 
 import { CornerMarker } from "@/components/market/CornerMarker";
 import { NoLandFile, NotFound } from "@/components/NotFound";
-import { Body, Button, ErrorState, Icon, Loading, Notice, Screen, Small } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, ErrorState, Icon, Notice, Screen, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { myListing } from "@/lib/market/api";
 import { crosses, MIN_CORNERS, toPoints, type Point } from "@/lib/market/outline";
@@ -22,12 +23,12 @@ export default function AerialScreen() {
         const saved = listing && (await myAerial(listing.id));
         return { listing, saved, picture: saved && (await aerialPicture(saved)) };
     }, [fileId]);
-    const { data, failed, reload } = useLoad(read);
+    const { data, failed, retry } = useLoad(read);
     if (!land) return <NoLandFile />;
     if (!data) {
         return (
             <Screen back title={t("aerial.title")}>
-                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : <Loading />}
+                {failed ? <ErrorState offline onRetry={retry} /> : <Loading shape="map" />}
             </Screen>
         );
     }
@@ -53,10 +54,9 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
         });
     if (!picture) {
         return (
-            <Screen back title={t("aerial.title")} footer={<Button icon="image" label={t("aerial.choose")} busy={busy} onPress={choose} />}>
+            <Screen back title={t("aerial.title")} error={error} footer={<Button icon="image" label={t("aerial.choose")} busy={busy} onPress={choose} />}>
                 <Body>{t("aerial.help")}</Body>
                 <Notice>{t("aerial.public")}</Notice>
-                {error ? <ErrorState message={error} /> : null}
             </Screen>
         );
     }
@@ -75,6 +75,7 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
         <Screen
             back
             title={t("aerial.mark")}
+            error={error}
             footer={
                 <>
                     <Button kind="secondary" icon="arrow-counter-clockwise" label={t("aerial.undo")} disabled={busy || corners.length === 0} onPress={() => setCorners(corners.slice(0, -1))} />
@@ -84,7 +85,7 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
         >
             {/* In the same place as the help, so that the photo does not move under the finger. */}
             <View accessibilityLiveRegion="polite" className="min-h-14 flex-row items-center gap-3">
-                {crossed ? <Icon name="warning-circle-fill" color="warning" /> : null}
+                {crossed ? <Icon name="warning-circle" /> : null}
                 <View className="flex-1">
                     <Body strong={crossed}>{t(crossed ? "aerial.crossed" : "aerial.markHelp")}</Body>
                 </View>
@@ -92,7 +93,6 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
             <View className="items-center">
                 <CornerMarker uri={picture.uri} width={picture.width * scale} height={picture.height * scale} corners={corners} onChange={setCorners} />
             </View>
-            {error ? <ErrorState message={error} /> : null}
             <Button kind="quiet" label={t("aerial.other")} disabled={busy} onPress={choose} />
             <Small>{t("listing.aerialNote")}</Small>
         </Screen>

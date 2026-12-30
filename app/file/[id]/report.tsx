@@ -5,7 +5,7 @@ import { Platform, Share, View } from "react-native";
 
 import { NoLandFile } from "@/components/NotFound";
 import { ReportBody, ReportHead } from "@/components/ReportBody";
-import { Body, Button, Chips, ErrorState, Group, Notice, Row, Screen, Section, Toggle } from "@/components/ui";
+import { Body, Button, Chips, ErrorNote, Group, Notice, Row, Screen, Section, Toggle } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { formatDate } from "@/lib/format";
@@ -78,8 +78,7 @@ export default function ReportScreen() {
 
     if (made) return <Made made={made} onClose={() => setMade(null)} />;
     return (
-        <Screen back title={t("report.title")} footer={<Button label={t("report.create")} busy={busy} onPress={() => void create()} />}>
-            {error ? <ErrorState message={error} /> : null}
+        <Screen back title={t("report.title")} error={error} footer={<Button label={t("report.create")} busy={busy} onPress={() => void create()} />}>
             <Body>{t("report.intro")}</Body>
             <Section title={t("report.days")}>
                 <Chips label={t("report.days")} value={days} onChange={(next) => setDays(next)} options={DAYS.map((value) => ({ value, label: t("report.dayCount", { count: value }) }))} />
@@ -98,7 +97,6 @@ export default function ReportScreen() {
                                 <View key={link.id}>
                                     <Row
                                         icon="link-simple"
-                                        iconColor={active ? undefined : "mutedForeground"}
                                         label={t("report.madeOn", { date: formatDate(link.created_at) })}
                                         detail={link.revoked_at ? t("report.cancelled") : t(active ? "report.active" : "report.expired", { date: formatDate(link.expires_at) })}
                                     />
@@ -145,7 +143,7 @@ function Made({ made, onClose }: { made: MadeReport; onClose(): void }) {
                 )}
                 <Button kind="secondary" icon="file-pdf" label={t("report.sharePdf")} disabled={busy} onPress={() => void sharePdf()} />
                 <Body muted>{t("report.pdfNote")}</Body>
-                {error ? <ErrorState /> : null}
+                {error ? <ErrorNote /> : null}
             </View>
             <ReportBody view={view} />
             <Button kind="secondary" label={t("common.close")} onPress={onClose} />

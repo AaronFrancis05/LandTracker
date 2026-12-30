@@ -1,12 +1,12 @@
 import { FirstDownload } from "@/components/FirstDownload";
-import { ErrorState, Screen } from "@/components/ui";
+import { EmptyState, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { DOWNLOADED } from "@/lib/store/sync";
 
 export const NotFound = () => (
     <Screen back>
-        <ErrorState message={t("common.notFound")} />
+        <EmptyState icon="file-text" title={t("common.notFound")} body={t("common.notFoundBody")} />
     </Screen>
 );
 
@@ -17,7 +17,7 @@ export function NoLandFile() {
     if (!user || store.meta(DOWNLOADED)) return <NotFound />;
     return (
         <Screen back>
-            <FirstDownload />
+            <FirstDownload shape="page" />
         </Screen>
     );
 }

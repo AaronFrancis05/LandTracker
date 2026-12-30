@@ -18,13 +18,6 @@ module.exports = {
         Object.entries(fontSizes).map(([name, [size, line, letters]]) => [name, [`${size}px`, { lineHeight: `${line}px`, letterSpacing: `${letters}px` }]]),
       ),
       borderRadius: Object.fromEntries(Object.entries(radii).map(([name, value]) => [name, `${value}px`])),
-      fontFamily: {
-        // Files are loaded in app/_layout.tsx.
-        sans: ["sans"],
-        "sans-semibold": ["sans-semibold"],
-        "sans-bold": ["sans-bold"],
-        display: ["display"],
-      },
     },
   },
   plugins: [],

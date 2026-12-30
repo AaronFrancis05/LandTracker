@@ -3,9 +3,10 @@ import { Text, View, type LayoutRectangle } from "react-native";
 import { FadeIn } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
-import { Pill } from "@/components/LandCard";
+import { Pill } from "@/components/market/Pill";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { Enter } from "@/components/motion";
+import { LargeText } from "@/components/ui";
 import { colors, motion, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import { formatUgxShort } from "@/lib/format";
@@ -26,7 +27,7 @@ export function Outline({ points, width, height, small = false, dim = true }: Ou
     return (
         <Svg width={width} height={height}>
             {dim ? <Path d={`M0 0H${width}V${height}H0Z${land}`} fill={colors.foreground} fillOpacity={0.5} fillRule="evenodd" /> : null}
-            <Path d={land} fill={colors.beacon} fillOpacity={0.12} stroke={colors.onDark} strokeWidth={small ? 2 : 3} strokeDasharray={small ? "5 4" : "13 8"} strokeLinejoin="round" />
+            <Path d={land} fill="none" stroke={colors.onDark} strokeWidth={small ? 2 : 3} strokeDasharray={small ? "5 4" : "13 8"} strokeLinejoin="round" />
         </Svg>
     );
 }
@@ -95,7 +96,7 @@ export function AerialPhoto({ aerial, width, height, words, small = false, dim =
                     </>
                 ) : null}
             </View>
-            {words && !nameFits ? <Text className="p-5 text-xl font-sans-bold text-foreground">{words.place}</Text> : null}
+            {words && !nameFits ? <Text className="p-4 text-lg font-semibold text-foreground">{words.place}</Text> : null}
         </View>
     );
 }
@@ -105,8 +106,8 @@ function Place({ name }: { name: string }) {
     const [first = name, ...rest] = name.split(",").map((part) => part.trim());
     return (
         <View>
-            <Text className="text-center text-4xl font-display text-on-dark">{first}</Text>
-            {rest.length > 0 ? <Text className="text-center text-xl font-sans text-on-dark">{rest.join(", ")}</Text> : null}
+            <Text className="text-center text-2xl font-semibold text-on-dark">{first}</Text>
+            {rest.length > 0 ? <Text className="text-center text-base font-normal text-on-dark">{rest.join(", ")}</Text> : null}
         </View>
     );
 }
@@ -118,10 +119,10 @@ function PriceSign({ price }: { price: number }) {
     const [unit, amount] = formatUgxShort(price).split(" ");
     return (
         <>
-            <View className="rounded-full bg-paper px-5 py-2.5">
-                <Text maxFontSizeMultiplier={1.2} className="text-xl font-sans text-foreground">
-                    {unit} <Text maxFontSizeMultiplier={1.2} className="font-sans-bold">{amount}</Text>
-                </Text>
+            <View className="rounded-control bg-paper px-4 py-2">
+                <LargeText size="lg" most={1.2} className="font-normal text-foreground">
+                    {unit} <Text allowFontScaling={false} className="font-semibold">{amount}</Text>
+                </LargeText>
             </View>
             <Svg width={20} height={10}>
                 <Path d="M0 0H20L10 10Z" fill={colors.paper} />

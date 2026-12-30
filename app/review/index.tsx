@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { NotFound } from "@/components/NotFound";
-import { Body, Button, EmptyState, ErrorState, Group, Loading, Row, Screen, TextField } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, EmptyState, ErrorState, Group, Row, Screen, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { myProfile, reviewQueue, saveMyName } from "@/lib/market/api";
@@ -19,13 +20,13 @@ export default function ReviewList() {
         if (profile?.role !== "reviewer") return null;
         return { name: profile.display_name, rows: await reviewQueue() };
     }, [userId]);
-    const { data, failed, reload } = useLoad(read);
+    const { data, failed, reload, retry } = useLoad(read);
     if (data === null) return <NotFound />;
     if (data && !data.name?.trim()) return <NameForm userId={userId ?? ""} onDone={reload} />;
     return (
         <Screen back title={t("review.title")}>
-            {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : null}
-            {!data && !failed ? <Loading /> : null}
+            {failed ? <ErrorState offline old={Boolean(data)} onRetry={retry} /> : null}
+            {!data && !failed ? <Loading shape="iconRows" /> : null}
             {data?.rows.length === 0 ? <EmptyState icon="clipboard-text" title={t("review.emptyTitle")} /> : null}
             {data?.rows.length ? (
                 <Group>
@@ -33,7 +34,6 @@ export default function ReviewList() {
                         <Row
                             key={row.id}
                             icon={row.open_reports > 0 ? "flag" : "file-text"}
-                            iconColor={row.open_reports > 0 ? "destructive" : undefined}
                             label={row.area_name}
                             detail={[
                                 t(`listingStatus.${row.status}`),
@@ -59,10 +59,9 @@ function NameForm({ userId, onDone }: { userId: string; onDone(): Promise<void> 
             await onDone();
         });
     return (
-        <Screen back title={t("review.title")} footer={<Button label={t("common.save")} busy={busy} disabled={!name.trim()} onPress={save} />}>
+        <Screen back title={t("review.title")} error={error} footer={<Button label={t("common.save")} busy={busy} disabled={!name.trim()} onPress={save} />}>
             <Body>{t("review.nameNeeded")}</Body>
-            <TextField label={t("review.name")} value={name} onChangeText={setName} maxLength={80} autoComplete="name" />
-            {error ? <ErrorState message={error} /> : null}
+            <TextField label={t("review.name")} placeholder={t("example.name")} value={name} onChangeText={setName} maxLength={80} autoComplete="name" />
         </Screen>
     );
 }

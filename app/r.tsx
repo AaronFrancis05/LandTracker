@@ -2,7 +2,8 @@ import Head from "expo-router/head";
 import { useEffect, useState } from "react";
 
 import { ReportBody, ReportHead } from "@/components/ReportBody";
-import { EmptyState, ErrorState, Loading, Screen } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { EmptyState, ErrorState, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { buildReport, type ReportSnapshot } from "@/lib/report/build";
 import { tokenFromHash } from "@/lib/report/link";
@@ -35,9 +36,9 @@ export default function SharedReportScreen() {
                 <meta name="referrer" content="no-referrer" />
             </Head>
             {view ? <ReportBody view={view} /> : null}
-            {report === "loading" ? <Loading /> : null}
+            {report === "loading" ? <Loading shape="page" /> : null}
             {report === "none" ? <EmptyState icon="file-text" title={t("report.unavailable")} body={t("report.unavailableBody")} /> : null}
-            {report === "offline" ? <ErrorState message={t("common.offline")} /> : null}
+            {report === "offline" ? <ErrorState offline /> : null}
         </Screen>
     );
 }

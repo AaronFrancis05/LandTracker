@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Linking } from "react-native";
 
-import { Body, Button, Card, Heading, Small, StatusLabel } from "@/components/ui";
+import { Body, Button, Card, ErrorNote, Heading, Small, StatusLabel } from "@/components/ui";
 import { t } from "@/i18n";
 import { displayStatus } from "@/lib/checks";
 import { sellerProof, signedUrl } from "@/lib/market/api";
@@ -33,7 +33,7 @@ export function FromSeller({ landFileId, checkId }: { landFileId: string; checkI
                             onPress={() => void run(async () => Linking.openURL(await signedUrl("land-documents", document.path)))}
                         />
                     ))}
-                    {error ? <Small>{t("common.offline")}</Small> : null}
+                    {error ? <ErrorNote inCard>{t("common.offline")}</ErrorNote> : null}
                 </>
             ) : (
                 <Body muted>{t("sellerProof.none")}</Body>

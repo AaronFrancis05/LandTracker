@@ -1,5 +1,5 @@
 import { memoryStore, type KeyValueStore } from "@/lib/store/kv";
-import { LandStore } from "@/lib/store/landStore";
+import { DRAFT, LandStore } from "@/lib/store/landStore";
 import { DOWNLOADED, sync, TemporaryError, type Remote } from "@/lib/store/sync";
 import type { CheckResult, LandDocument, LandFile, Person } from "@/lib/store/types";
 
@@ -198,4 +198,18 @@ it("gives screens a new view after every change, so they redraw", async () => {
     await store.saveFile(file("f1"));
     expect(store.view).not.toBe(before);
     expect(store.view.files()).toHaveLength(1);
+});
+
+it("keeps typed text on the phone only, and removes it with the land file", async () => {
+    await store.saveFile(file("f1"));
+    await store.setMeta(`${DRAFT}f1:occupants`, { base: "0", value: { note: "Asked the neighbour" } });
+    await store.setMeta(`${DRAFT}f2:occupants`, { base: "0", value: { note: "Other land" } });
+    expect([...store.outbox().keys()]).toEqual(["file:f1"]);
+
+    const again = await LandStore.open(disk);
+    expect(again.meta(`${DRAFT}f1:occupants`)).toEqual({ base: "0", value: { note: "Asked the neighbour" } });
+
+    await store.removeFile("f1");
+    expect(store.meta(`${DRAFT}f1:occupants`)).toBeUndefined();
+    expect(store.meta(`${DRAFT}f2:occupants`)).toBeDefined();
 });

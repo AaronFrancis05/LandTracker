@@ -7,6 +7,9 @@ const PAGE = 1000;
 /** Everything the server holds about the signed-in user. Row level security limits it to their own rows. */
 export async function exportMyData(): Promise<Record<string, unknown>> {
     const result: Record<string, unknown> = { made_at: new Date().toISOString() };
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    result.account = { email: user?.email, phone: user?.user_metadata.share_phone as unknown, created_at: user?.created_at };
     for (const table of TABLES) result[table] = await readAll(table, "*");
     result.reports = await readAll("reports", "id,land_file_id,snapshot,created_at,expires_at,revoked_at");
     const documents = result.documents as { storage_path: string }[];

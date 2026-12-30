@@ -19,6 +19,8 @@ export interface OutboxEntry {
 type Change = [key: string, value: unknown];
 
 const OUTBOX = "outbox:";
+/** The setting that holds what was typed in a form and not saved yet. See lib/useDraft.ts. */
+export const DRAFT = "draft:";
 export const fileKey = (id: string) => `file:${id}`;
 export const checkKey = (fileId: string, checkId: string) => `check:${fileId}:${checkId}`;
 export const personKey = (person: Pick<Person, "land_file_id" | "id">) => `person:${person.land_file_id}:${person.id}`;
@@ -168,7 +170,8 @@ export class LandStore extends LandView {
             const paths = this.documents(id).map((doc) => doc.storage_path);
             const childKeys = [...this.data.keys()].filter((key) => {
                 const row = key.startsWith(OUTBOX) ? key.slice(OUTBOX.length) : key;
-                return ["check", "person", "doc"].some((kind) => row.startsWith(`${kind}:${id}:`));
+                // What was typed about this land and not saved goes too.
+                return key.startsWith(`meta:${DRAFT}${id}:`) || ["check", "person", "doc"].some((kind) => row.startsWith(`${kind}:${id}:`));
             });
             const removals = childKeys.map((key): Change => [key, null]);
             return [...removals, [fileKey(id), null], this.queue(fileKey(id), "delete", paths)];

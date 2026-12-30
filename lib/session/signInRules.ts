@@ -12,6 +12,9 @@ export function emailFrom(text: string): string | null {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? address : null;
 }
 
+/** 9 digits after the first 0 in Uganda, and up to 15 anywhere. */
+export const isFullPhone = (text: string) => /^\+?[\d\s()-]+$/.test(text) && /^\d{9,15}$/.test(text.replace(/\D/g, ""));
+
 export interface AuthFailure {
     status?: number;
     code?: string;

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { LandResult } from "@/components/LandResult";
-import { Body, Card, Fact, Group, Row, Section, statusLook } from "@/components/ui";
+import { Body, Card, Fact, Group, Row, Section, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import type { ReportView } from "@/lib/report/build";
 
@@ -32,8 +32,8 @@ export function ReportBody({ view }: { view: ReportView }) {
                 <Section key={section.status} title={`${section.title} (${section.items.length})`}>
                     <Group>
                         {section.items.map((item) => (
-                            <Row key={item.name} icon={statusLook[section.status].icon} iconColor={statusLook[section.status].color} label={item.name}>
-                                {item.lines.length > 0 ? <Body muted>{item.lines.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(" ")}</Body> : null}
+                            <Row key={item.name} label={item.name}>
+                                {item.lines.length > 0 ? <Small>{item.lines.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(" ")}</Small> : null}
                             </Row>
                         ))}
                     </Group>

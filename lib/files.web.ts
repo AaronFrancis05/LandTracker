@@ -9,6 +9,8 @@ export async function keepLocalCopy(uri: string, _name: string): Promise<string>
     });
 }
 
+export const localCopy = (kept: string): string => kept;
+
 export async function readBytes(uri: string): Promise<Uint8Array<ArrayBuffer>> {
     return new Uint8Array(await (await fetch(uri)).arrayBuffer());
 }

@@ -4,11 +4,12 @@ import Svg, { Path } from "react-native-svg";
 
 import { Press } from "@/components/motion";
 import { Small } from "@/components/ui";
-import { googleColors } from "@/constants/theme";
+import { googleColors, radii, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 
 interface SocialProps {
-    ways: { google: boolean; apple: boolean };
+    /** Not known yet when it is left out. The button then keeps its place, so nothing moves under a finger. */
+    ways?: { google: boolean; apple: boolean };
     disabled: boolean;
     onGoogle(): void;
     onApple(): void;
@@ -16,8 +17,8 @@ interface SocialProps {
 
 /** Google on Android and Apple on an iPhone. Nothing until it is switched on in Supabase, so no button leads nowhere. */
 export function SocialSignIn({ ways, disabled, onGoogle, onApple }: SocialProps) {
-    const google = Platform.OS === "android" && ways.google;
-    const apple = Platform.OS === "ios" && ways.apple;
+    const google = Platform.OS === "android" && (ways?.google ?? true);
+    const apple = Platform.OS === "ios" && (ways?.apple ?? true);
     if (!google && !apple) return null;
     return (
         <View className="gap-5">
@@ -27,17 +28,18 @@ export function SocialSignIn({ ways, disabled, onGoogle, onApple }: SocialProps)
                     accessibilityState={{ disabled }}
                     disabled={disabled}
                     onPress={onGoogle}
-                    className="min-h-14 flex-row items-center justify-center gap-3 rounded-full border border-control bg-paper px-6 py-3 active:bg-soft"
+                    className="min-h-13 flex-row items-center justify-center gap-3 rounded-control border border-control bg-paper px-6 py-3 active:bg-soft"
+                    style={{ opacity: disabled ? 0.5 : 1 }}
                 >
                     <GoogleMark />
-                    <Text className="shrink text-center text-base font-sans-semibold text-foreground">{t("signIn.google")}</Text>
+                    <Text className="shrink text-center text-base font-medium text-foreground">{t("signIn.google")}</Text>
                 </Press>
             ) : (
                 <AppleAuthenticationButton
                     buttonType={AppleAuthenticationButtonType.CONTINUE}
                     buttonStyle={AppleAuthenticationButtonStyle.BLACK}
-                    cornerRadius={28}
-                    style={{ height: 56, width: "100%" }}
+                    cornerRadius={radii.control}
+                    style={{ height: spacing[13], width: "100%" }}
                     onPress={() => (disabled ? undefined : onApple())}
                 />
             )}

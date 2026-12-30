@@ -61,7 +61,7 @@ export function CornerMarker({ uri, width, height, corners, onChange }: Props) {
                 {corners.map((corner, index) => (
                     <View
                         key={index}
-                        className="absolute h-5 w-5 rounded-full border-2 border-foreground bg-beacon"
+                        className="absolute h-5 w-5 rounded-full border-2 border-foreground bg-paper"
                         style={{ left: corner.x * width - 10, top: corner.y * height - 10, transform: [{ scale: held === index ? 1.4 : 1 }] }}
                     />
                 ))}

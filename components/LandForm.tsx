@@ -1,9 +1,8 @@
 import * as Location from "expo-location";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { Linking, View } from "react-native";
 
-import { interestIcons } from "@/components/LandCard";
-import { Body, Button, Card, Choices, Disclosure, ErrorState, Group, Heading, TextField } from "@/components/ui";
+import { Body, Button, Card, Choices, Disclosure, ErrorNote, Group, Heading, TextField, type FieldRef } from "@/components/ui";
 import { t } from "@/i18n";
 import { interestsFor, TENURES } from "@/lib/checks";
 import type { LandFile } from "@/lib/store/types";
@@ -40,7 +39,7 @@ export function InterestPart({ draft, change }: PartProps) {
         <Choices
             value={draft.interest}
             onChange={(interest) => change({ interest })}
-            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`), icon: interestIcons[value] }))}
+            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`) }))}
         />
     );
 }
@@ -62,7 +61,7 @@ function PlaceFields({ draft, change }: PartProps) {
     // Few people know these, so they stay closed unless one is already filled in.
     const [open] = useState(() => MORE_PLACE.some((name) => draft[name]));
     const field = (name: "village" | "district" | (typeof MORE_PLACE)[number]) => (
-        <TextField key={name} label={t(`file.${name}`)} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
+        <TextField key={name} label={t(`file.${name}`)} placeholder={t(name === "village" || name === "district" ? `example.${name}` : "example.ifKnown")} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
     );
     return (
         <>
@@ -77,12 +76,13 @@ function PlaceFields({ draft, change }: PartProps) {
     );
 }
 
-export function PlacePart({ draft, change, error }: PartProps & { error?: string | null }) {
+export function PlacePart({ draft, change, error, titleField }: PartProps & { error?: string | null; titleField?: Ref<FieldRef> }) {
     return (
         <View className="gap-6">
             <TextField
+                ref={titleField}
                 label={t("file.titleLabel")}
-                help={t("file.titleExample")}
+                placeholder={t("example.title")}
                 error={error}
                 maxLength={120}
                 value={draft.title}
@@ -94,20 +94,22 @@ export function PlacePart({ draft, change, error }: PartProps & { error?: string
     );
 }
 
-export function NumbersPart({ draft, change }: PartProps) {
+export function NumbersPart({ draft, change, sizeField }: PartProps & { sizeField?: Ref<FieldRef> }) {
     return (
         <View className="gap-6">
             {([["block", "plot"], ["volume", "folio"]] as const).map((pair) => (
                 <View key={pair[0]} className="flex-row gap-4">
                     {pair.map((name) => (
                         <View key={name} className="flex-1">
-                            <TextField label={t(`file.${name}`)} maxLength={40} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
+                            <TextField label={t(`file.${name}`)} placeholder={t(`example.${name}`)} maxLength={40} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
                         </View>
                     ))}
                 </View>
             ))}
             <TextField
+                ref={sizeField}
                 label={t("file.size")}
+                placeholder={t("example.minSize")}
                 optional
                 keyboardType="decimal-pad"
                 help={t("file.sizeHelp")}
@@ -136,7 +138,7 @@ function LocationPart({ draft, change }: PartProps) {
             <Heading>{t("file.location")}</Heading>
             <Body muted>{hasPin ? `${draft.latitude?.toFixed(5)}, ${draft.longitude?.toFixed(5)}. ${t("file.locationSketch")}` : `${t("file.noLocation")} ${t("file.locationHelp")}`}</Body>
             <Button kind="secondary" icon="crosshair" busy={busy} label={t(hasPin ? "file.locationReplace" : "file.locationSave")} onPress={save} />
-            {error ? <ErrorState message={error} /> : null}
+            {error ? <ErrorNote inCard>{error}</ErrorNote> : null}
         </Card>
     );
 }

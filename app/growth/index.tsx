@@ -4,7 +4,8 @@ import { Linking, View } from "react-native";
 
 import { GrowthBand, GrowthSteps } from "@/components/GrowthBand";
 import { AreaMap } from "@/components/map/AreaMap";
-import { Body, Button, Card, Disclosure, EmptyState, ErrorState, Group, Loading, Notice, Row, Screen, Segments, Small, TextField } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, Card, Disclosure, EmptyState, ErrorState, Group, Notice, Row, Screen, Segments, Small, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate, today } from "@/lib/format";
 import { BANDS, endOf, findAreas, getGrowthMap, type Band } from "@/lib/growth";
@@ -16,7 +17,7 @@ const PAGE = 30;
 const open = (id: string) => router.push({ pathname: "/growth/[id]", params: { id } });
 
 export default function Growth() {
-    const { data: map, failed, reload } = useLoad(getGrowthMap);
+    const { data: map, failed, retry } = useLoad(getGrowthMap);
     const [view, setView] = useState<"map" | "list">("map");
     const [text, setText] = useState("");
     const [shown, setShown] = useState(PAGE);
@@ -31,7 +32,7 @@ export default function Growth() {
     if (!map) {
         return (
             <Screen back title={t("growth.title")}>
-                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : map === null ? <EmptyState icon="trend-up" title={t("growth.none")} /> : <Loading />}
+                {failed ? <ErrorState offline onRetry={retry} /> : map === null ? <EmptyState icon="trend-up" title={t("growth.none")} /> : <Loading shape="map" />}
             </Screen>
         );
     }
@@ -54,7 +55,7 @@ export default function Growth() {
                 </>
             ) : (
                 <>
-                    <TextField label={t("growth.search")} icon="magnifying-glass" value={text} onChangeText={(next) => { setText(next); setShown(PAGE); }} returnKeyType="search" maxLength={80} />
+                    <TextField label={t("growth.search")} placeholder={t("example.village")} icon="magnifying-glass" value={text} onChangeText={(next) => { setText(next); setShown(PAGE); }} returnKeyType="search" maxLength={80} />
                     {found.length === 0 ? <EmptyState icon="map-trifold" title={t("growth.noArea")} body={t("growth.noAreaBody")} /> : (
                         <Group>
                             {found.slice(0, shown).map((area) => (

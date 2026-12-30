@@ -1,18 +1,15 @@
-import { clsx } from "clsx";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
+import { LargeText } from "@/components/ui";
 import { formatUgx, formatUgxShort } from "@/lib/format";
 
-/** The price as the first thing to see: a small "UGX" over a large number. It is never rounded. */
+/** The price as the first thing to see. It is never rounded. */
 export function Price({ amount, large = false }: { amount: number; large?: boolean }) {
-    const [unit, ...number] = formatUgxShort(amount).split(" ");
-    const text = number.join(" ");
     return (
         <View accessible accessibilityLabel={formatUgx(amount)}>
-            {large ? <Text className="text-base font-sans-semibold text-muted-foreground">{unit}</Text> : null}
-            <Text adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.2} className={clsx("font-display text-foreground", !large ? "text-2xl" : text.length < 6 ? "text-5xl" : "text-4xl")}>
-                {large ? text : `${unit} ${text}`}
-            </Text>
+            <LargeText size={large ? "2xl" : "lg"} most={1.3} adjustsFontSizeToFit numberOfLines={1} className="font-semibold text-foreground">
+                {formatUgxShort(amount)}
+            </LargeText>
         </View>
     );
 }

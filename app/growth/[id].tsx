@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { GrowthBand } from "@/components/GrowthBand";
 import { AreaMap } from "@/components/map/AreaMap";
-import { Body, Button, Card, ErrorState, Group, Loading, Notice, Row, Screen, Section, Small } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, Card, EmptyState, ErrorState, Group, Notice, Row, Screen, Section, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate, today } from "@/lib/format";
 import { endOf, getGrowthMapOnce, startOf } from "@/lib/growth";
@@ -10,12 +11,12 @@ import { useLoad } from "@/lib/useLoad";
 
 export default function GrowthAreaScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
-    const { data: map, failed, reload } = useLoad(getGrowthMapOnce);
+    const { data: map, failed, retry } = useLoad(getGrowthMapOnce);
     const area = map?.cells.find((cell) => cell.id === id);
     if (!map || !area) {
         return (
             <Screen back>
-                {failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : map === undefined ? <Loading /> : <ErrorState message={t("common.notFound")} />}
+                {failed ? <ErrorState offline onRetry={retry} /> : map === undefined ? <Loading shape="page" /> : <EmptyState icon="file-text" title={t("common.notFound")} body={t("common.notFoundBody")} />}
             </Screen>
         );
     }

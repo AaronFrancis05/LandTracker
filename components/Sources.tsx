@@ -11,7 +11,7 @@ export const DraftNote = ({ item }: { item: Reviewable }) => (isReviewed(item) ?
 /** One quiet line, but always in view. */
 export const DraftLine = () => (
     <View className="flex-row items-center gap-3">
-        <Icon name="scales" color="warning" size={22} />
+        <Icon name="info" color="mutedForeground" size={20} />
         <View className="flex-1">
             <Small>{t("file.draftNote")}</Small>
         </View>
@@ -28,7 +28,7 @@ export function Sources({ item }: { item: Reviewable }) {
             {item.sources.length > 0 ? <Heading>{t("learn.sources")}</Heading> : null}
             {item.sources.map((source) => (
                 <Pressable key={source.url} accessibilityRole="link" className="min-h-12 flex-row items-center gap-3 active:opacity-60" onPress={() => void Linking.openURL(source.url)}>
-                    <Text className="flex-1 text-base font-sans text-primary underline">{source.title}</Text>
+                    <Text className="flex-1 text-base font-normal text-primary underline">{source.title}</Text>
                     <Icon name="arrow-square-out" color="primary" size={20} />
                 </Pressable>
             ))}
@@ -38,13 +38,11 @@ export function Sources({ item }: { item: Reviewable }) {
 
 export function Steps({ steps }: { steps: string[] }) {
     return (
-        <View className="gap-5">
+        <View className="gap-4">
             {steps.map((step, index) => (
                 <View key={step} className="flex-row gap-4">
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-surface">
-                        <Text allowFontScaling={false} className="text-base font-display text-primary">{index + 1}</Text>
-                    </View>
-                    <View className="flex-1 pt-1.5">
+                    <Text className="min-w-4 text-base font-medium text-primary">{index + 1}</Text>
+                    <View className="flex-1">
                         <Body>{step}</Body>
                     </View>
                 </View>

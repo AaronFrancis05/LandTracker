@@ -59,7 +59,7 @@ export default function LandFileScreen() {
                 <Section title={t("check.conflictTitle")}>
                     <Group>
                         {conflicts.map((check) => (
-                            <Row key={check.check_id} icon="arrows-left-right" iconColor="warning" label={checkName(check.check_id)} onPress={() => openCheck(check.check_id)} />
+                            <Row key={check.check_id} icon="arrows-left-right" label={checkName(check.check_id)} onPress={() => openCheck(check.check_id)} />
                         ))}
                     </Group>
                 </Section>

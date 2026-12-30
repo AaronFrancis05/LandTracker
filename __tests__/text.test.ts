@@ -1,9 +1,11 @@
 import { checks } from "@/content/checks";
 import { en, type TextKey } from "@/i18n/en";
 import { t } from "@/i18n";
-import { formatDate, formatUgx, parseDate, today } from "@/lib/format";
+import { formatDate, formatUgx, today } from "@/lib/format";
 import { interestsFor, isSettled, TENURES } from "@/lib/checks";
 import { mimeTypeOf } from "@/lib/proof";
+import { TemporaryError } from "@/lib/store/sync";
+import { wordsFor } from "@/lib/useAction";
 
 it("every check has a short name", () => {
     for (const check of checks) expect(en).toHaveProperty([`check.${check.id}`]);
@@ -26,10 +28,12 @@ it("formats money and dates the Ugandan way", () => {
     expect(today(new Date(2026, 0, 5))).toBe("2026-01-05");
 });
 
-it.each([
-    ["24/12/2026", "2026-12-24"], ["4-1-2026", "2026-01-04"], ["2026-12-24", "2026-12-24"],
-    ["31/02/2026", null], ["12/24/2026", null], ["", null], ["soon", null],
-])("reads the date %s", (typed, expected) => expect(parseDate(typed)).toBe(expected));
+it("says in plain words that there is no internet", () => {
+    for (const error of [new TypeError("Network request failed"), new TypeError("Failed to fetch"), new TemporaryError("timeout")]) {
+        expect(wordsFor(error)).toBe(t("common.offline"));
+    }
+    expect(wordsFor(new Error(t("check.tooBig")))).toBe(t("check.tooBig"));
+});
 
 it("every type of land offers a way to settle what is being sold", () => {
     for (const tenure of TENURES.filter((value) => value !== "unsure")) {

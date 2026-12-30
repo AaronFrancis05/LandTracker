@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
-import { DateField } from "@/components/DateField";
+import { DateField, TimeField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
 import { openListing } from "@/components/market/ListingRow";
-import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, IconButton, Loading, Notice, RoundIcon, Row, Screen, Segments, Small, TextField, type IconName } from "@/components/ui";
+import { Loading } from "@/components/Skeleton";
+import { Body, Button, Card, Choices, Composer, Disclosure, ErrorState, Group, IconButton, Notice, Row, Screen, Segments, Small, TextField } from "@/components/ui";
 import { t } from "@/i18n";
+import { knownMe } from "@/lib/account";
 import { confirm } from "@/lib/confirm";
-import { atTime, formatDate, formatTime, parseAmount } from "@/lib/format";
+import { atTime, formatDate, formatTime, formatUgx, parseAmount } from "@/lib/format";
 import { checkName } from "@/lib/landFile";
 import {
     agreeDeal, answerVisit, changeListing, completeDeal, getEnquiry, makeBuyerFile, messagesOf, myListingFileId, proposeVisit, sendMessage, setBlock, sharePhone, visitsOf,
@@ -17,6 +19,7 @@ import { asksForDeposit } from "@/lib/market/deposit";
 import type { Enquiry, Message, Visit } from "@/lib/market/types";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
+import { useDraft } from "@/lib/useDraft";
 import { useLoad } from "@/lib/useLoad";
 
 interface PartProps {
@@ -32,12 +35,12 @@ export default function EnquiryScreen() {
         const [enquiry, messages, visits] = await Promise.all([getEnquiry(id), messagesOf(id), visitsOf(id)]);
         return { enquiry, messages, visits };
     }, [id]);
-    const { data, failed, reload } = useLoad(read, 10_000);
+    const { data, failed, reload, retry } = useLoad(read, 10_000);
     const { busy, error, run } = useAction();
-    const [text, setText] = useState("");
+    const { value: text, change: setText, clear } = useDraft(`message:${id}`, () => "");
     const [part, setPart] = useState<"messages" | "visit" | "sale" | "contact">("messages");
     if (!data || !user) {
-        return <Screen back>{failed ? <ErrorState message={t("common.offline")} onRetry={() => void reload()} /> : <Loading />}</Screen>;
+        return <Screen back>{failed ? <ErrorState offline onRetry={retry} /> : <Loading shape="messages" />}</Screen>;
     }
     const { enquiry, messages, visits } = data;
     const act = (work: () => Promise<unknown>) =>
@@ -49,7 +52,8 @@ export default function EnquiryScreen() {
         if (!text.trim()) return;
         act(async () => {
             await sendMessage(id, text);
-            setText("");
+            setText(() => "");
+            await clear();
         });
     };
     const parts = { enquiry, busy, act };
@@ -62,18 +66,19 @@ export default function EnquiryScreen() {
     return (
         <Screen
             back
+            onBack={part === "messages" ? undefined : () => setPart("messages")}
             bar={enquiry.area_name}
             action={<IconButton icon="info" label={t("messages.contact")} expanded={part === "contact"} onPress={() => setPart("contact")} />}
             under={<Segments value={part} onChange={(next) => setPart(next)} options={options} />}
             startAtEnd={part === "messages"}
+            error={error}
             footer={
                 part === "messages" && !enquiry.blocked ? (
-                    <Composer label={t("messages.write")} sendLabel={t("messages.send")} value={text} onChangeText={setText} busy={busy} onSend={send} />
+                    <Composer label={t("messages.write")} sendLabel={t("messages.send")} value={text} onChangeText={(next) => setText(() => next)} busy={busy} onSend={send} />
                 ) : undefined
             }
         >
-            {error ? <ErrorState message={error} /> : null}
-            {failed ? <Notice tone="warning">{t("common.offline")}</Notice> : null}
+            {failed ? <ErrorState offline old onRetry={retry} /> : null}
             {part === "sale" ? <Sale {...parts} /> : null}
             {part === "visit" ? <Visits {...parts} visits={visits} userId={user.id} /> : null}
             {part === "contact" ? <Contact {...parts} /> : null}
@@ -93,14 +98,17 @@ function Messages({ messages, userId, enquiry }: { messages: Message[]; userId: 
     return (
         <View className="gap-4">
             {messages.length === 0 ? <Body muted>{t("messages.start")}</Body> : null}
-            {messages.map((message) => {
+            {messages.map((message, index) => {
                 const mine = message.sender_id === userId;
+                const day = formatDate(message.created_at);
+                const before = messages[index - 1];
                 return (
                     <View key={message.id} className="gap-3">
+                        {before && formatDate(before.created_at) === day ? null : <Text className="self-center text-sm font-normal text-muted-foreground">{day}</Text>}
                         <View className={`max-w-[85%] gap-1 rounded-panel px-4 py-3 ${mine ? "self-end bg-primary" : "self-start bg-surface"}`}>
-                            <Text className={`text-base font-sans ${mine ? "text-on-primary" : "text-foreground"}`}>{message.body}</Text>
-                            <Text className={`text-sm font-sans ${mine ? "text-on-primary" : "text-muted-foreground"}`}>
-                                {`${mine ? t("messages.you") : other}, ${formatDate(message.created_at)} ${formatTime(message.created_at)}`}
+                            <Text className={`text-base font-normal ${mine ? "text-on-primary" : "text-foreground"}`}>{message.body}</Text>
+                            <Text className={`text-sm font-normal ${mine ? "text-on-primary" : "text-muted-foreground"}`}>
+                                {`${mine ? t("messages.you") : other}, ${formatTime(message.created_at)}`}
                             </Text>
                         </View>
                         {!mine && enquiry.i_am === "buyer" && asksForDeposit(message.body) ? <Notice tone="problem">{t("messages.deposit")}</Notice> : null}
@@ -112,21 +120,19 @@ function Messages({ messages, userId, enquiry }: { messages: Message[]; userId: 
     );
 }
 
-const visitIcon: Partial<Record<Visit["status"], IconName>> = { proposed: "clock", accepted: "check-circle-fill", declined: "prohibit" };
-
 function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Visit[]; userId: string }) {
     const [day, setDay] = useState<string | null>(null);
     const [time, setTime] = useState("");
-    const [wrong, setWrong] = useState<string | null>(null);
+    const [wrong, setWrong] = useState<{ day?: string; time?: string }>({});
     const shown = visits.filter((visit) => visit.status !== "cancelled").slice(-3);
     const open = visits.some((visit) => visit.status === "proposed" || visit.status === "accepted");
     const place = enquiry.i_am === "buyer" ? enquiry.place : null;
 
     const propose = () => {
         const at = day ? atTime(day, time) : null;
-        if (!at) return setWrong(t("visit.timeWrong"));
-        if (at <= new Date()) return setWrong(t("visit.past"));
-        setWrong(null);
+        if (!day || !at) return setWrong({ ...(!day && { day: t("visit.dayNeeded") }), ...(!time && { time: t("visit.timeNeeded") }) });
+        if (at <= new Date()) return setWrong({ time: t("visit.past") });
+        setWrong({});
         act(() => proposeVisit(enquiry.id, at));
     };
     const cancel = async (visit: Visit) => {
@@ -134,8 +140,25 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
     };
     const form = (
         <>
-            <DateField label={t("visit.date")} value={day} onChange={setDay} allowFuture />
-            <TextField label={t("visit.time")} value={time} onChangeText={setTime} error={wrong} maxLength={5} keyboardType="numbers-and-punctuation" />
+            <DateField
+                future
+                label={t("visit.date")}
+                value={day}
+                onChange={(next) => {
+                    setDay(next);
+                    setWrong({});
+                }}
+                error={wrong.day}
+            />
+            <TimeField
+                label={t("visit.time")}
+                value={time}
+                onChange={(next) => {
+                    setTime(next);
+                    setWrong({});
+                }}
+                error={wrong.time}
+            />
             <Button kind="secondary" label={t("visit.propose")} busy={busy} onPress={propose} />
         </>
     );
@@ -146,12 +169,9 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
                 const toAnswer = visit.status === "proposed" && visit.proposed_by !== userId;
                 return (
                     <Card key={visit.id}>
-                        <View className="flex-row gap-4">
-                            <RoundIcon icon={visitIcon[visit.status] ?? "calendar-blank"} />
-                            <View className="flex-1 gap-1">
-                                <Body strong>{t("visit.on", { date: formatDate(visit.visit_at), time: formatTime(visit.visit_at) })}</Body>
-                                <Body muted>{t(`visit.${visit.status}`)}</Body>
-                            </View>
+                        <View>
+                            <Body strong>{t("visit.on", { date: formatDate(visit.visit_at), time: formatTime(visit.visit_at) })}</Body>
+                            <Body muted>{t(`visit.${visit.status}`)}</Body>
                         </View>
                         {toAnswer ? (
                             <>
@@ -183,7 +203,7 @@ function Sale({ enquiry, busy, act }: PartProps) {
     if (enquiry.i_am === "seller") {
         return (
             <>
-                {finished ? <Notice icon="check-circle-fill">{t("deal.done")}</Notice> : <SellerSale enquiry={enquiry} busy={busy} act={act} />}
+                {finished ? <Notice icon="check-circle">{t("deal.done")}</Notice> : <SellerSale enquiry={enquiry} busy={busy} act={act} />}
                 <Small>{t("deal.pay")}</Small>
             </>
         );
@@ -211,6 +231,7 @@ function Sale({ enquiry, busy, act }: PartProps) {
 function SellerSale({ enquiry, busy, act }: PartProps) {
     const store = useStore();
     const [price, setPrice] = useState("");
+    const amount = parseAmount(price);
     const [wrong, setWrong] = useState<string | null>(null);
     const [proof, setProof] = useState("");
     const { data: fileId } = useLoad(useCallback(() => myListingFileId(enquiry.listing_id), [enquiry.listing_id]));
@@ -219,7 +240,6 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
         if (await confirm(t("deal.agreeConfirm"), t("deal.agree"))) act(() => agreeDeal(enquiry.id));
     };
     const finish = async () => {
-        const amount = parseAmount(price);
         if (!amount) return setWrong(t("sell.priceWrong"));
         setWrong(null);
         if (await confirm(t("deal.finishConfirm"), t("deal.finish"))) act(() => completeDeal(enquiry.id, amount, proof || null));
@@ -228,10 +248,10 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
         <Group>
             {enquiry.listing_status === "live" ? <Row icon="handshake" label={t("deal.agree")} disabled={busy} onPress={() => void agree()} /> : null}
             {enquiry.listing_status === "under_offer" ? (
-                <Row icon="arrows-clockwise" label={t("deal.available")} disabled={busy} onPress={() => act(() => changeListing(enquiry.listing_id, "available"))} />
+                <Row acts icon="arrows-clockwise" label={t("deal.available")} disabled={busy} onPress={() => act(() => changeListing(enquiry.listing_id, "available"))} />
             ) : null}
             <Disclosure icon="list-checks" title={t("deal.finish")}>
-                <TextField label={t("deal.price")} value={price} onChangeText={setPrice} error={wrong} keyboardType="number-pad" />
+                <TextField label={t("deal.price")} placeholder={t("example.price")} help={amount ? formatUgx(amount) : undefined} value={price} onChangeText={(text) => (setPrice(text), setWrong(null))} error={wrong} keyboardType="number-pad" />
                 <Body strong>{t("deal.proof")}</Body>
                 <Small>{t("deal.proofHelp")}</Small>
                 <Choices
@@ -256,7 +276,8 @@ function SellerSale({ enquiry, busy, act }: PartProps) {
 const Phone = ({ phone }: { phone: string }) => <Notice icon="phone">{t("messages.theirPhone", { phone })}</Notice>;
 
 function Contact({ enquiry, busy, act }: PartProps) {
-    const [phone, setPhone] = useState("");
+    const { store } = useApp();
+    const [phone, setPhone] = useState(() => knownMe(store)?.phone ?? "");
     const block = async () => {
         if (enquiry.blocked_by_me) return act(() => setBlock(enquiry.id, false));
         if (await confirm(t("messages.blockConfirm"), t("messages.block"))) act(() => setBlock(enquiry.id, true));
@@ -276,7 +297,7 @@ function Contact({ enquiry, busy, act }: PartProps) {
                     />
                 ) : (
                     <Disclosure icon="phone" title={t("messages.sharePhone")}>
-                        <TextField label={t("messages.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
+                        <TextField label={t("messages.phone")} placeholder={t("example.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" maxLength={30} />
                         <Button kind="secondary" label={t("messages.share")} busy={busy} disabled={!phone.trim()} onPress={() => act(() => sharePhone(enquiry.id, phone))} />
                     </Disclosure>
                 )}

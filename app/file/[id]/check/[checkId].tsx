@@ -1,14 +1,15 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { View } from "react-native";
 
 import { Standing } from "@/components/CheckMark";
 import { DateField } from "@/components/DateField";
+import { KeptNote } from "@/components/KeptNote";
 import { FromSeller } from "@/components/market/FromSeller";
 import { NoLandFile, NotFound } from "@/components/NotFound";
 import { ProofList } from "@/components/ProofList";
 import { DraftNote, Sources, Steps } from "@/components/Sources";
-import { Body, Button, Card, Choices, Disclosure, ErrorState, Fact, Group, Heading, Notice, Screen, Section, StatusLabel, statusLook, TextField } from "@/components/ui";
+import { Body, Button, Card, Choices, Disclosure, Fact, Group, Heading, Notice, Screen, Section, StatusLabel, TextField, type FieldRef } from "@/components/ui";
 import { checkById } from "@/content/checks";
 import type { CheckContent } from "@/content/types";
 import { localized, t } from "@/i18n";
@@ -19,6 +20,7 @@ import { checkName } from "@/lib/landFile";
 import { useApp } from "@/lib/session/AppProvider";
 import type { CheckResult } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
+import { useDraft } from "@/lib/useDraft";
 import { useLandFile } from "@/lib/useLandFile";
 
 export default function CheckScreen() {
@@ -42,7 +44,7 @@ export default function CheckScreen() {
     const standing = <Standing status={displayStatus(saved && { checkId, status: saved.status, reason: saved.reason }, documents.length > 0)} />;
     const intro = (
         <>
-            <Text className="text-lg font-sans text-foreground">{text.question}</Text>
+            <Body>{text.question}</Body>
             {saved && saved.status !== "todo" && saved.rule_version < check.version ? <Notice tone="warning">{t("check.changed")}</Notice> : null}
             {saved?.status === "problem" ? <Notice tone="problem">{text.ifProblem}</Notice> : null}
             {saved?.status === "warning" && text.warning ? <Notice tone="warning">{text.warning.then}</Notice> : null}
@@ -99,19 +101,36 @@ interface AnswerFormProps {
     children: ReactNode;
 }
 
+interface Answer {
+    status: CheckStatus;
+    note: string;
+    reason: string;
+    checkedBy: string;
+    checkedOn: string | null;
+}
+
 function AnswerForm({ landFileId, check, saved, standing, children }: AnswerFormProps) {
     const { store } = useApp();
     const { warning } = localized(check);
-    const [status, setStatus] = useState<CheckStatus>(saved?.status ?? "todo");
-    const [note, setNote] = useState(saved?.note ?? "");
-    const [reason, setReason] = useState(saved?.reason ?? "");
-    const [checkedBy, setCheckedBy] = useState(saved?.checked_by_name ?? "");
-    const [checkedOn, setCheckedOn] = useState<string | null>(saved ? saved.checked_on : today());
+    const { value: form, change, restored, clear, startAgain } = useDraft<Answer>(
+        `${landFileId}:${check.id}`,
+        () => ({
+            status: saved?.status ?? "todo", note: saved?.note ?? "", reason: saved?.reason ?? "",
+            checkedBy: saved?.checked_by_name ?? "", checkedOn: saved ? saved.checked_on : today(),
+        }),
+        String(saved?.version ?? 0),
+    );
+    const { status, note, reason, checkedBy, checkedOn } = form;
+    const set = (part: Partial<Answer>) => change((now) => ({ ...now, ...part }));
+    const reasonField = useRef<FieldRef>(null);
     const [reasonError, setReasonError] = useState<string | null>(null);
     const { busy, error, run } = useAction();
 
     const save = () => {
-        if (status === "not_applicable" && !reason.trim()) return setReasonError(t("check.reasonNeeded"));
+        if (status === "not_applicable" && !reason.trim()) {
+            reasonField.current?.focus();
+            return setReasonError(t("check.reasonNeeded"));
+        }
         void run(async () => {
             await store.saveCheck({
                 land_file_id: landFileId,
@@ -123,40 +142,43 @@ function AnswerForm({ landFileId, check, saved, standing, children }: AnswerForm
                 checked_on: status === "todo" ? null : checkedOn,
                 rule_version: check.version,
             });
+            await clear();
             router.back();
         });
     };
     return (
-        <Screen back top={standing} title={checkName(check.id)} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
-            {error ? <ErrorState /> : null}
+        <Screen back top={standing} title={checkName(check.id)} error={Boolean(error)} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
+            <KeptNote show={restored} onStartAgain={startAgain} />
             {children}
             <Section title={t("check.answer")}>
                 <Choices
                     value={status}
-                    onChange={(next) => setStatus(next)}
-                    options={ANSWERS.filter(({ value }) => value !== "warning" || warning).map(({ value, label }) => ({ value, label: t(label), help: value === "warning" ? warning?.when : undefined, icon: statusLook[value].icon, iconColor: statusLook[value].color }))}
+                    onChange={(next) => set({ status: next })}
+                    options={ANSWERS.filter(({ value }) => value !== "warning" || warning).map(({ value, label }) => ({ value, label: t(label), help: value === "warning" ? warning?.when : undefined }))}
                 />
             </Section>
             {status === "not_applicable" ? (
                 <TextField
+                    ref={reasonField}
                     label={t("check.reason")}
+                    placeholder={t("example.reason")}
                     multiline
                     maxLength={500}
                     error={reasonError}
                     value={reason}
                     onChangeText={(text) => {
                         setReasonError(null);
-                        setReason(text);
+                        set({ reason: text });
                     }}
                 />
             ) : null}
             {status === "todo" ? null : (
                 <>
-                    <TextField label={t("check.by")} optional maxLength={80} value={checkedBy} onChangeText={setCheckedBy} />
-                    <DateField label={t("check.on")} value={checkedOn} onChange={setCheckedOn} />
+                    <TextField label={t("check.by")} placeholder={t("example.checkedBy")} optional maxLength={80} value={checkedBy} onChangeText={(text) => set({ checkedBy: text })} />
+                    <DateField label={t("check.on")} value={checkedOn} onChange={(day) => set({ checkedOn: day })} />
                 </>
             )}
-            <TextField label={t("check.note")} optional multiline maxLength={2000} value={note} onChangeText={setNote} />
+            <TextField label={t("check.note")} placeholder={t("example.checkNote")} optional multiline maxLength={2000} value={note} onChangeText={(text) => set({ note: text })} />
         </Screen>
     );
 }

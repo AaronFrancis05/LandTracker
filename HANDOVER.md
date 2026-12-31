@@ -369,7 +369,7 @@ Bottom tabs to begin with: **My land, Learn, Settings**. In Phase 5: **Find land
 
 **The next Android build must start with `npx expo prebuild --clean`.** The `android` folder from before still removes the microphone permission, and then nobody can hear the other side in a call.
 
-**Web version:** `vercel.json` has the settings (project `ttaka`, chosen by Aaron). It is not online yet. When it is, its address goes into `EXPO_PUBLIC_WEB_URL` and into the secret `WEB_URL`. Links for helpers and for people who must agree need it. Search engines are asked not to list the pages.
+**Web version:** `vercel.json` has the settings (project `ttaka`, chosen by Aaron). Online since 31 Dec 2026 at https://ttaka.vercel.app. That address is in `EXPO_PUBLIC_WEB_URL` (in `.env` and on Vercel). It also goes into the Supabase secret `WEB_URL` when text messages start. The project is linked to GitHub: a push to another branch makes a private preview, and a push to `main` replaces the public site. Links for helpers and for people who must agree need it. Search engines are asked not to list the pages.
 
 The web version holds only the pages of the app. Land files stay on the phone and in the private storage of the LandTracker database.
 

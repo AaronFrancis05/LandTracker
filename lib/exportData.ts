@@ -1,3 +1,5 @@
+import { shareText } from "./files";
+import { today } from "./format";
 import { documentUrl, unwrap } from "./remote";
 import { supabase } from "./supabase";
 
@@ -25,3 +27,6 @@ async function readAll(table: string, columns: string): Promise<unknown[]> {
         if (page.length < PAGE) return rows;
     }
 }
+
+/** Makes one file with everything and lets the person keep it or send it. */
+export const downloadMyData = async () => shareText(`ttaka-${today()}.json`, JSON.stringify(await exportMyData(), null, 2), "application/json");

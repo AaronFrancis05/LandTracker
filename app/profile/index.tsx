@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { PhotoChooser } from "@/components/PhotoChooser";
 import { Loading } from "@/components/Skeleton";
-import { Email, ErrorNote, ErrorState, Group, LargeText, Row, Screen, Small } from "@/components/ui";
+import { Email, ErrorNote, ErrorState, Facts, Group, Hint, LargeText, Row, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { knownMe, readMe, type Me } from "@/lib/account";
 import { formatDate, formatPhone } from "@/lib/format";
@@ -22,7 +22,7 @@ export default function Profile() {
     const { failed, retry } = useLoad(useCallback(() => readMe(store, userId, features.marketplace_enabled), [store, userId, features.marketplace_enabled]));
     const me = knownMe(useStore());
     return (
-        <Screen back bar={t("profile.title")}>
+        <Screen back title={t("profile.title")}>
             {me ? <Details me={me} email={user?.email ?? ""} /> : failed ? <ErrorState offline onRetry={retry} /> : <Loading shape="page" />}
         </Screen>
     );
@@ -33,32 +33,30 @@ function Details({ me, email }: { me: Me; email: string }) {
     const { busy, error, run } = useAction();
     return (
         <>
-            <View className="items-center gap-4 pb-2">
+            <View className="items-center gap-5 pb-2 pt-3">
                 <PhotoChooser name={me.name} busy={busy} run={run} />
                 <View className="max-w-full items-center gap-1">
                     {me.name ? (
-                        <LargeText numberOfLines={3} size="2xl" most={1.3} accessibilityRole="header" className="text-center font-semibold text-foreground">
+                        <LargeText numberOfLines={3} size="2xl" most={1.3} accessibilityRole="header" className="text-center font-bold text-foreground">
                             {me.name}
                         </LargeText>
                     ) : null}
-                    <Email>{email}</Email>
+                    <Email center>{email}</Email>
                 </View>
             </View>
             {error ? <ErrorNote>{error}</ErrorNote> : null}
-            <View className="gap-2">
-                <Group>
-                    <Row icon="user" label={t("profile.name")} value={me.name ?? t("profile.add")} onPress={() => edit("name")} />
-                    <Row icon="phone" label={t("profile.phone")} value={me.phone ? formatPhone(me.phone) : t("profile.add")} onPress={() => edit("phone")} />
-                </Group>
-                <View className="px-4">
-                    <Small>{t(me.reviewer ? "profile.whoSeesReviewer" : "profile.whoSees")}</Small>
-                </View>
-            </View>
             <Group>
-                <Row icon="map-trifold" label={t("profile.files")} value={String(files)} onPress={() => router.navigate("/")} />
-                <Row icon="lock-simple" label={t("profile.with")} value={me.ways.map((way) => t(signInNames[way])).join(", ")} />
-                {me.since ? <Row icon="calendar-blank" label={t("profile.since")} value={formatDate(me.since)} /> : null}
+                <Row icon="user" label={t("profile.name")} detail={me.name ?? t("profile.add")} onPress={() => edit("name")} />
+                <Row icon="phone" label={t("profile.phone")} detail={me.phone ? formatPhone(me.phone) : t("profile.add")} onPress={() => edit("phone")} />
+                <Row icon="map" label={t("profile.files")} detail={t(files === 1 ? "profile.oneFile" : "profile.fileCount", { count: files })} onPress={() => router.navigate("/")} />
             </Group>
+            <Hint icon="lock">{t(me.reviewer ? "profile.whoSeesReviewer" : "profile.whoSees")}</Hint>
+            <Facts
+                items={[
+                    { label: t("profile.with"), value: me.ways.map((way) => t(signInNames[way])).join(", ") },
+                    ...(me.since ? [{ label: t("profile.since"), value: formatDate(me.since) }] : []),
+                ]}
+            />
         </>
     );
 }

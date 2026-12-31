@@ -81,6 +81,8 @@ export function resultText(result: FileResult): { look: ResultLook; title: strin
 type PlaceParts = Partial<Pick<LandFile, "village" | "parish" | "subcounty" | "county" | "district">>;
 export const placeText = (file: PlaceParts) =>
     [file.village, file.parish, file.subcounty, file.county, file.district].filter(Boolean).join(", ");
+/** The smallest place and the district, for a list or a title. */
+export const shortPlace = (file: PlaceParts) => [...new Set([file.village || file.parish || file.subcounty || file.county, file.district])].filter(Boolean).join(", ");
 
 type NumberParts = Partial<Pick<LandFile, "block" | "plot" | "volume" | "folio">>;
 export const numbersText = (file: NumberParts) =>

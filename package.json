@@ -13,7 +13,7 @@
     "check:styles": "node scripts/check-styles.js",
     "check:bundle": "node scripts/check-bundle.js",
     "verify": "npm run typecheck && npm run lint && npm test && npm run check:styles && npm run check:bundle",
-    "icons": "node --experimental-strip-types scripts/icon-paths.mts",
+    "fonts": "node --experimental-strip-types scripts/make-fonts.mts",
     "rules:sql": "node --experimental-strip-types scripts/check-rules-sql.mts",
     "review:pack": "node --experimental-strip-types scripts/review-pack.mts",
     "test:db": "bash supabase/tests/run.sh"
@@ -61,7 +61,6 @@
     "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
-    "@phosphor-icons/core": "^2.1.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",

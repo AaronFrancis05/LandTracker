@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
 import { Press } from "@/components/motion";
-import { Sheet } from "@/components/Sheet";
-import { Body, Group, Icon, Row } from "@/components/ui";
-import { motion } from "@/constants/theme";
+import { Sheet, sheetGone } from "@/components/Sheet";
+import { Group, Icon, Row } from "@/components/ui";
 import { t } from "@/i18n";
 import { changeMyPhoto, myPhoto, removeMyPhoto } from "@/lib/account";
 import { useApp, useStore } from "@/lib/session/AppProvider";
@@ -18,23 +17,21 @@ export function PhotoChooser({ name, busy, run }: { name: string | null; busy: b
     const then = (work: () => Promise<unknown>) => () => {
         setOpen(false);
         void run(async () => {
-            // An iPhone opens the camera only after the sheet has gone.
-            if (Platform.OS === "ios") await new Promise((done) => setTimeout(done, motion.slow + motion.normal));
+            await sheetGone();
             await work();
         });
     };
     const label = t(has ? "profile.photoChange" : "profile.photoAdd");
     return (
         <>
-            <Press accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} disabled={busy} onPress={() => setOpen(true)} >
-                <Avatar name={name} size={120} />
-                <View className="absolute bottom-0 right-0 h-10 w-10 items-center justify-center rounded-full border-2 border-background bg-primary">
-                    <Icon name="camera" color="onPrimary" size={20} />
+            <Press accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} disabled={busy} onPress={() => setOpen(true)}>
+                <Avatar name={name} size={124} />
+                <View className="absolute -bottom-1 -right-1 h-[50px] w-[50px] items-center justify-center rounded-full border-[3px] border-background bg-primary">
+                    <Icon name="camera" color="onPrimary" size={22} />
                 </View>
             </Press>
             {open ? (
-                <Sheet title={t("profile.photo")} onClose={() => setOpen(false)}>
-                    <Body muted>{t("profile.photoHelp")}</Body>
+                <Sheet title={t("profile.photo")} lead={t("profile.photoHelp")} onClose={() => setOpen(false)}>
                     <Group>
                         <Row acts icon="camera" label={t("profile.photoTake")} onPress={then(() => changeMyPhoto(store, "camera"))} />
                         <Row acts icon="image" label={t("profile.photoChoose")} onPress={then(() => changeMyPhoto(store, "library"))} />

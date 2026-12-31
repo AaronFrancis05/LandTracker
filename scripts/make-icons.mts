@@ -3,8 +3,9 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 import { CONTOURS } from "../constants/contours.ts";
+import { LOGO } from "../constants/logo.ts";
 import { MARK } from "../constants/mark.ts";
-import { markColors as c } from "../constants/theme.ts";
+import { logoColors, markColors as c } from "../constants/theme.ts";
 
 // Playwright is not a project dependency. Install it globally to run this script.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -17,11 +18,13 @@ const ground = `<rect width="100" height="100" fill="url(#ground)"/><g transform
 const hold = (color: string) => `<path d="${handle.d}" stroke="${color}" stroke-width="${handle.width}" stroke-linecap="round"/>`;
 const ring = (color: string) => circle(`fill="none" stroke="${color}" stroke-width="${glass.ring}"`);
 const house = (color: string, door: string) => `<path d="${MARK.house}" fill="${color}" stroke="${color}" stroke-width="${MARK.houseEdge}" stroke-linejoin="round"/><path d="${MARK.door}" fill="${door}"/>`;
-const empty = hold(c.ring) + circle(`fill="${c.sky}"`) + ring(c.ring);
 const found = `<g clip-path="url(#glass)"><path d="${MARK.back}" fill="${c.back}"/>${house(c.house, c.sky)}<path d="${MARK.front}" fill="${c.front}"/><path d="${furrow.d}" fill="none" stroke="${c.back}" stroke-width="${furrow.width}"/></g>`;
 const mark = hold(c.ring) + circle(`fill="${c.sky}"`) + found + ring(c.ring);
 // One colour, for phones that colour the icons themselves. The door is cut out.
 const single = `<mask id="door"><rect width="100" height="100" fill="#fff"/><path d="${MARK.door}" fill="#000"/></mask>${hold("#fff")}<g clip-path="url(#glass)"><g mask="url(#door)">${house("#fff", "#fff")}</g><path d="${MARK.front}" fill="#fff" opacity="0.55"/></g>${ring("#fff")}`;
+
+const { dark } = logoColors;
+const logo = LOGO.mark.map(({ part, d }) => (dark[part] === "transparent" ? "" : `<path d="${d}" fill="${dark[part]}"/>`)).join("");
 
 const draw = (parts: string, { box = "0 0 100 100", round = 0 } = {}) => `<svg viewBox="${box}" style="width:100%;height:100%;border-radius:${round}%">${defs}${parts}</svg>`;
 // Android shows only the middle two thirds of its picture, in a circle.
@@ -31,8 +34,8 @@ const icons: [name: string, size: number, picture: string][] = [
     ["android-icon-background", 1024, draw(ground)],
     ["android-icon-foreground", 1024, draw(mark, { box: wide })],
     ["android-icon-monochrome", 1024, draw(single, { box: wide })],
-    // The glass with nothing in it yet. components/Opening.tsx goes on from here and finds the land.
-    ["splash", 600, draw(empty)],
+    // The logo alone on green. components/Opening.tsx goes on from here.
+    ["splash", 600, draw(logo, { box: LOGO.markBox })],
     ["favicon", 64, draw(ground + mark, { round: 22.5 })],
 ];
 

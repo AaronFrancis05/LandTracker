@@ -1,5 +1,6 @@
 import "../global.css";
 import { Redirect, SplashScreen, Stack, usePathname, type ErrorBoundaryProps } from "expo-router";
+import { useFonts } from "expo-font";
 import { setOptions } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useState } from "react";
@@ -10,7 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Opening } from "@/components/Opening";
 import { ErrorState, Screen } from "@/components/ui";
 import { accountPages, signedOutPages } from "@/constants/routes";
-import { colors, markColors } from "@/constants/theme";
+import { colors, logoColors } from "@/constants/theme";
 import { AppProvider, useApp } from "@/lib/session/AppProvider";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -26,7 +27,9 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 /** Pages a signed-in person can still open before agreeing to the consent text. */
-const OPEN_PAGES = /^\/(consent|learn|settings|sample|r|privacy|delete-account)(\/|$)|^\/profile(\/(password|edit))?$/;
+const OPEN_PAGES = /^\/(consent|learn|settings|sample|money|r|privacy|delete-account)(\/|$)|^\/profile(\/(password|edit))?$/;
+
+const COMES_UP: readonly string[] = ["file/new", "filters", "listing/[id]/report"];
 
 function Pages() {
     const { user, hasConsent, language } = useApp();
@@ -40,7 +43,7 @@ function Pages() {
                 <Stack.Protected guard={Boolean(user)} redirectTo={{ name: "welcome" }}>
                     {accountPages.map((name) => (
                         // A new piece of work or a short side task comes up from the bottom, over what was there.
-                        <Stack.Screen key={name} name={name} options={(name === "file/new" || name === "filters") && !still ? { animation: "slide_from_bottom" } : undefined} />
+                        <Stack.Screen key={name} name={name} options={COMES_UP.includes(name) && !still ? { animation: "slide_from_bottom" } : undefined} />
                     ))}
                 </Stack.Protected>
                 <Stack.Protected guard={!user} redirectTo={{ name: "(tabs)" }}>
@@ -57,13 +60,24 @@ function Pages() {
 export default function RootLayout() {
     const [dataReady, setDataReady] = useState(false);
     const [shown, setShown] = useState(false);
+    // The page waits for the letters, so no word changes its shape while somebody reads it. If they do not load, the phone's own are used.
+    const [lettersReady, lettersFailed] = useFonts({
+        "Archivo-Regular": require("../assets/fonts/Archivo-Regular.ttf"),
+        "Archivo-Medium": require("../assets/fonts/Archivo-Medium.ttf"),
+        "Archivo-SemiBold": require("../assets/fonts/Archivo-SemiBold.ttf"),
+        "Archivo-Bold": require("../assets/fonts/Archivo-Bold.ttf"),
+    });
     const onReady = useCallback(() => setDataReady(true), []);
     return (
         <SafeAreaProvider>
             {/* The phone's own splash screen gives way as soon as ours is drawn. */}
-            <View className="flex-1" style={{ backgroundColor: markColors.deep }} onLayout={() => void SplashScreen.hideAsync().catch(() => undefined).finally(() => setShown(true))}>
-                <AppProvider onReady={onReady}><Pages /></AppProvider>
-                <Opening ready={dataReady} shown={shown} />
+            <View className="flex-1" style={{ backgroundColor: logoColors.land }}>
+                {lettersReady || lettersFailed ? (
+                    <View className="flex-1" onLayout={() => void SplashScreen.hideAsync().catch(() => undefined).finally(() => setShown(true))}>
+                        <AppProvider onReady={onReady}><Pages /></AppProvider>
+                        <Opening ready={dataReady} shown={shown} />
+                    </View>
+                ) : null}
             </View>
         </SafeAreaProvider>
     );

@@ -1,56 +1,80 @@
-import { clsx } from "clsx";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { whatNext } from "@/components/CheckList";
 import { FirstDownload } from "@/components/FirstDownload";
-import { GuideList } from "@/components/GuideList";
-import { CheckCount, countText, resultLook } from "@/components/LandResult";
-import { Photo } from "@/components/Photo";
+import { LandPhoto } from "@/components/LandPhoto";
+import { CheckProgress, resultOf, ResultLine } from "@/components/LandResult";
+import { Press } from "@/components/motion";
+import { PhotoCard } from "@/components/PhotoCard";
+import { Sheet } from "@/components/Sheet";
 import { SyncProblem, SyncSign } from "@/components/SyncStatus";
-import { Button, EmptyState, Group, Icon, LargeText, Row, Screen, Section } from "@/components/ui";
+import { Button, EmptyState, LargeText, Screen, Section, SignIcon, Small } from "@/components/ui";
 import { t } from "@/i18n";
-import { checkName, describeLand, placeText, proofIds, resultText, summarize } from "@/lib/landFile";
-import { useStore } from "@/lib/session/AppProvider";
+import { describeLand, shortPlace, proofIds, summarize } from "@/lib/landFile";
+import { useApp, useStore } from "@/lib/session/AppProvider";
 import { DOWNLOADED } from "@/lib/store/sync";
 import type { LandFile } from "@/lib/store/types";
 
+/** More than this many land files are shown only when someone asks for all of them. */
+const FEW = 4;
+
 export default function MyLand() {
     const store = useStore();
+    const { features } = useApp();
+    const [adding, setAdding] = useState(false);
+    const [all, setAll] = useState(false);
     const files = store.files().filter((file) => !file.archived_at);
     const arriving = files.length === 0 && !store.meta(DOWNLOADED);
-    const start = () => router.push("/file/new");
+    const check = () => router.push("/file/new");
+    const add = () => (features.marketplace_enabled ? setAdding(true) : check());
+    const then = (go: () => void) => () => {
+        setAdding(false);
+        go();
+    };
     const [first, ...others] = files;
     return (
-        <Screen tab title={t("land.title")} action={arriving ? undefined : <SyncSign />}>
-            <SyncProblem />
-            {arriving ? (
-                <FirstDownload shape="land" />
-            ) : !first ? (
-                <>
-                    <EmptyState title={t("land.emptyTitle")} body={t("land.emptyBody")}>
-                        <Photo name="mark" height={200} />
-                    </EmptyState>
-                    <View className="gap-2">
-                        <Button label={t("land.start")} onPress={start} />
-                        <Button kind="quiet" label={t("land.sample")} onPress={() => router.push("/sample")} />
-                    </View>
-                </>
-            ) : (
-                <View className="gap-4">
-                    <FirstFile file={first} />
-                    <Group>
-                        {others.map((file) => (
-                            <FileRow key={file.id} file={file} />
-                        ))}
-                        <Row adds icon="plus" label={t("land.start")} onPress={start} />
-                    </Group>
-                </View>
-            )}
-            <Section title={t("land.read")}>
-                <GuideList slide />
-            </Section>
-        </Screen>
+        <>
+            <Screen
+                tab
+                title={t("land.title")}
+                action={arriving ? undefined : <SyncSign />}
+                middle={!arriving && !first}
+                footer={
+                    arriving ? undefined : (
+                        <>
+                            <Button icon="plus" label={t("land.add")} onPress={add} />
+                            {first ? null : <Button kind="secondary" label={t("land.sample")} onPress={() => router.push("/sample")} />}
+                        </>
+                    )
+                }
+            >
+                <SyncProblem />
+                {arriving ? (
+                    <FirstDownload shape="land" />
+                ) : !first ? (
+                    <EmptyState icon="map" title={t("land.emptyTitle")} body={t("land.emptyBody")} />
+                ) : (
+                    <>
+                        <FirstFile file={first} />
+                        {others.length > 0 ? (
+                            <Section title={t("land.files")} more={others.length > FEW && !all ? { label: t("common.viewAll"), onPress: () => setAll(true) } : undefined}>
+                                {others.slice(0, all ? undefined : FEW).map((file) => (
+                                    <FileRow key={file.id} file={file} />
+                                ))}
+                            </Section>
+                        ) : null}
+                    </>
+                )}
+            </Screen>
+            {adding ? (
+                <Sheet title={t("land.add")} lead={t("land.addHelp")} onClose={() => setAdding(false)}>
+                    <PhotoCard photo="grass" label={t("land.addCheck")} detail={t("land.addCheckHelp")} onPress={then(check)} />
+                    <PhotoCard photo="gate" label={t("land.addSell")} detail={t("land.addSellHelp")} onPress={then(() => router.push("/sell"))} />
+                </Sheet>
+            ) : null}
+        </>
     );
 }
 
@@ -61,52 +85,57 @@ function useSummary(file: LandFile) {
     return summarize(file, store.checks(file.id), proofIds(store.documents(file.id)));
 }
 
-/** The newest land file, on the one green card of the page, with what to do next as its last line. */
+/** The newest land file, large, with how far it is and the way to go on. */
 function FirstFile({ file }: { file: LandFile }) {
-    const { result, lines } = useSummary(file);
-    const { look, title } = resultText(result);
-    const next = whatNext(lines)[0];
+    const summary = useSummary(file);
+    const words = resultOf(summary);
+    const next = whatNext(summary.lines)[0];
+    const place = shortPlace(file) || describeLand(file);
+    const stop = words.look === "stop";
     return (
-        <View className="overflow-hidden rounded-panel bg-primary">
-            <Pressable accessibilityRole="button" accessibilityLabel={`${file.title}. ${title}`} onPress={() => openFile(file.id)} className="gap-4 p-4 active:opacity-80">
-                <View>
-                    <LargeText size="lg" most={1.3} numberOfLines={2} className="font-semibold text-on-primary">
+        <View className="gap-3.5">
+            <Pressable accessibilityRole="button" accessibilityLabel={`${file.title}. ${words.title}`} onPress={() => openFile(file.id)} className="gap-3.5 active:opacity-85">
+                <View className="overflow-hidden rounded-photo">
+                    <LandPhoto fileId={file.id} height={138} />
+                    <View className={stop ? "absolute right-3 top-3 min-h-8.5 flex-row items-center gap-1.5 rounded-[10px] bg-paper px-3" : "absolute right-3 top-3 min-h-8.5 justify-center rounded-[10px] bg-badge px-3"}>
+                        {stop ? <SignIcon sign="stop" /> : null}
+                        <Text className={stop ? "text-sm font-semibold text-destructive" : "text-sm font-semibold text-on-primary"}>{stop || words.look !== "not_ready" ? words.title : t("land.inProgress")}</Text>
+                    </View>
+                </View>
+                <View className="gap-0.5">
+                    <LargeText size="xl" most={1.4} numberOfLines={2} className="font-bold text-foreground">
                         {file.title}
                     </LargeText>
-                    <Text numberOfLines={1} className="text-sm font-normal text-on-dark-muted">
-                        {placeText(file) || describeLand(file)}
+                    <Text numberOfLines={1} className="text-base font-normal text-muted-foreground">
+                        {place}
                     </Text>
                 </View>
-                <CheckCount dark statuses={lines.map((line) => line.status)} />
-                <Text className="text-base font-normal text-on-primary">{t(resultLook[look].short)}</Text>
+                <CheckProgress words={words} />
             </Pressable>
-            {next ? (
-                <>
-                    <View className="ml-4 h-px bg-on-dark/20" />
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`${t("result.next")}: ${checkName(next.check.id)}. ${t(`status.${next.status}`)}`}
-                        onPress={() => router.push({ pathname: "/file/[id]/check/[checkId]", params: { id: file.id, checkId: next.check.id } })}
-                        className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-80"
-                    >
-                        <View className="flex-1">
-                            <Text className="text-sm font-normal text-on-dark-muted">{t(next.status === "problem" ? "result.solve" : "result.next")}</Text>
-                            <Text className="text-base font-medium text-on-primary">{checkName(next.check.id)}</Text>
-                        </View>
-                        <Icon name="caret-right" color="onDarkMuted" size={18} />
-                    </Pressable>
-                </>
-            ) : null}
+            <Button
+                kind="secondary"
+                after="arrow-right"
+                label={t(next?.status === "problem" ? "result.solve" : next ? "land.continue" : "land.open")}
+                onPress={() => (next && next.status !== "problem" ? router.push({ pathname: "/file/[id]/check/[checkId]", params: { id: file.id, checkId: next.check.id } }) : openFile(file.id))}
+            />
         </View>
     );
 }
 
 function FileRow({ file }: { file: LandFile }) {
-    const { result, lines } = useSummary(file);
-    const { look, title } = resultText(result);
+    const words = resultOf(useSummary(file));
     return (
-        <Row label={file.title} detail={placeText(file) || describeLand(file)} value={countText(lines.map((line) => line.status))} accessibilityLabel={`${file.title}. ${title}`} onPress={() => openFile(file.id)}>
-            <Text className={clsx("text-sm font-normal", look === "stop" ? "text-destructive" : "text-muted-foreground")}>{t(resultLook[look].short)}</Text>
-        </Row>
+        <Press accessibilityRole="button" accessibilityLabel={`${file.title}. ${words.title}`} onPress={() => openFile(file.id)} className="flex-row items-center gap-4 active:opacity-70">
+            <View className="overflow-hidden rounded-thumb">
+                <LandPhoto fileId={file.id} width={88} height={76} />
+            </View>
+            <View className="flex-1 gap-0.5">
+                <Text numberOfLines={2} className="text-base font-semibold text-foreground">
+                    {file.title}
+                </Text>
+                <Small>{shortPlace(file) || describeLand(file)}</Small>
+                <ResultLine words={words} />
+            </View>
+        </Press>
     );
 }

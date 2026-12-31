@@ -9,7 +9,7 @@ export const guides: GuideContent[] = [
         id: "land-types",
         sources: [sources.landAct, sources.constitution237],
         en: {
-            title: "What is the seller selling?",
+            title: "What is being sold?",
             summary: "The five things people sell, and how to tell which one it is.",
             sections: [
                 {

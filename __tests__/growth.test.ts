@@ -21,5 +21,5 @@ test("the Growth Map never tells anyone to buy", () => {
     expect(texts.length).toBeGreaterThan(25);
     for (const text of texts) expect(text).not.toMatch(/invest|guarantee|profit|bargain|best (place|land)|UGX|will (grow|rise)/i);
     expect(en["growth.highSays"]).toBe("Building has been growing here and may continue.");
-    expect(en["growth.resident"]).toBe("Land here may be rising in value. Get advice before you sell.");
+    expect(`${en["growth.residentTitle"]}. ${en["growth.residentBody"]}`).toBe("Land here may be rising in value. Get advice before you sell.");
 });

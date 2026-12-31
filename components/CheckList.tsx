@@ -1,35 +1,29 @@
-import { View } from "react-native";
-
-import { CheckGroups } from "@/components/CheckMark";
-import { DraftLine } from "@/components/Sources";
-import { Heading, Small } from "@/components/ui";
-import { isReviewed } from "@/content/types";
+import { Group, Row, statusSigns, type IconName } from "@/components/ui";
 import { t } from "@/i18n";
-import { isVisible } from "@/lib/content";
-import { formatDate } from "@/lib/format";
-import type { CheckLine } from "@/lib/landFile";
-import type { CheckResult } from "@/lib/store/types";
+import type { DisplayStatus } from "@/lib/checks";
+import { checkName, type CheckLine } from "@/lib/landFile";
 
-/** Problems first, then the checks that must be done before anyone pays. */
+const ORDER: DisplayStatus[] = ["problem", "warning", "todo", "no_proof", "ok", "not_applicable"];
+
+/** Problems first, then what needs care, then what is not done yet. */
+export const inOrder = (lines: CheckLine[]) => [...lines].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+
+/** What to do first: solve a problem, or do the next check that must be done before anyone pays. */
 export const whatNext = (lines: CheckLine[]) => [...lines.filter((line) => line.status === "problem"), ...lines.filter((line) => line.status === "todo" && line.check.critical)];
 
-/** Every check of a land file, with who checked it and when. */
-export function CheckList({ lines, saved = [], onOpen }: { lines: CheckLine[]; saved?: CheckResult[]; onOpen?(checkId: string): void }) {
-    const hidden = lines.filter((line) => !isVisible(line.check)).length;
-    const draft = lines.some((line) => isVisible(line.check) && !isReviewed(line.check));
-    // The ones that must be done before paying come first in their group.
-    const ordered = [...lines].sort((a, b) => Number(b.check.critical) - Number(a.check.critical));
-    const checks = ordered.map(({ check, status }) => {
-        const row = saved.find((one) => one.check_id === check.id);
-        const facts = status === "todo" || !row ? [] : [row.checked_by_name, row.checked_on && formatDate(row.checked_on)];
-        return { id: check.id, status, detail: facts.filter(Boolean).join(", ") || undefined };
-    });
-    return (
-        <View className="gap-4">
-            <Heading>{t("result.all")}</Heading>
-            <CheckGroups checks={checks} onOpen={onOpen} />
-            {hidden > 0 ? <Small>{t("file.hiddenNote", { count: hidden })}</Small> : null}
-            {draft ? <DraftLine /> : null}
-        </View>
-    );
-}
+/** Checks with how each one stands. */
+export const CheckRows = ({ lines, onOpen }: { lines: CheckLine[]; onOpen?(checkId: string): void }) => (
+    <Group>
+        {lines.map(({ check: { id }, status }) => (
+            <Row key={id} label={checkName(id)} status={{ sign: statusSigns[status], text: t(`status.${status}`) }} onPress={onOpen && (() => onOpen(id))} />
+        ))}
+    </Group>
+);
+
+/** A sign for each check, where a check is only named and has no answer yet. */
+export const checkIcons: Partial<Record<string, IconName>> = {
+    buyer_citizenship: "user-round", seller_identity: "id-card", authority_to_sell: "user-lock", family_consent: "users", occupants: "house", site_visit: "footprints",
+    neighbours: "signpost", disputes: "scale", protected_land: "trees", plot_size: "ruler", subdivision: "building", written_agreement: "handshake", clan_consent: "users",
+    customary_certificate: "badge-check", registry_search: "search-check", title_match: "file-text", encumbrances: "banknote", boundary_survey: "route", lease_terms: "calendar-clock",
+    landlord_consent: "landmark", ground_rent: "receipt",
+};

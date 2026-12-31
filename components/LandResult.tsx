@@ -1,72 +1,55 @@
-import { clsx } from "clsx";
-import { Text, useWindowDimensions, View } from "react-native";
-
-import { CheckBar } from "@/components/CheckBar";
-import { Body, Title } from "@/components/ui";
-import { LARGE_TEXT } from "@/constants/theme";
-import { t, type TextKey } from "@/i18n";
+import { Notice, Progress, StatusLine, type Sign } from "@/components/ui";
+import { t } from "@/i18n";
 import type { DisplayStatus } from "@/lib/checks";
-import { resultText, type FileSummary, type ResultLook } from "@/lib/landFile";
-
-/** How the result is written: a few words and no sign beside them. Only a problem is red, and nothing is green, so it never looks like a promise. */
-export const resultLook: Record<ResultLook, { text: string; short: TextKey }> = {
-    stop: { text: "text-destructive", short: "result.shortStop" },
-    not_ready: { text: "text-foreground", short: "result.shortNotReady" },
-    careful: { text: "text-foreground", short: "result.shortCareful" },
-    complete: { text: "text-foreground", short: "result.complete" },
-};
+import { checkName, type FileSummary, type ResultLook } from "@/lib/landFile";
 
 const isDone = (status: DisplayStatus) => status !== "todo" && status !== "problem";
 
-/** "6 of 15", for the end of a line. */
-export const countText = (statuses: DisplayStatus[]) => t("result.progress", { done: statuses.filter(isDone).length, total: statuses.length });
-
-interface Props {
-    /** One for each check. */
-    statuses: DisplayStatus[];
+/** What the result of a land file says, in a few words. Only a problem is red, and nothing is green, so it never looks like a promise. */
+export interface ResultWords {
     look: ResultLook;
     title: string;
-    body: string[];
-    over?: string;
-    name: string;
+    body: string;
+    done: number;
+    total: number;
 }
 
-/** The result of a land file, ready for LandResult. */
-export function resultOf(summary: FileSummary): Pick<Props, "statuses" | "look" | "title" | "body"> {
-    const { look, title, body } = resultText(summary.result);
-    return { statuses: summary.lines.map((line) => line.status), look, title, body: [body] };
+const says = {
+    stop: { sign: "stop", tone: "stop", title: "result.shortStop" },
+    not_ready: { sign: "attention", tone: "attention", title: "result.shortNotReady" },
+    careful: { sign: "attention", tone: "attention", title: "result.shortCareful" },
+    complete: { sign: "done", tone: "done", title: "result.answered" },
+} as const satisfies Record<ResultLook, { sign: Sign; tone: "stop" | "attention" | "done"; title: string }>;
+
+const some = (count: number, one: "result.leftOne" | "result.warningOne", more: "result.left" | "result.warnings") => t(count === 1 ? one : more, { count });
+
+/** `lines`: every check with how it stands. `names`: what each check is called. */
+export function wordsOf(look: ResultLook, lines: { name: string; status: DisplayStatus }[]): ResultWords {
+    const count = (status: DisplayStatus) => lines.filter((line) => line.status === status).length;
+    const left = count("todo");
+    const warnings = count("warning");
+    const proof = count("ok");
+    const body = {
+        stop: () => `${lines.filter((line) => line.status === "problem").map((line) => line.name).join(", ")}.`,
+        not_ready: () => (left === 0 ? t("result.findType") : `${warnings ? t("result.and", { first: some(left, "result.leftOne", "result.left"), second: some(warnings, "result.warningOne", "result.warnings") }) : some(left, "result.leftOne", "result.left")}.`),
+        careful: () => t("result.carefulBody"),
+        complete: () => t("result.onlyProof", { count: proof }),
+    }[look]();
+    return { look, title: t(says[look].title), body, done: lines.filter((line) => isDone(line.status)).length, total: lines.length };
 }
 
-/** How many checks are done, in words with a line under them. */
-export function CheckCount({ statuses, dark = false }: { statuses: DisplayStatus[]; dark?: boolean }) {
-    return (
-        <View className="gap-2">
-            <Text className={clsx("text-base font-medium", dark ? "text-on-dark" : "text-foreground")}>{`${countText(statuses)} ${t("result.progressDone")}`}</Text>
-            <CheckBar dark={dark} part={statuses.filter(isDone).length / Math.max(1, statuses.length)} />
-        </View>
-    );
-}
+export const resultOf = ({ result, lines }: FileSummary) =>
+    wordsOf(result.kind === "complete" && result.warnings.length > 0 ? "careful" : result.kind, lines.map(({ check, status }) => ({ name: checkName(check.id), status })));
 
-/** The top of a land file and of its report: which land, what the checks mean, and how far along they are. */
-export function LandResult({ statuses, look, title, body, over, name }: Props) {
-    const { fontScale } = useWindowDimensions();
-    const place = over ? <Body muted>{over}</Body> : null;
-    // With large text the result goes above the place, so that "Do not pay" is always in the first view.
-    const large = fontScale > LARGE_TEXT;
-    return (
-        <View className="gap-5">
-            <View className="gap-1">
-                <Title>{name}</Title>
-                {large ? null : place}
-            </View>
-            <View className="gap-1">
-                <Text className={clsx("text-lg font-semibold", resultLook[look].text)}>{title}</Text>
-                {body.map((text) => (
-                    <Body key={text}>{text}</Body>
-                ))}
-            </View>
-            {large ? place : null}
-            <CheckCount statuses={statuses} />
-        </View>
-    );
-}
+export const ResultNotice = ({ words: { look, title, body }, onPress }: { words: ResultWords; onPress?(): void }) => (
+    <Notice tone={says[look].tone} title={title} onPress={onPress}>
+        {body}
+    </Notice>
+);
+
+/** The result on one line, in a list. */
+export const ResultLine = ({ words: { look, title } }: { words: ResultWords }) => <StatusLine sign={says[look].sign}>{title}</StatusLine>;
+export const resultSign = (look: ResultLook): Sign => says[look].sign;
+
+/** "12 of 16 checks", with a line. */
+export const CheckProgress = ({ words: { done, total } }: { words: ResultWords }) => <Progress label={t("result.checks", { done, total })} part={done / Math.max(1, total)} />;

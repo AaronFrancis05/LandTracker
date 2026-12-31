@@ -18,7 +18,7 @@ export const allChecks: CheckContent[] = [
             question: "Are you a citizen of Uganda?",
             why: "If you are not, you cannot own mailo or freehold land. You can only take a lease, for up to 99 years (Land Act, Cap 236, section 41).",
             howTo: [
-                "If you are a citizen, choose Checked OK. Your answer is enough: do not add your ID or passport.",
+                "If you are a citizen, choose Yes. Your answer is enough: do not add your ID or passport.",
                 "If you have taken another citizenship, ask an advocate if you are still a citizen of Uganda.",
                 "If a company is buying, ask an advocate if it counts as a non-citizen. This depends on who controls it.",
                 "If you are buying for someone else, answer for the person who will own the land.",

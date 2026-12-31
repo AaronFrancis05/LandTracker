@@ -355,6 +355,10 @@ A land file says who owns what, where, and that they have cash to spend. In the 
 
 Bottom tabs to begin with: **My land, Learn, Settings**. In Phase 5: **Find land, My land, Messages, Learn, Settings**. Drop the empty Search tab until then.
 
+**Decision, 31 Dec 2026 (Aaron):** the marketplace is switched on in the live database before the Phase 4 pilot, so all five tabs show. Commission and the Growth Map stay off. Every other marketplace rule still holds: no land file, no listing, and a person approves each one.
+
+**Decision, 31 Dec 2026 (Aaron):** the app follows the approved design files (110 screens, from "Ttaka handoff.zip"). The rules are in `DESIGN.md`. Screens 1 to 73 and 108 are built. Screens 74 to 107, 109 and 110 (surveyors, land companies, other professionals, buyers abroad) wait: they need new tables, database rules and real people. Two things in the design are left out on purpose, because the app has no true number for them: how many people looked at a listing, and a public link for a listing.
+
 Style: calm and official rather than playful. Short sentences, large touch areas (48 px or more), and status always shown by **word and icon**, never by colour alone. Test on a low-cost Android phone in sunlight.
 
 ---

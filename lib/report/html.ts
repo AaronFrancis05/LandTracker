@@ -25,7 +25,7 @@ p { margin: 2pt 0 } td { padding: 2pt 12pt 2pt 0; vertical-align: top }
 .result { border: 2pt solid ${resultColor}; padding: 10pt; margin: 12pt 0 } .result b { font-size: 14pt; color: ${resultColor} }
 .item { border-bottom: 1pt solid #ddd; padding: 5pt 0; page-break-inside: avoid }
 </style></head><body>
-<p>${escapeHtml(t("app.name"))} · ${escapeHtml(t("report.title"))} · ${escapeHtml(view.madeOn)}</p>
+<p>${escapeHtml(t("app.name"))} · ${escapeHtml(t("report.name"))} · ${escapeHtml(view.madeOn)}</p>
 <h1>${escapeHtml(view.title)}</h1>
 <div class="result"><b>${escapeHtml(view.resultTitle)}</b>${list([...new Set([view.resultBody, view.notice])])}</div>
 <table>${view.facts.map((fact) => `<tr><td>${escapeHtml(fact.label)}</td><td><b>${escapeHtml(fact.value)}</b></td></tr>`).join("")}</table>

@@ -1,94 +1,73 @@
 import { router } from "expo-router";
-import { ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 
-import { AerialPhoto } from "@/components/market/AerialPhoto";
-import { Pill } from "@/components/market/Pill";
-import { Price } from "@/components/market/Price";
-import { StoredPhoto } from "@/components/market/StoredPhoto";
+import { ListingPhoto } from "@/components/market/ListingPhoto";
 import { Press } from "@/components/motion";
-import { Body, Small } from "@/components/ui";
-import { lift } from "@/constants/theme";
+import { IconButton, LargeText, OnPhoto, Small, StatusLine } from "@/components/ui";
+import { PAGE_WIDTH, shadows, spacing } from "@/constants/theme";
 import { t } from "@/i18n";
 import { formatNumber, formatUgxShort } from "@/lib/format";
-import { describeLand } from "@/lib/landFile";
+import { isSaved, toggleSaved } from "@/lib/market/saved";
 import type { ListingCard } from "@/lib/market/types";
+import { useApp, useStore } from "@/lib/session/AppProvider";
 
 export const openListing = (id: string) => router.push({ pathname: "/listing/[id]", params: { id } });
 
-const Facts = ({ listing }: { listing: ListingCard }) => (
-    <View>
-        <Small>{`${t("listing.size", { size: formatNumber(listing.size_m2) })} · ${describeLand(listing)}`}</Small>
-        {/* The outline on a photo is the seller's own drawing, so that is always said beside it. */}
-        {listing.aerial ? <Small>{t("listing.drawn")}</Small> : null}
-    </View>
-);
+export const placeAndSize = (listing: Pick<ListingCard, "area_name" | "size_m2">) => `${listing.area_name} · ${t("listing.size", { size: formatNumber(listing.size_m2) })}`;
 
-/** One listing in the list: a large photo, and straight on the page under it the price and the place. */
-export function ListingRow({ listing }: { listing: ListingCard }) {
-    const width = Math.min(useWindowDimensions().width, 640) - 32;
-    // With a photo from above, the place and the price are written on the land itself.
-    if (listing.aerial) {
-        return (
-            <Press accessibilityRole="button" onPress={() => openListing(listing.id)} className="gap-3 active:opacity-85">
-                <View className="overflow-hidden rounded-panel bg-surface">
-                    <AerialPhoto
-                        aerial={listing.aerial}
-                        width={width}
-                        height={Math.min(width * 1.2, 520)}
-                        words={{ place: listing.area_name, price: listing.price_ugx, underOffer: listing.status === "under_offer" }}
-                    />
-                </View>
-                <Facts listing={listing} />
-            </Press>
-        );
-    }
+/** The width of a page without its two sides. */
+export const usePageWidth = () => Math.min(useWindowDimensions().width, PAGE_WIDTH) - 2 * spacing[5.5];
+
+/** A heart that fills when the land is kept for later. */
+export function SaveButton({ listing }: { listing: ListingCard }) {
+    const { store } = useApp();
+    const saved = isSaved(useStore(), listing.id);
+    return <IconButton icon="heart" selected={saved} label={t(saved ? "saved.remove" : "saved.add")} onPress={() => void toggleSaved(store, listing)} />;
+}
+
+/** One listing in a list: a large photo, and under it the price, the place and the size. */
+export function ListingRow({ listing, gone = false }: { listing: ListingCard; /** It is not listed any more. */ gone?: boolean }) {
+    const width = usePageWidth();
     return (
-        <Press accessibilityRole="button" onPress={() => openListing(listing.id)} className="gap-3 active:opacity-85">
-            {listing.photo ? (
-                <View className="overflow-hidden rounded-panel">
-                    <StoredPhoto path={listing.photo} label={t("listing.photo", { number: 1 })} height={260} />
+        <View>
+            <Press accessibilityRole="button" disabled={gone} onPress={() => openListing(listing.id)} className="gap-2.5 active:opacity-85">
+                <View className="overflow-hidden rounded-[16px]" style={gone ? { opacity: 0.55 } : undefined}>
+                    <ListingPhoto of={listing} width={width} height={listing.aerial ? 240 : 196} />
                 </View>
-            ) : null}
-            {listing.status === "under_offer" ? (
-                <View className={listing.photo ? "absolute left-3 top-3" : ""}>
-                    <Pill>{t("listingStatus.under_offer")}</Pill>
+                <View className="gap-0.5">
+                    <View className="flex-row flex-wrap items-center justify-between gap-x-3">
+                        <LargeText size="xl" most={1.4} className="font-bold text-foreground">
+                            {formatUgxShort(listing.price_ugx)}
+                        </LargeText>
+                        {gone ? <StatusLine sign="attention">{t("saved.gone")}</StatusLine> : listing.status === "under_offer" ? <StatusLine sign="attention">{t("listingStatus.under_offer")}</StatusLine> : <Small>{t(`interest.${listing.interest}`)}</Small>}
+                    </View>
+                    <Text className="text-base font-normal text-muted-foreground">{placeAndSize(listing)}</Text>
+                    {listing.aerial ? <Small>{t("listing.drawn")}</Small> : null}
                 </View>
-            ) : null}
-            <View>
-                <Price amount={listing.price_ugx} />
-                <Body>{listing.area_name}</Body>
-                <Facts listing={listing} />
-            </View>
-        </Press>
+            </Press>
+            <OnPhoto value>
+                <View className="absolute right-3 top-3">
+                    <SaveButton listing={listing} />
+                </View>
+            </OnPhoto>
+        </View>
     );
 }
 
-/** The same listings over the map, side by side. */
-export const ListingSlider = ({ listings }: { listings: ListingCard[] }) => (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0" contentContainerClassName="gap-3 px-4 py-2">
-        {listings.map((listing) => (
-            <Press
-                key={listing.id}
-                accessibilityRole="button"
-                onPress={() => openListing(listing.id)}
-                className="flex-row items-center gap-3 rounded-panel bg-paper p-2 active:opacity-85"
-                style={[{ width: 300 }, lift]}
-            >
-                <View className="overflow-hidden rounded-control">
-                    {listing.aerial ? (
-                        <AerialPhoto small aerial={listing.aerial} width={96} height={96} />
-                    ) : listing.photo ? (
-                        <StoredPhoto path={listing.photo} label={t("listing.photo", { number: 1 })} width={96} height={96} />
-                    ) : null}
-                </View>
-                <View className="flex-1">
-                    <Text className="text-base font-semibold text-foreground">{formatUgxShort(listing.price_ugx)}</Text>
-                    <Text numberOfLines={2} className="text-sm font-normal text-muted-foreground">
-                        {listing.area_name}
-                    </Text>
-                    <Small>{t("listing.size", { size: formatNumber(listing.size_m2) })}</Small>
-                </View>
-            </Press>
-        ))}
-    </ScrollView>
+/** The chosen listing over the map. */
+export const ListingOnMap = ({ listing }: { listing: ListingCard }) => (
+    <Press accessibilityRole="button" onPress={() => openListing(listing.id)} className="flex-row items-center gap-3.5 rounded-chip bg-paper p-3 active:opacity-85" style={shadows.float}>
+        <View className="overflow-hidden rounded-xl">
+            <ListingPhoto of={listing} width={104} height={92} />
+        </View>
+        <View className="flex-1 gap-0.5">
+            <LargeText size="xl" most={1.3} className="font-bold text-foreground">
+                {formatUgxShort(listing.price_ugx)}
+            </LargeText>
+            <Text numberOfLines={2} className="text-md font-normal text-muted-foreground">
+                {placeAndSize(listing)}
+            </Text>
+            {listing.status === "under_offer" ? <StatusLine sign="attention">{t("listingStatus.under_offer")}</StatusLine> : <Small>{t(`interest.${listing.interest}`)}</Small>}
+        </View>
+    </Press>
 );

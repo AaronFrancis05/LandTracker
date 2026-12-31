@@ -64,7 +64,7 @@ export function DateField({ label, value, onChange, future = false, error }: Dat
     const { show, sheet } = usePicker({ mode: "date", title: label, start: value ? noon(value) : now, first: future ? now : undefined, last: future ? undefined : now, onPick: (date) => onChange(today(date)) });
     return (
         <>
-            <PickField icon="calendar-blank" label={label} text={value ? formatDate(value) : null} empty={t("common.chooseDate")} error={error} onPress={show} onClear={() => onChange(null)} />
+            <PickField icon="calendar" label={label} text={value ? formatDate(value) : null} empty={t("common.chooseDate")} error={error} onPress={show} onClear={() => onChange(null)} />
             {sheet}
         </>
     );

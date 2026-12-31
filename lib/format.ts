@@ -44,3 +44,17 @@ export function formatDate(value: string): string {
 export function today(now = new Date()): string {
     return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 }
+
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const weekday = (date: Date) => t(`weekday.${WEEKDAYS[date.getDay()] ?? "sun"}`);
+
+/** "Saturday, 2 Jan 2027". */
+export const formatDay = (value: string): string => `${weekday(new Date(value))}, ${formatDate(value)}`;
+
+/** For a list of conversations: "16:15" today, "Tuesday" in the last week, and the date before that. */
+export function formatShortTime(value: string, now = new Date()): string {
+    const date = new Date(value);
+    if (today(date) === today(now)) return formatTime(value);
+    const days = (now.getTime() - date.getTime()) / 86_400_000;
+    return days >= 0 && days < 6 ? weekday(date) : formatDate(value);
+}

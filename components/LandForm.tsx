@@ -1,10 +1,12 @@
 import * as Location from "expo-location";
-import { useState, type Ref } from "react";
+import { useRef, useState, type Ref } from "react";
 import { Linking, View } from "react-native";
 
-import { Body, Button, Card, Choices, Disclosure, ErrorNote, Group, Heading, TextField, type FieldRef } from "@/components/ui";
+import { PinMap } from "@/components/map/PinMap";
+import { Photo, type PhotoName } from "@/components/Photo";
+import { Button, ChoiceCards, Choices, Disclosure, ErrorNote, Hint, TextField, type FieldRef } from "@/components/ui";
 import { t } from "@/i18n";
-import { interestsFor, TENURES } from "@/lib/checks";
+import { interestsFor, TENURES, type Interest } from "@/lib/checks";
 import type { LandFile } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
 
@@ -32,63 +34,46 @@ export function fromDraft({ sizeText, ...file }: Draft): LandFile {
     };
 }
 
+const pictures: Record<Interest, PhotoName> = { title: "survey", kibanja: "banana", lease: "gate", customary: "grass", unsure: "panel" };
+
 export function InterestPart({ draft, change }: PartProps) {
     // What can be sold depends on the type of land, but only once that is known.
     const options = interestsFor(draft.tenure);
     return (
-        <Choices
+        <ChoiceCards
+            label={t("file.what")}
             value={draft.interest}
             onChange={(interest) => change({ interest })}
-            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`) }))}
+            options={options.map((value) => ({ value, label: t(`interest.${value}`), help: t(`interest.${value}Help`), picture: <Photo name={pictures[value]} width={58} height={58} /> }))}
         />
     );
 }
 
 export function TenurePart({ draft, change }: PartProps) {
     const options = TENURES.filter((tenure) => tenure === "unsure" || interestsFor(tenure).includes(draft.interest));
-    return (
-        <Choices
-            value={draft.tenure}
-            onChange={(tenure) => change({ tenure })}
-            options={options.map((value) => ({ value, label: t(`tenure.${value}`) }))}
-        />
-    );
+    return <Choices value={draft.tenure} onChange={(tenure) => change({ tenure })} options={options.map((value) => ({ value, label: t(`tenure.${value}`) }))} />;
 }
 
 const MORE_PLACE = ["parish", "subcounty", "county"] as const;
 
-function PlaceFields({ draft, change }: PartProps) {
-    // Few people know these, so they stay closed unless one is already filled in.
+/** Few people know these, so they stay closed unless one is already filled in. */
+export function MorePlace({ draft, change }: PartProps) {
     const [open] = useState(() => MORE_PLACE.some((name) => draft[name]));
-    const field = (name: "village" | "district" | (typeof MORE_PLACE)[number]) => (
-        <TextField key={name} label={t(`file.${name}`)} placeholder={t(name === "village" || name === "district" ? `example.${name}` : "example.ifKnown")} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
-    );
     return (
-        <>
-            {field("village")}
-            {field("district")}
-            <Group>
-                <Disclosure title={t("file.morePlace")} open={open}>
-                    {MORE_PLACE.map(field)}
-                </Disclosure>
-            </Group>
-        </>
+        <Disclosure title={t("file.morePlace")} open={open}>
+            {MORE_PLACE.map((name) => (
+                <TextField key={name} label={t(`file.${name}`)} placeholder={t("example.ifKnown")} optional maxLength={80} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
+            ))}
+        </Disclosure>
     );
 }
 
-export function PlacePart({ draft, change, error, titleField }: PartProps & { error?: string | null; titleField?: Ref<FieldRef> }) {
+export function PlacePart({ draft, change, error, areaField }: PartProps & { error?: string | null; areaField?: Ref<FieldRef> }) {
+    const districtField = useRef<FieldRef>(null);
     return (
-        <View className="gap-6">
-            <TextField
-                ref={titleField}
-                label={t("file.titleLabel")}
-                placeholder={t("example.title")}
-                error={error}
-                maxLength={120}
-                value={draft.title}
-                onChangeText={(title) => change({ title })}
-            />
-            <PlaceFields draft={draft} change={change} />
+        <View className="gap-5">
+            <TextField ref={areaField} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => districtField.current?.focus()} label={t("file.area")} placeholder={t("example.village")} error={error} maxLength={80} value={draft.village ?? ""} onChangeText={(village) => change({ village })} />
+            <TextField ref={districtField} label={t("file.district")} placeholder={t("example.district")} optional maxLength={80} value={draft.district ?? ""} onChangeText={(district) => change({ district })} />
             <LocationPart draft={draft} change={change} />
         </View>
     );
@@ -96,9 +81,9 @@ export function PlacePart({ draft, change, error, titleField }: PartProps & { er
 
 export function NumbersPart({ draft, change, sizeField }: PartProps & { sizeField?: Ref<FieldRef> }) {
     return (
-        <View className="gap-6">
+        <View className="gap-5">
             {([["block", "plot"], ["volume", "folio"]] as const).map((pair) => (
-                <View key={pair[0]} className="flex-row gap-4">
+                <View key={pair[0]} className="flex-row gap-3">
                     {pair.map((name) => (
                         <View key={name} className="flex-1">
                             <TextField label={t(`file.${name}`)} placeholder={t(`example.${name}`)} maxLength={40} value={draft[name] ?? ""} onChangeText={(text) => change({ [name]: text })} />
@@ -121,10 +106,13 @@ export function NumbersPart({ draft, change, sizeField }: PartProps & { sizeFiel
     );
 }
 
+/** The pin: put there by moving the map, or where the phone is now. */
 function LocationPart({ draft, change }: PartProps) {
     const { busy, error, run } = useAction();
-    const hasPin = draft.latitude !== null && draft.longitude !== null;
-    const save = () =>
+    const [turn, setTurn] = useState(0);
+    const { latitude, longitude } = draft;
+    const place = latitude !== null && longitude !== null ? { latitude, longitude } : null;
+    const here = () =>
         run(async () => {
             const { granted } = await Location.requestForegroundPermissionsAsync();
             if (!granted) throw new Error(t("file.locationDenied"));
@@ -132,16 +120,16 @@ function LocationPart({ draft, change }: PartProps) {
                 throw new Error(t("file.locationFailed"));
             });
             change({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+            setTurn((now) => now + 1);
         });
     return (
-        <Card>
-            <Heading>{t("file.location")}</Heading>
-            <Body muted>{hasPin ? `${draft.latitude?.toFixed(5)}, ${draft.longitude?.toFixed(5)}. ${t("file.locationSketch")}` : `${t("file.noLocation")} ${t("file.locationHelp")}`}</Body>
-            <Button kind="secondary" icon="crosshair" busy={busy} label={t(hasPin ? "file.locationReplace" : "file.locationSave")} onPress={save} />
-            {error ? <ErrorNote inCard>{error}</ErrorNote> : null}
-        </Card>
+        <View className="gap-3">
+            <PinMap label={t("file.map")} height={240} place={place} turn={turn} onMove={change} />
+            <Button kind="plain" icon="locate" busy={busy} label={t("file.here")} onPress={() => void here()} />
+            {error ? <ErrorNote>{error}</ErrorNote> : null}
+            <Hint>{t(place ? "file.locationSketch" : "file.noLocation")}</Hint>
+        </View>
     );
 }
 
-export const openInMaps = (latitude: number, longitude: number) =>
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`);
+export const openInMaps = (latitude: number, longitude: number) => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`);

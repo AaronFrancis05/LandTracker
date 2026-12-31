@@ -1,7 +1,7 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
-import { Body, Button, Choices, FormError, Notice, Screen, TextField } from "@/components/ui";
+import { Button, Choices, EmptyState, FormError, goBack, Screen, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { reportListing } from "@/lib/market/api";
 import { REPORT_REASONS, type ReportReason } from "@/lib/market/types";
@@ -23,24 +23,25 @@ export default function ReportLand() {
     };
     if (sent) {
         return (
-            <Screen title={t("reportLand.title")} footer={<Button label={t("common.close")} onPress={() => router.dismissTo("/find")} />}>
-                <Notice icon="check-circle">{t("reportLand.thanks")}</Notice>
+            <Screen middle footer={<Button label={t("common.close")} onPress={goBack} />}>
+                <EmptyState icon="flag" title={t("reportLand.thanks")} body={t("reportLand.thanksBody")} />
             </Screen>
         );
     }
     return (
         <Screen
             back
-            title={t("reportLand.title")}
+            large
+            title={t("reportLand.what")}
+            lead={t("reportLand.body")}
             error={error}
             footer={
                 <>
-                    {missing ? <FormError sign>{t("reportLand.choose")}</FormError> : null}
+                    {missing ? <FormError>{t("reportLand.choose")}</FormError> : null}
                     <Button label={t("reportLand.send")} busy={busy} onPress={send} />
                 </>
             }
         >
-            <Body>{t("reportLand.body")}</Body>
             <Choices value={reason} onChange={(next) => {
                 setReason(next);
                 setMissing(false);

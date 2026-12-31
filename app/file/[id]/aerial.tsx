@@ -3,9 +3,10 @@ import { useCallback, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { CornerMarker } from "@/components/market/CornerMarker";
+import { usePageWidth } from "@/components/market/ListingRow";
 import { NoLandFile, NotFound } from "@/components/NotFound";
 import { Loading } from "@/components/Skeleton";
-import { Body, Button, ErrorState, Icon, Notice, Screen, Small } from "@/components/ui";
+import { Body, Button, ErrorState, Heading, Hint, Icon, Pair, Screen, Small } from "@/components/ui";
 import { t } from "@/i18n";
 import { myListing } from "@/lib/market/api";
 import { crosses, MIN_CORNERS, toPoints, type Point } from "@/lib/market/outline";
@@ -43,7 +44,8 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
     const [picture, setPicture] = useState(original);
     const [corners, setCorners] = useState(savedCorners);
     const { busy, error, run } = useAction();
-    const screen = useWindowDimensions();
+    const { height: screenHeight } = useWindowDimensions();
+    const room = usePageWidth();
 
     const choose = () =>
         void run(async () => {
@@ -54,9 +56,8 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
         });
     if (!picture) {
         return (
-            <Screen back title={t("aerial.title")} error={error} footer={<Button icon="image" label={t("aerial.choose")} busy={busy} onPress={choose} />}>
-                <Body>{t("aerial.help")}</Body>
-                <Notice>{t("aerial.public")}</Notice>
+            <Screen back large title={t("aerial.title")} lead={t("aerial.help")} error={error} footer={<Button icon="image" label={t("aerial.choose")} busy={busy} onPress={choose} />}>
+                <Hint icon="eye">{t("aerial.public")}</Hint>
             </Screen>
         );
     }
@@ -69,32 +70,35 @@ function Editor({ listingId, saved, savedCorners }: { listingId: string; saved: 
             else router.replace("/");
         });
     // The whole photo has to be on the screen at once, or a corner could be missed.
-    const room = Math.min(screen.width, 640) - 32;
-    const scale = Math.min(room / picture.width, (screen.height * 0.48) / picture.height);
+    const scale = Math.min(room / picture.width, (screenHeight * 0.5) / picture.height);
     return (
         <Screen
             back
-            title={t("aerial.mark")}
+            title={t("aerial.title")}
             error={error}
             footer={
-                <>
-                    <Button kind="secondary" icon="arrow-counter-clockwise" label={t("aerial.undo")} disabled={busy || corners.length === 0} onPress={() => setCorners(corners.slice(0, -1))} />
+                <Pair>
+                    <Button kind="secondary" icon="undo" label={t("aerial.undo")} disabled={busy || corners.length === 0} onPress={() => setCorners(corners.slice(0, -1))} />
                     <Button label={t("common.save")} busy={busy} disabled={corners.length < MIN_CORNERS || crossed} onPress={save} />
-                </>
+                </Pair>
             }
         >
-            {/* In the same place as the help, so that the photo does not move under the finger. */}
-            <View accessibilityLiveRegion="polite" className="min-h-14 flex-row items-center gap-3">
-                {crossed ? <Icon name="warning-circle" /> : null}
-                <View className="flex-1">
-                    <Body strong={crossed}>{t(crossed ? "aerial.crossed" : "aerial.markHelp")}</Body>
-                </View>
-            </View>
             <View className="items-center">
                 <CornerMarker uri={picture.uri} width={picture.width * scale} height={picture.height * scale} corners={corners} onChange={setCorners} />
             </View>
+            <View className="gap-1.5">
+                <Heading>{t("aerial.mark")}</Heading>
+                <View accessibilityLiveRegion="polite" className="flex-row items-center gap-3">
+                    {crossed ? <Icon name="circle-alert" color="destructive" /> : null}
+                    <View className="flex-1">
+                        <Body strong={crossed} muted={!crossed}>
+                            {t(crossed ? "aerial.crossed" : "aerial.markHelp")}
+                        </Body>
+                    </View>
+                </View>
+            </View>
             <Button kind="quiet" label={t("aerial.other")} disabled={busy} onPress={choose} />
-            <Small>{t("listing.aerialNote")}</Small>
+            <Small>{t("listing.drawn")}</Small>
         </Screen>
     );
 }

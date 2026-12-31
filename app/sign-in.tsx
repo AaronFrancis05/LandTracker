@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
+import { Logo } from "@/components/Logo";
 import { SocialSignIn } from "@/components/SocialSignIn";
-import { Body, Button, ErrorNote, Notice, Screen, Small, TextField, type FieldRef } from "@/components/ui";
+import { Button, ErrorNote, Hint, Icon, Screen, Small, TextField, TextLink, Title, type FieldRef } from "@/components/ui";
 import { consent } from "@/content/consent";
 import { t } from "@/i18n";
 import { isVisible } from "@/lib/content";
@@ -20,7 +21,7 @@ const RETRY_MS = 20_000;
 type Step = "new" | "old" | "code" | "forgot" | "reset";
 type Field = "email" | "password" | "code";
 
-const titles = { new: "signIn.newTitle", old: "signIn.title", code: "signIn.codeTitle", forgot: "signIn.forgotTitle", reset: "signIn.forgotTitle" } as const;
+const titles = { new: "signIn.newTitle", old: "signIn.oldTitle", code: "signIn.codeTitle", forgot: "signIn.forgotTitle", reset: "signIn.forgotTitle" } as const;
 const actions = { new: "signIn.create", old: "signIn.title", code: "signIn.confirm", forgot: "signIn.send", reset: "signIn.savePassword" } as const;
 
 export default function SignIn() {
@@ -59,7 +60,7 @@ export default function SignIn() {
     if (!isVisible(consent)) {
         return (
             <Screen back title={t("signIn.title")}>
-                <Notice icon="clock">{t("consent.hidden")}</Notice>
+                <Hint icon="clock">{t("consent.hidden")}</Hint>
             </Screen>
         );
     }
@@ -115,48 +116,58 @@ export default function SignIn() {
     const social = (work: () => Promise<boolean>) => () => void run(async () => setDone(await work()));
     const errorOf = (field: Field) => (wrong?.field === field ? wrong.text : undefined);
 
-    return (
-        <Screen back title={t(titles[step])} onBack={step === "code" || step === "forgot" ? () => go("old") : step === "reset" ? () => go("forgot") : undefined}>
-            {isBackendConfigured ? null : <ErrorNote>{t("app.notConfigured")}</ErrorNote>}
-            {step === "forgot" ? <Body>{t("signIn.forgotBody")}</Body> : null}
-            {asksCode ? <Body>{t("signIn.codeSubtitle", { email: address ?? "" })}</Body> : null}
-            {step === "new" || step === "old" ? (
-                <SocialSignIn ways={ways} disabled={busy || (!ways && !waysFailed)} onGoogle={social(enterWithGoogle)} onApple={social(enterWithApple)} />
-            ) : null}
+    const first = step === "new" || step === "old";
+    const lead = first ? t(step === "new" ? "signIn.newLead" : "signIn.oldLead") : step === "forgot" ? t("signIn.forgotBody") : t("signIn.codeSubtitle", { email: address ?? "" });
+    const main = <Button label={t(actions[step])} busy={busy} disabled={!isBackendConfigured} onPress={submit} />;
 
-            <View className="gap-5">
-                {asksCode ? (
-                    <TextField
-                        large
-                        label={t("signIn.code")}
-                        placeholder={t("example.code")}
-                        value={code}
-                        onChangeText={typed((text) => setCode(text.replace(/\D/g, "")))}
-                        error={errorOf("code")}
-                        keyboardType="number-pad"
-                        autoComplete="one-time-code"
-                        textContentType="oneTimeCode"
-                        maxLength={CODE_MAX}
-                        onSubmitEditing={step === "code" ? submit : undefined}
-                    />
-                ) : (
-                    <TextField
-                        label={t("signIn.email")}
-                        placeholder={t("example.email")}
-                        value={email}
-                        onChangeText={typed(setEmail)}
-                        error={errorOf("email")}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        autoComplete="email"
-                        textContentType="username"
-                        keyboardType="email-address"
-                        returnKeyType={step === "forgot" ? "send" : "next"}
-                        submitBehavior={step === "forgot" ? undefined : "submit"}
-                        onSubmitEditing={step === "forgot" ? submit : () => passwordField.current?.focus()}
-                    />
-                )}
-                {step === "code" || step === "forgot" ? null : (
+    return (
+        <Screen
+            key={first ? "first" : step}
+            back
+            title={step === "forgot" || step === "reset" ? t("signIn.forgotBar") : undefined}
+            lines={first ? "corner" : undefined}
+            onBack={step === "code" || step === "forgot" ? () => go("old") : step === "reset" ? () => go("forgot") : undefined}
+            footer={first ? undefined : main}
+        >
+            {first ? <Logo /> : null}
+            <Title lead={lead}>{t(titles[step])}</Title>
+            {isBackendConfigured ? null : <ErrorNote>{t("app.notConfigured")}</ErrorNote>}
+            {first ? <SocialSignIn ways={ways} disabled={busy || (!ways && !waysFailed)} onGoogle={social(enterWithGoogle)} onApple={social(enterWithApple)} /> : null}
+
+            {asksCode ? (
+                <TextField
+                    large
+                    label={t("signIn.code")}
+                    placeholder={t("example.code")}
+                    value={code}
+                    onChangeText={typed((text) => setCode(text.replace(/\D/g, "")))}
+                    error={errorOf("code")}
+                    keyboardType="number-pad"
+                    autoComplete="one-time-code"
+                    textContentType="oneTimeCode"
+                    maxLength={CODE_MAX}
+                    onSubmitEditing={step === "code" ? submit : undefined}
+                />
+            ) : (
+                <TextField
+                    label={t("signIn.email")}
+                    placeholder={t("example.email")}
+                    after={<Icon name="mail" size={22} />}
+                    value={email}
+                    onChangeText={typed(setEmail)}
+                    error={errorOf("email")}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    textContentType="username"
+                    keyboardType="email-address"
+                    returnKeyType={step === "forgot" ? "send" : "next"}
+                    submitBehavior={step === "forgot" ? undefined : "submit"}
+                    onSubmitEditing={step === "forgot" ? submit : () => passwordField.current?.focus()}
+                />
+            )}
+            {step === "code" || step === "forgot" ? null : (
+                <View>
                     <TextField
                         ref={passwordField}
                         secret
@@ -171,25 +182,34 @@ export default function SignIn() {
                         returnKeyType="go"
                         onSubmitEditing={submit}
                     />
-                )}
-            </View>
-
+                    {step === "old" ? (
+                        <View className="items-end pt-1">
+                            <TextLink label={t("signIn.forgot")} disabled={busy} onPress={() => go("forgot")} />
+                        </View>
+                    ) : null}
+                </View>
+            )}
+            {step === "forgot" || step === "reset" ? <Hint icon="lock">{t("signIn.codeSecret")}</Hint> : null}
+            {resent ? <Hint icon="mail-check">{t("signIn.resent")}</Hint> : null}
             {error ? <ErrorNote>{error}</ErrorNote> : null}
-            {resent ? <Notice icon="envelope-simple">{t("signIn.resent")}</Notice> : null}
-            <Button label={t(actions[step])} busy={busy} disabled={!isBackendConfigured} onPress={submit} />
+            {first ? main : null}
 
-            <View className="gap-1">
-                {step === "old" ? <Button kind="quiet" label={t("signIn.forgot")} disabled={busy} onPress={() => go("forgot")} /> : null}
-                {step === "old" ? <Button kind="quiet" label={t("signIn.toNew")} disabled={busy} onPress={() => go("new")} /> : null}
-                {step === "new" ? <Button kind="quiet" label={t("signIn.toOld")} disabled={busy} onPress={() => go("old")} /> : null}
-                {step === "new" ? <Button kind="quiet" label={t("signIn.privacy")} onPress={() => router.push("/privacy")} /> : null}
-                {asksCode && wait > 0 ? <Small>{t("signIn.resendIn", { seconds: wait })}</Small> : null}
-                {asksCode && wait === 0 ? <Button kind="quiet" label={t("signIn.resend")} disabled={busy} onPress={resend} /> : null}
-            </View>
+            {first ? (
+                <View className="items-center">
+                    <View className="flex-row flex-wrap items-center justify-center gap-x-2">
+                        <Text className="text-md font-normal text-foreground">{t(step === "new" ? "signIn.haveOne" : "signIn.haveNone")}</Text>
+                        <TextLink label={t(step === "new" ? "signIn.title" : "signIn.create")} disabled={busy} onPress={() => go(step === "new" ? "old" : "new")} />
+                    </View>
+                    {step === "new" ? <TextLink label={t("signIn.privacy")} onPress={() => router.push("/privacy")} /> : null}
+                </View>
+            ) : null}
+            {asksCode ? wait > 0 ? <Small>{t("signIn.resendIn", { seconds: wait })}</Small> : <View className="items-start"><TextLink label={t("signIn.resend")} disabled={busy} onPress={resend} /></View> : null}
             {step === "code" ? (
-                <View className="gap-1">
+                <View>
                     <Small>{t("signIn.codeNone")}</Small>
-                    <Button kind="quiet" label={t("signIn.toOld")} disabled={busy} onPress={() => go("old")} />
+                    <View className="items-start">
+                        <TextLink label={t("signIn.toOld")} disabled={busy} onPress={() => go("old")} />
+                    </View>
                 </View>
             ) : null}
         </Screen>

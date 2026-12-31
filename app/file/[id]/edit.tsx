@@ -2,9 +2,9 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 
 import { KeptNote } from "@/components/KeptNote";
-import { fromDraft, InterestPart, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
+import { fromDraft, InterestPart, MorePlace, NumbersPart, PlacePart, sizeError, TenurePart, toDraft, type Draft } from "@/components/LandForm";
 import { NoLandFile } from "@/components/NotFound";
-import { Button, Screen, Section, type FieldRef } from "@/components/ui";
+import { Button, Group, Screen, Section, TextField, type FieldRef } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/lib/session/AppProvider";
 import type { LandFile } from "@/lib/store/types";
@@ -48,7 +48,14 @@ function Form({ file }: { file: LandFile }) {
     return (
         <Screen back title={t("file.edit")} error={Boolean(error)} footer={<Button label={t("common.save")} busy={busy} onPress={save} />}>
             <KeptNote show={restored} onStartAgain={startAgain} />
-            <PlacePart draft={draft} change={change} error={titleError} titleField={titleField} />
+            <TextField ref={titleField} label={t("file.titleLabel")} placeholder={t("example.title")} error={titleError} maxLength={120} value={draft.title} onChangeText={(title) => change({ title })} />
+            <PlacePart draft={draft} change={change} />
+            <Group>
+                <MorePlace draft={draft} change={change} />
+            </Group>
+            <Section title={t("file.numbers")} help={t("file.numbersHelp")}>
+                <NumbersPart draft={draft} change={change} sizeField={sizeField} />
+            </Section>
             <Section title={t("file.what")}>
                 <InterestPart draft={{ ...draft, tenure: "unsure" }} change={change} />
             </Section>
@@ -57,9 +64,6 @@ function Form({ file }: { file: LandFile }) {
                     <TenurePart draft={draft} change={change} />
                 </Section>
             )}
-            <Section title={t("file.numbers")} help={t("file.numbersHelp")}>
-                <NumbersPart draft={draft} change={change} sizeField={sizeField} />
-            </Section>
         </Screen>
     );
 }

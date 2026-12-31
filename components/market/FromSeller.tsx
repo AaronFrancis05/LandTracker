@@ -27,13 +27,13 @@ export function FromSeller({ landFileId, checkId }: { landFileId: string; checkI
                         <Button
                             key={document.path}
                             kind="secondary"
-                            icon="arrow-square-out"
+                            icon="external-link"
                             busy={busy}
                             label={t("sellerProof.open")}
                             onPress={() => void run(async () => Linking.openURL(await signedUrl("land-documents", document.path)))}
                         />
                     ))}
-                    {error ? <ErrorNote inCard>{t("common.offline")}</ErrorNote> : null}
+                    {error ? <ErrorNote>{t("common.offline")}</ErrorNote> : null}
                 </>
             ) : (
                 <Body muted>{t("sellerProof.none")}</Body>

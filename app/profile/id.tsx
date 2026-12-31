@@ -1,8 +1,9 @@
 import { useCallback } from "react";
+import { View } from "react-native";
 
 import { SendId } from "@/components/market/SendId";
 import { Loading } from "@/components/Skeleton";
-import { Body, Card, EmptyState, ErrorState, Notice, Screen, Section } from "@/components/ui";
+import { BigSign, Body, EmptyState, ErrorState, Hint, Notice, Point, Screen, Section, Title } from "@/components/ui";
 import { t } from "@/i18n";
 import { readSellerId } from "@/lib/account";
 import { formatDate } from "@/lib/format";
@@ -27,18 +28,22 @@ export default function SellerIdPage() {
         <Screen back title={t("nationalId.title")} error={error}>
             {data === undefined && !failed ? <Loading shape="page" /> : null}
             {failed ? <ErrorState offline old={data !== undefined} onRetry={retry} /> : null}
-            {data === null ? <EmptyState title={t("nationalId.sellersOnly")} body={t("nationalId.sellersOnlyBody")} /> : null}
+            {data === null ? <EmptyState icon="id-card" title={t("nationalId.sellersOnly")} body={t("nationalId.sellersOnlyBody")} /> : null}
             {data ? (
                 <>
                     <Now id={data} />
                     {data.is === "needed" || data.is === "problem" ? <SendId disabled={busy} act={act} /> : null}
                     <Section title={t("nationalId.whoTitle")}>
-                        <Card>
-                            <Body>{t("nationalId.who")}</Body>
-                            <Body>{t("nationalId.buyers")}</Body>
-                            <Body>{t("nationalId.notOwner")}</Body>
-                        </Card>
+                        <View className="gap-4">
+                            <Point icon="user-lock" title={t("nationalId.onlyReviewer")}>
+                                {t("nationalId.who")}
+                            </Point>
+                            <Point icon="handshake" title={t("nationalId.meeting")}>
+                                {t("nationalId.buyers")}
+                            </Point>
+                        </View>
                     </Section>
+                    <Hint>{t("nationalId.notOwner")}</Hint>
                 </>
             ) : null}
         </Screen>
@@ -47,7 +52,13 @@ export default function SellerIdPage() {
 
 function Now({ id }: { id: SellerIdNow }) {
     if (id.is === "needed") return <Body>{t("nationalId.intro")}</Body>;
-    if (id.is === "sent") return <Notice icon="clock">{t("nationalId.sent")}</Notice>;
-    if (id.is === "seen") return <Notice icon="eye">{t("nationalId.seen", { date: formatDate(id.on) })}</Notice>;
-    return <Notice tone="warning">{t("nationalId.problem", { date: formatDate(id.on) })}</Notice>;
+    if (id.is === "problem") return <Notice title={t("nationalId.problemTitle")}>{t("nationalId.problem", { date: formatDate(id.on) })}</Notice>;
+    return (
+        <View className="items-center gap-4 rounded-panel bg-done px-5 py-7">
+            <BigSign size={84} icon={id.is === "seen" ? "check" : "clock"} />
+            <Title center size="2xl" lead={id.is === "seen" ? formatDate(id.on) : undefined}>
+                {t(id.is === "seen" ? "nationalId.seenTitle" : "nationalId.sent")}
+            </Title>
+        </View>
+    );
 }

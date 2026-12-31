@@ -1,15 +1,18 @@
 import { router } from "expo-router";
 
-import { CheckList } from "@/components/CheckList";
-import { LandResult, resultOf } from "@/components/LandResult";
-import { Button, Screen } from "@/components/ui";
+import { CheckRows, inOrder } from "@/components/CheckList";
+import { CheckProgress, resultOf, ResultNotice } from "@/components/LandResult";
+import { Photo } from "@/components/Photo";
+import { Button, Screen, Section } from "@/components/ui";
 import { t } from "@/i18n";
-import { describeLand, summarize } from "@/lib/landFile";
+import { summarize } from "@/lib/landFile";
+import { useApp } from "@/lib/session/AppProvider";
 
 const DONE = ["seller_identity", "authority_to_sell", "registry_search", "family_consent", "site_visit", "plot_size"];
 
-/** Sarah's kibanja from the handover: everything looks fine except the landlord's consent. */
+/** Sarah's kibanja from the handover: everything looks fine except the landlord's consent. Open to people without an account. */
 export default function Sample() {
+    const { user } = useApp();
     const summary = summarize(
         { tenure: "mailo", interest: "kibanja" },
         [
@@ -18,14 +21,20 @@ export default function Sample() {
         ],
         new Set(DONE.slice(1)),
     );
+    const words = resultOf(summary);
     return (
         <Screen
             back
+            photo={<Photo name="banana" height={214} />}
             title={t("sample.title")}
-            heading={<LandResult name={t("sample.title")} over={`${describeLand({ tenure: "mailo", interest: "kibanja" })}. ${t("sample.note")}`} {...resultOf(summary)} />}
-            footer={<Button label={t("land.start")} onPress={() => router.push("/file/new")} />}
+            lead={t("sample.note")}
+            footer={<Button label={t(user ? "sample.start" : "signIn.create")} onPress={() => (user ? router.push("/file/new") : router.push({ pathname: "/sign-in", params: { start: "new" } }))} />}
         >
-            <CheckList lines={summary.lines} />
+            <ResultNotice words={{ ...words, body: t("sample.found") }} />
+            <CheckProgress words={words} />
+            <Section title={t("result.all")}>
+                <CheckRows lines={inOrder(summary.lines)} />
+            </Section>
         </Screen>
     );
 }

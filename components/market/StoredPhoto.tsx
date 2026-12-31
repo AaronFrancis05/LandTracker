@@ -29,7 +29,7 @@ export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props
     return (
         <View className="items-center justify-center bg-soft" style={{ width, height }}>
             {/* Grey while the photo is on its way. The sign comes only when there is no internet or the photo does not open. */}
-            {missing ? <Icon name="image" color="control" /> : null}
+            {missing ? <Icon name="image" color="control" size={Math.min(28, height * 0.4)} /> : null}
             {url ? (
                 // The link changes every hour but the photo does not, so it is kept under its path.
                 <Image

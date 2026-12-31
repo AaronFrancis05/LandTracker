@@ -15,8 +15,8 @@ export function SendId({ disabled, act }: { disabled: boolean; act(work: () => P
         });
     return (
         <Group>
-            <Row adds icon="camera" label={t("sell.idSend")} disabled={disabled} onPress={send("camera")} />
-            <Row adds icon="image" label={t("sell.idChoose")} disabled={disabled} onPress={send("library")} />
+            <Row acts icon="camera" label={t("sell.idSend")} disabled={disabled} onPress={send("camera")} />
+            <Row acts icon="image" label={t("sell.idChoose")} disabled={disabled} onPress={send("library")} />
         </Group>
     );
 }

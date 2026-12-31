@@ -1,13 +1,17 @@
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
-import { Linking, ScrollView, useWindowDimensions, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { Linking, ScrollView, Text, View } from "react-native";
 
 import { DateField } from "@/components/DateField";
 import { openInMaps } from "@/components/LandForm";
+import { Initials } from "@/components/Avatar";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
+import { ListingPhoto } from "@/components/market/ListingPhoto";
+import { usePageWidth } from "@/components/market/ListingRow";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
-import { Loading } from "@/components/Skeleton";
-import { Body, Button, Card, ErrorState, Group, Notice, Row, Screen, Section, Small, StatusLabel, TextField } from "@/components/ui";
+import { Loading, LoadingPhoto } from "@/components/Skeleton";
+import { Body, Button, Card, ErrorState, Facts, Group, Heading, Notice, Pair, Row, Screen, Section, Small, StatusLabel, StatusLine, TextField, Title, type FieldRef } from "@/components/ui";
+import { PAGE_WIDTH } from "@/constants/theme";
 import { t, type TextKey } from "@/i18n";
 import { displayStatus } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
@@ -31,18 +35,29 @@ const MISSING: Partial<Record<string, TextKey>> = {
 };
 const missingText = (code: string) => {
     const [kind, checkId] = code.split(":");
-    if (checkId) return t(kind === "problem" ? "sell.needProblem" : "sell.needProof", { check: checkName(checkId) });
+    if (checkId) return t(kind === "problem" ? "review.needProblem" : "review.needProof", { check: checkName(checkId) });
     const key = MISSING[code];
     return key ? t(key) : code;
 };
+const PHOTO_HEIGHT = 206;
 const open = async (bucket: "seller-id" | "land-documents", path: string) => Linking.openURL(await signedUrl(bucket, path));
 
 export default function ReviewScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { data: review, failed, reload, retry } = useLoad(useCallback(() => reviewListing(id), [id]));
     const { busy, error, run } = useAction();
-    const width = Math.min(useWindowDimensions().width, 640) - 32;
-    if (!review) return <Screen back>{failed ? <ErrorState offline onRetry={retry} /> : <Loading shape="page" />}</Screen>;
+    const width = usePageWidth();
+    if (!review) {
+        return failed ? (
+            <Screen back title={t("review.title")}>
+                <ErrorState offline onRetry={retry} />
+            </Screen>
+        ) : (
+            <Screen back photo={<LoadingPhoto height={PHOTO_HEIGHT} />}>
+                <Loading shape="page" />
+            </Screen>
+        );
+    }
     const act = (work: () => Promise<unknown>) =>
         void run(async () => {
             await work();
@@ -50,37 +65,49 @@ export default function ReviewScreen() {
         });
     const parts = { review, busy, act };
     const { file } = review;
+    const { latitude, longitude } = file;
     return (
-        <Screen back title={review.area_name} error={error}>
-            <Body muted>{t(`listingStatus.${review.status}`)}</Body>
+        <Screen back ownTitle title={review.area_name} error={error} photo={<ListingPhoto of={{ photo: review.photos[0] ?? null, aerial: review.aerial }} width={PAGE_WIDTH} height={PHOTO_HEIGHT} />}>
+            <View className="gap-1.5">
+                <Title size="3xl" lead={placeText(file) || t("file.noLocation")}>
+                    {review.area_name}
+                </Title>
+                <StatusLine sign={review.status === "live" ? "done" : "attention"}>{t(`listingStatus.${review.status}`)}</StatusLine>
+            </View>
             {review.reports.filter((report) => report.status === "open").map((report) => (
                 <Report key={report.id} report={report} {...parts} />
             ))}
-            <Section title={t("review.land")}>
-                <Group>
-                    <Row label={describeLand(file)} detail={`${t("listing.size", { size: formatNumber(review.size_m2) })}. ${t(`purpose.${review.purpose}`)}.`} />
-                    <Row label={placeText(file) || t("file.noLocation")} detail={numbersText(file) || t("listing.noNumbers")} />
-                    {file.latitude !== null && file.longitude !== null ? (
-                        <Row icon="map-pin" label={t("file.locationOpen")} onPress={() => void openInMaps(file.latitude ?? 0, file.longitude ?? 0)} />
-                    ) : null}
-                    {review.people.map((person, index) => (
-                        <Row key={index} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
-                    ))}
-                </Group>
-                {review.description ? <Card><Body>{review.description}</Body></Card> : null}
-            </Section>
+            <Facts
+                items={[
+                    { label: t("review.sold"), value: describeLand(file) },
+                    { label: t("listing.sizeLabel"), value: t("listing.size", { size: formatNumber(review.size_m2) }) },
+                    { label: t("listing.use"), value: t(`purpose.${review.purpose}`) },
+                    { label: t("review.numbers"), value: numbersText(file) || t("listing.noNumbers") },
+                ]}
+            />
+            {latitude !== null && longitude !== null ? <Button kind="secondary" icon="map-pin" label={t("file.locationOpen")} onPress={() => void openInMaps(latitude, longitude)} /> : null}
+            {review.description ? <Body>{review.description}</Body> : null}
+            {review.people.length > 0 ? (
+                <Section title={t("review.people")}>
+                    <Group>
+                        {review.people.map((person, index) => (
+                            <Row key={index} leading={<Initials name={person.name} size={42} />} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
+                        ))}
+                    </Group>
+                </Section>
+            ) : null}
             <Section title={t("review.photos")}>
                 {review.aerial ? (
                     <>
-                        <View className="overflow-hidden rounded-panel">
+                        <View className="overflow-hidden rounded-photo">
                             <AerialPhoto dim={false} aerial={review.aerial} width={width} height={(width * review.aerial.height) / review.aerial.width} />
                         </View>
-                        <Notice tone="warning">{t("review.aerial")}</Notice>
+                        <Notice title={t("review.aerialTitle")}>{t("review.aerial")}</Notice>
                     </>
                 ) : null}
                 <ScrollView horizontal contentContainerClassName="gap-3">
                     {review.photos.map((path, index) => (
-                        <View key={path} className="overflow-hidden rounded-panel">
+                        <View key={path} className="overflow-hidden rounded-photo">
                             <StoredPhoto path={path} label={t("listing.photo", { number: index + 1 })} width={280} height={200} />
                         </View>
                     ))}
@@ -106,13 +133,13 @@ function Checks({ review, act }: PartProps) {
                 {review.checks.map((check) => {
                     const papers = review.documents.filter((document) => document.check_id === check.check_id);
                     return (
-                        <View key={check.check_id} className="gap-3 py-5">
-                            <View className="gap-3 px-4">
-                            <Body strong>{checkName(check.check_id)}</Body>
-                            <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
-                            {check.reason ? <Body>{check.reason}</Body> : null}
-                            {check.note ? <Body>{check.note}</Body> : null}
-                            {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
+                        <View key={check.check_id} className="py-2">
+                            <View className="gap-1.5 px-4 py-1.5">
+                                <Body strong>{checkName(check.check_id)}</Body>
+                                <StatusLabel status={displayStatus({ checkId: check.check_id, status: check.status, reason: check.reason }, papers.length > 0)} />
+                                {check.reason ? <Body>{check.reason}</Body> : null}
+                                {check.note ? <Body>{check.note}</Body> : null}
+                                {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
                             </View>
                             {papers.map((paper, index) => (
                                 <Row key={paper.id} icon="file-text" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
@@ -130,18 +157,20 @@ function SellerPapers({ review, busy, act }: PartProps) {
     return (
         <Section title={t("review.id")}>
             {review.organisation ? <Body>{`${review.organisation.name}, ${review.organisation.registration_no}`}</Body> : null}
-            {review.id_files.length === 0 ? <Notice tone="warning">{t("review.idNone")}</Notice> : null}
+            {review.id_files.length === 0 ? <Notice title={t("review.idNone")} /> : null}
             {review.id_files.map((path) => (
-                <Button key={path} kind="secondary" icon="arrow-square-out" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
+                <Button key={path} kind="secondary" icon="external-link" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
             ))}
             {types.map((type) => {
                 const last = review.seller_checks.filter((check) => check.check_type === type).at(-1);
                 return (
                     <Card key={type}>
                         <Body strong>{t(`review.${type}` as TextKey)}</Body>
-                        {last ? <Small>{t(last.result === "ok" ? "review.seen" : "review.seenProblem", { date: formatDate(last.seen_on) })}</Small> : null}
-                        <Button kind="secondary" label={t("review.ok")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, true))} />
-                        <Button kind="danger" label={t("review.notOk")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, false))} />
+                        {last ? <StatusLine sign={last.result === "ok" ? "done" : "stop"}>{t(last.result === "ok" ? "review.seen" : "review.seenProblem", { date: formatDate(last.seen_on) })}</StatusLine> : null}
+                        <Pair>
+                            <Button small kind="plain" label={t("review.notOk")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, false))} />
+                            <Button small kind="secondary" label={t("review.ok")} disabled={busy} onPress={() => act(() => recordSellerCheck(review.id, type, true))} />
+                        </Pair>
                     </Card>
                 );
             })}
@@ -161,8 +190,10 @@ function OwnSearch({ review, busy, act }: PartProps) {
             <Card>
                 <DateField label={t("review.searchDate")} value={date} onChange={setDate} />
                 <TextField label={t("review.note")} placeholder={t("example.checkNote")} optional value={note} onChangeText={setNote} maxLength={500} />
-                <Button kind="secondary" label={t("review.matches")} disabled={busy || !date} onPress={() => save(true)} />
-                <Button kind="danger" label={t("review.differs")} disabled={busy || !date} onPress={() => save(false)} />
+                <Pair>
+                    <Button small kind="plain" label={t("review.differs")} disabled={busy || !date} onPress={() => save(false)} />
+                    <Button small kind="secondary" label={t("review.matches")} disabled={busy || !date} onPress={() => save(true)} />
+                </Pair>
             </Card>
         </Section>
     );
@@ -171,22 +202,27 @@ function OwnSearch({ review, busy, act }: PartProps) {
 function Decision({ review, busy, act }: PartProps) {
     const [reason, setReason] = useState("");
     const [wrong, setWrong] = useState<string | null>(null);
+    const field = useRef<FieldRef>(null);
     const approve = async () => {
         if (await confirm(t("review.approveConfirm"), t("review.approve"))) act(() => decideListing(review.id, true, ""));
     };
     const reject = () => {
-        if (!reason.trim()) return setWrong(t("review.reasonNeeded"));
+        if (!reason.trim()) {
+            setWrong(t("review.reasonNeeded"));
+            field.current?.focus();
+            return;
+        }
         setWrong(null);
         act(() => decideListing(review.id, false, reason));
     };
     return (
         <Section title={t("review.decide")}>
             {review.missing.length > 0 ? (
-                <Notice tone="warning">{`${t("review.stillMissing")}: ${review.missing.map(missingText).join(". ")}.`}</Notice>
+                <Notice title={t("review.stillMissing")}>{`${review.missing.map(missingText).join(". ")}.`}</Notice>
             ) : (
                 <Button label={t("review.approve")} busy={busy} onPress={() => void approve()} />
             )}
-            <TextField label={t("review.reason")} placeholder={t("example.sendBack")} multiline value={reason} onChangeText={(text) => (setReason(text), setWrong(null))} error={wrong} maxLength={500} />
+            <TextField ref={field} label={t("review.reason")} placeholder={t("example.sendBack")} multiline value={reason} onChangeText={(text) => (setReason(text), setWrong(null))} error={wrong} maxLength={500} />
             <Button kind="secondary" label={t("review.reject")} disabled={busy} onPress={reject} />
         </Section>
     );
@@ -197,14 +233,22 @@ function Report({ report, busy, act }: PartProps & { report: ListingReport }) {
     const uphold = async () => {
         if (await confirm(t("review.upholdConfirm"), t("review.uphold"))) act(() => decideReport(report.id, true, message));
     };
+    const said = (title: string, text: string) => (
+        <View className="gap-1.5 rounded-photo bg-notice px-4 py-3.5">
+            <Text className="text-sm font-semibold text-muted-foreground">{title}</Text>
+            <Body>{text}</Body>
+        </View>
+    );
     return (
-        <Card>
-            <Body strong>{t(`reportLand.${report.reason}`)}</Body>
-            {report.detail ? <Body>{report.detail}</Body> : null}
-            {report.seller_reply ? <Body>{t("review.sellerReply", { reply: report.seller_reply })}</Body> : null}
+        <View className="gap-3.5">
+            <Heading>{t(`reportLand.${report.reason}`)}</Heading>
+            {said(t("review.reportOn", { date: formatDate(report.created_at) }), report.detail || t("review.noDetail"))}
+            {report.seller_reply ? said(t("review.sellerReply"), report.seller_reply) : null}
             <TextField label={t("review.reason")} placeholder={t("example.uphold")} optional value={message} onChangeText={setMessage} maxLength={500} />
-            <Button kind="secondary" label={t("review.uphold")} disabled={busy} onPress={() => void uphold()} />
-            <Button kind="quiet" label={t("review.dismiss")} disabled={busy} onPress={() => act(() => decideReport(report.id, false, ""))} />
-        </Card>
+            <Pair>
+                <Button small kind="plain" label={t("review.uphold")} disabled={busy} onPress={() => void uphold()} />
+                <Button small label={t("review.dismiss")} disabled={busy} onPress={() => act(() => decideReport(report.id, false, ""))} />
+            </Pair>
+        </View>
     );
 }

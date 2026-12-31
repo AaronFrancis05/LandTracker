@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useRef, useState } from "react";
+import { View } from "react-native";
 
-import { Button, EmptyState, Screen, Small, TextField, type FieldRef } from "@/components/ui";
+import { BigSign, Button, Hint, Screen, TextField, Title, type FieldRef } from "@/components/ui";
 import { t } from "@/i18n";
 import { changePassword } from "@/lib/session/signIn";
 import { PASSWORD_MIN } from "@/lib/session/signInRules";
@@ -20,8 +21,13 @@ export default function Password() {
 
     if (done) {
         return (
-            <Screen back title={t("password.title")} footer={<Button label={t("password.back")} onPress={() => router.back()} />}>
-                <EmptyState icon="check-circle" title={t("password.done")} body={t("password.doneBody")} />
+            <Screen middle footer={<Button label={t("password.back")} onPress={() => router.back()} />}>
+                <View className="items-center gap-7">
+                    <BigSign icon="check" />
+                    <Title center lead={t("password.doneBody")}>
+                        {t("password.done")}
+                    </Title>
+                </View>
             </Screen>
         );
     }
@@ -76,7 +82,7 @@ export default function Password() {
                 returnKeyType="go"
                 onSubmitEditing={save}
             />
-            <Small>{t("password.forgot")}</Small>
+            <Hint>{t("password.forgot")}</Hint>
         </Screen>
     );
 }

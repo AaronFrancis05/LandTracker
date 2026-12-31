@@ -2,28 +2,24 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, Text, useWindowDimensions, View } from "react-native";
 
-import { CheckGroups } from "@/components/CheckMark";
-import { Pill } from "@/components/market/Pill";
-import { AreaMap } from "@/components/map/AreaMap";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
-import { Price } from "@/components/market/Price";
+import { SaveButton } from "@/components/market/ListingRow";
+import { ListingPhoto } from "@/components/market/ListingPhoto";
+import { shownBySeller } from "@/components/market/shown";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
-import { Sheet } from "@/components/Sheet";
 import { Loading, LoadingPhoto } from "@/components/Skeleton";
-import { Body, Button, EmptyState, ErrorState, Group, Heading, Icon, Notice, Row, Screen, Section, Small } from "@/components/ui";
-import { checkById } from "@/content/checks";
-import { t, type TextKey } from "@/i18n";
-import type { DisplayStatus } from "@/lib/checks";
-import { formatDate, formatNumber } from "@/lib/format";
-import { checkName, describeLand, numbersText } from "@/lib/landFile";
-import { getListing, requestPlotNumbers, startEnquiry, type PlotNumbers } from "@/lib/market/api";
-import { toArea } from "@/lib/market/area";
+import { Body, Button, EmptyState, ErrorState, Hint, Icon, LargeText, Notice, Screen, Small, StatusLine, Title, type IconName } from "@/components/ui";
+import { PAGE_WIDTH, shadows } from "@/constants/theme";
+import { t } from "@/i18n";
+import { formatNumber, formatUgx } from "@/lib/format";
+import { getListing, startEnquiry } from "@/lib/market/api";
 import type { Aerial } from "@/lib/market/outline";
-import type { Listing, ListingCheck } from "@/lib/market/types";
+import type { Listing, Purpose } from "@/lib/market/types";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
 
-const PHOTO_HEIGHT = 380;
+const PHOTO_HEIGHT = 330;
+const uses: Record<Purpose, IconName> = { home: "house", farm: "trees", business: "building", industry: "building" };
 
 export default function ListingScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,159 +33,91 @@ export default function ListingScreen() {
     }
     if (!listing) {
         return (
-            <Screen back>
-                {failed ? <ErrorState offline onRetry={retry} /> : <EmptyState icon="map-trifold" title={t("listing.gone")} />}
+            <Screen back middle>
+                {failed ? <ErrorState offline onRetry={retry} /> : <EmptyState icon="map" title={t("listing.gone")} />}
             </Screen>
         );
     }
     return <Details listing={listing} />;
 }
 
+/** How many checks need care, and how many nobody has shown yet. */
+function openWords(listing: Listing): string {
+    const shown = shownBySeller(listing);
+    const warnings = shown.filter(({ status }) => status === "warning" || status === "problem").length;
+    const open = shown.filter(({ status }) => status === "todo").length;
+    const parts = [
+        warnings > 0 && t(warnings === 1 ? "result.warningOne" : "result.warnings", { count: warnings }),
+        open > 0 && t(open === 1 ? "listing.checkOpen" : "listing.checksOpen", { count: open }),
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(", ") : t("listing.ownChecks");
+}
+
 function Details({ listing }: { listing: Listing }) {
     const { busy, error, run } = useAction();
-    const [numbers, setNumbers] = useState<PlotNumbers | null>(null);
-    /** The check whose sign was pressed. */
-    const [asked, setAsked] = useState<string | null>(null);
-    // The reviewer's look at the ID is already in the facts above.
-    const checks = listing.checks.filter((check) => check.check_id !== "seller_identity" || !listing.identity_seen_on);
     const ask = () => void run(async () => router.push({ pathname: "/enquiry/[id]", params: { id: await startEnquiry(listing.id) } }));
-
-    const area = toArea(listing);
-    // Facts only. Never a badge or a score.
-    const facts: string[] = [];
-    if (listing.identity_seen_on) facts.push(t("listing.idSeen", { date: formatDate(listing.identity_seen_on) }));
-    if (listing.platform_search_on) facts.push(t("listing.ourSearch", { date: formatDate(listing.platform_search_on) }));
-    if (listing.reviewer_name && listing.reviewed_at) facts.push(t("listing.reviewedBy", { name: listing.reviewer_name, date: formatDate(listing.reviewed_at) }));
-    if (listing.organisation_name) facts.push(t("listing.company", { name: listing.organisation_name }));
-
-    const signs = checks.filter((check) => checkById.has(check.check_id)).map((check) => ({ id: check.check_id, status: shownStatus(check) }));
-    const one = signs.find((sign) => sign.id === asked);
-
+    const card = { ...listing, photo: listing.photos[0] ?? listing.photo };
     return (
         <Screen
             back
+            ownTitle
+            title={formatUgx(listing.price_ugx)}
             error={error}
-            footer={listing.is_mine ? undefined : <Button icon="chat-circle-text" label={t("listing.ask")} busy={busy} onPress={ask} />}
-            photo={listing.aerial || listing.photos.length > 0 ? <Photos aerial={listing.aerial} paths={listing.photos} /> : undefined}
-            title={listing.area_name}
-            heading={
-                <View className="gap-1">
-                    {listing.status === "under_offer" ? <Pill>{t("listingStatus.under_offer")}</Pill> : null}
-                    <Price large amount={listing.price_ugx} />
-                    <Text accessibilityRole="header" aria-level={1} className="text-base font-normal text-muted-foreground">
-                        {listing.area_name}
-                    </Text>
-                </View>
-            }
+            action={listing.is_mine ? undefined : <SaveButton listing={card} />}
+            footer={listing.is_mine ? undefined : <Button icon="message" label={t("listing.ask")} busy={busy} onPress={ask} />}
+            photo={<Photos aerial={listing.aerial} paths={listing.photos} />}
         >
-            {listing.is_mine ? <Notice>{t("listing.mine")}</Notice> : null}
-            <View className="border-b border-border">
-                <Spec label={t("listing.sizeLabel")} value={t("listing.size", { size: formatNumber(listing.size_m2) })} />
-                <Spec label={t("listing.kind")} value={describeLand(listing)} />
-                <Spec label={t("listing.use")} value={t(`purpose.${listing.purpose}`)} />
+            <View className="gap-1">
+                {listing.status === "under_offer" ? <StatusLine sign="attention">{t("listingStatus.under_offer")}</StatusLine> : null}
+                <Title size="3xl" lead={listing.area_name}>
+                    {formatUgx(listing.price_ugx)}
+                </Title>
             </View>
-            {listing.aerial ? (
-                <View className="flex-row items-center gap-3">
-                    <Icon name="pencil-simple" color="mutedForeground" size={20} />
-                    <View className="flex-1">
-                        <Small>{t("listing.aerialNote")}</Small>
-                    </View>
-                </View>
-            ) : null}
+            {listing.is_mine ? <Hint>{t("listing.mine")}</Hint> : null}
+            <View className="flex-row flex-wrap gap-2">
+                <FactCard icon="ruler" value={t("listing.size", { size: formatNumber(listing.size_m2) })} label={t("listing.sizeLabel")} />
+                <FactCard icon="file-text" value={listing.interest === "title" ? t("listing.titled") : t(`interest.${listing.interest}`)} label={listing.tenure === "customary" || listing.tenure === "unsure" ? t("listing.kind") : t(`tenure.${listing.tenure}`)} />
+                <FactCard icon={uses[listing.purpose]} value={t(`purpose.${listing.purpose}`)} label={t("listing.use")} />
+            </View>
+            <Notice title={t("result.shortNotReady")} onPress={() => router.push({ pathname: "/listing/[id]/shown", params: { id: listing.id } })}>
+                {openWords(listing)}
+            </Notice>
+            {listing.aerial ? <Small>{t("listing.drawn")}</Small> : null}
             {listing.description ? <Body>{listing.description}</Body> : null}
-
-            <View className="gap-3 pt-3">
-                <Heading>{t("listing.before")}</Heading>
-                <CheckGroups checks={signs} says={(status) => shownWords[status]} onOpen={setAsked} />
-                <Notice>{t("listing.yours")}</Notice>
-            </View>
-            {one ? (
-                <Sheet title={checkName(one.id)} onClose={() => setAsked(null)}>
-                    <View className="gap-1">
-                        <Body strong>{t(shownWords[one.status].name)}</Body>
-                        <Body>{t(shownWords[one.status].body)}</Body>
-                    </View>
-                </Sheet>
-            ) : null}
-
-            {facts.length > 0 ? (
-                <Section title={t("listing.facts")}>
-                    <Group>
-                        {facts.map((fact) => (
-                            <Row key={fact} label={fact} />
-                        ))}
-                    </Group>
-                    <Small>{t("app.notGuarantee")}</Small>
-                </Section>
-            ) : (
-                <Small>{t("app.notGuarantee")}</Small>
-            )}
-
-            {area.length > 0 ? (
-                <Section title={t("listing.rough")}>
-                    <AreaMap areas={area} label={t("listing.where")} height={240} />
-                    <Small>{t("listing.whereNote")}</Small>
-                </Section>
-            ) : null}
-
-            <Group>
-                {numbers ? (
-                    <Row icon="certificate" label={numbersText(numbers) || t("listing.noNumbers")} detail={numbers.county ?? undefined} />
-                ) : (
-                    <Row icon="certificate" label={t("listing.numbers")} detail={t("listing.numbersHelp")} disabled={busy} onPress={() => void run(async () => setNumbers(await requestPlotNumbers(listing.id)))} />
-                )}
-                {listing.is_mine ? null : (
-                    <Row danger icon="flag" label={t("listing.report")} onPress={() => router.push({ pathname: "/listing/[id]/report", params: { id: listing.id } })} />
-                )}
-            </Group>
-            {listing.commission_rate !== null ? <Small>{t("listing.commission", { rate: listing.commission_rate * 100 })}</Small> : null}
+            <Small>{t("app.notGuarantee")}</Small>
         </Screen>
     );
 }
 
-/** What the seller showed is never the buyer's own check, so the signs have other words here. */
-const shownWords: Record<DisplayStatus, { name: TextKey; body: TextKey }> = {
-    todo: { name: "listing.open", body: "listing.todoSays" },
-    ok: { name: "listing.done", body: "listing.okSays" },
-    no_proof: { name: "listing.told", body: "listing.toldSays" },
-    warning: { name: "listing.warning", body: "listing.warningSays" },
-    problem: { name: "status.problem", body: "mark.problem" },
-    not_applicable: { name: "listing.na", body: "listing.naSays" },
-};
-const shownStatus = ({ status, has_proof }: ListingCheck): DisplayStatus => (status === "ok" && !has_proof ? "no_proof" : status);
-
-/** One fact about the land on a line of its own. */
-const Spec = ({ label, value }: { label: string; value: string }) => (
-    <View className="flex-row flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border py-3">
-        <Text className="text-base font-normal text-muted-foreground">{label}</Text>
-        <Text className="shrink text-base font-normal text-foreground">{value}</Text>
+/** One of the three facts that people look for first. */
+const FactCard = ({ icon, value, label }: { icon: IconName; value: string; label: string }) => (
+    <View className="min-w-[96px] flex-1 items-center gap-1 rounded-photo border border-border bg-paper px-1.5 py-3.5" style={shadows.card}>
+        <Icon name={icon} color="primary" />
+        <LargeText size="md" most={1.4} className="pt-0.5 text-center font-semibold text-foreground">
+            {value}
+        </LargeText>
+        <Text className="text-center text-xs font-normal text-muted-foreground">{label}</Text>
     </View>
 );
 
 /** One photo at a time, from edge to edge. The one from above comes first. */
 function Photos({ aerial, paths }: { aerial: Aerial | null; paths: string[] }) {
-    const { width: screen } = useWindowDimensions();
-    const width = Math.min(screen, 640);
+    const width = Math.min(useWindowDimensions().width, PAGE_WIDTH);
     const [shown, setShown] = useState(1);
-    const height = aerial ? Math.min(width * 1.05, 520) : PHOTO_HEIGHT;
     const total = paths.length + (aerial ? 1 : 0);
+    if (total === 0) return <ListingPhoto of={{ photo: null, aerial: null }} width={width} height={PHOTO_HEIGHT} />;
     return (
         <View>
-            <ScrollView
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                onScroll={({ nativeEvent }) => setShown(Math.round(nativeEvent.contentOffset.x / width) + 1)}
-                scrollEventThrottle={32}
-            >
-                {aerial ? <AerialPhoto aerial={aerial} width={width} height={height} /> : null}
+            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={({ nativeEvent }) => setShown(Math.round(nativeEvent.contentOffset.x / width) + 1)} scrollEventThrottle={32}>
+                {aerial ? <AerialPhoto aerial={aerial} width={width} height={PHOTO_HEIGHT} /> : null}
                 {paths.map((path, index) => (
-                    <StoredPhoto key={path} path={path} label={t("listing.photo", { number: index + 1 })} width={width} height={height} />
+                    <StoredPhoto key={path} path={path} label={t("listing.photo", { number: index + 1 })} width={width} height={PHOTO_HEIGHT} />
                 ))}
             </ScrollView>
             {total > 1 ? (
-                <View className="absolute bottom-10 right-4 rounded-control bg-foreground px-3 py-1">
-                    <Text className="text-sm font-medium text-on-primary">{t("result.progress", { done: shown, total })}</Text>
+                <View className="absolute bottom-9 right-4 overflow-hidden rounded-[10px] px-3 py-1">
+                    <View className="absolute inset-0 bg-shade opacity-80" />
+                    <Text className="text-sm font-semibold text-on-dark">{t("result.progress", { done: shown, total })}</Text>
                 </View>
             ) : null}
         </View>

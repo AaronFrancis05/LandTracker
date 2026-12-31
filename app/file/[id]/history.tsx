@@ -1,8 +1,9 @@
 import { useCallback } from "react";
+import { Text, View } from "react-native";
 
 import { NoLandFile } from "@/components/NotFound";
 import { Loading } from "@/components/Skeleton";
-import { Body, EmptyState, ErrorState, Group, Row, Screen } from "@/components/ui";
+import { EmptyState, ErrorState, Icon, Screen, Small, type IconName } from "@/components/ui";
 import { t, type TextKey } from "@/i18n";
 import type { CheckStatus } from "@/lib/checks";
 import { formatDate } from "@/lib/format";
@@ -18,15 +19,19 @@ interface HistoryEvent {
     created_at: string;
     detail: { check_id?: string; status?: CheckStatus; to?: { status?: CheckStatus } | null };
 }
-const KNOWN = new Set([
-    "file_created", "file_changed", "check_saved", "check_removed", "check_conflict", "document_added", "document_changed",
-    "document_removed", "person_added", "person_changed", "person_removed", "report_shared", "report_cancelled",
-]);
 
-function describe({ action, detail }: HistoryEvent): string {
-    const key: TextKey = KNOWN.has(action) ? (`event.${action}` as TextKey) : "event.other";
+const icons: Record<string, IconName> = {
+    file_created: "file", file_changed: "pencil", check_saved: "check", check_removed: "undo", check_conflict: "arrow-left-right",
+    document_added: "check", document_changed: "camera", document_removed: "trash",
+    person_added: "user-plus", person_changed: "user", person_removed: "trash", report_shared: "share", report_cancelled: "ban",
+};
+
+function describe({ action, detail }: HistoryEvent): { text: string; icon: IconName; done: boolean } {
+    const known = action in icons;
     const status = detail.to?.status ?? detail.status;
-    return t(key, { check: detail.check_id ? checkName(detail.check_id) : "", status: status ? t(`status.${status}`) : "" });
+    const text = t(known ? (`event.${action}` as TextKey) : "event.other", { check: detail.check_id ? checkName(detail.check_id) : "", status: status ? t(`status.${status}`) : "" });
+    const care = action === "check_saved" && status !== "ok";
+    return { text, icon: care ? (status === "problem" ? "octagon-alert" : status === "warning" ? "triangle-alert" : "circle") : (icons[action] ?? "clock"), done: icons[action] === "check" && !care };
 }
 
 export default function History() {
@@ -41,11 +46,33 @@ export default function History() {
 
     if (!land) return <NoLandFile />;
     return (
-        <Screen back title={t("history.title")}>
-            <Body muted>{t("history.help")}</Body>
+        <Screen back title={t("history.title")} lead={t("history.help")}>
             {failed ? <ErrorState offline old={Boolean(events)} onRetry={retry} /> : !events ? <Loading shape="rows" /> : null}
-            {events?.length === 0 ? <EmptyState title={t("history.none")} /> : null}
-            {events?.length ? <Group>{events.map((event) => <Row key={event.id} label={describe(event)} detail={formatDate(event.created_at)} />)}</Group> : null}
+            {events?.length === 0 ? <EmptyState icon="clock" title={t("history.none")} /> : null}
+            {events?.length ? (
+                <View accessibilityRole="list">
+                    {events.map((event, index) => (
+                        <Step key={event.id} event={event} last={index === events.length - 1} />
+                    ))}
+                </View>
+            ) : null}
         </Screen>
+    );
+}
+
+/** One thing that happened, on the line that goes down the page. */
+function Step({ event, last }: { event: HistoryEvent; last: boolean }) {
+    const { text, icon, done } = describe(event);
+    return (
+        <View className="min-h-[92px] flex-row gap-4.5">
+            {last ? null : <View className="absolute bottom-0 left-[21px] top-11 w-0.5 bg-border" />}
+            <View className={done ? "h-11 w-11 items-center justify-center rounded-full bg-primary" : "h-11 w-11 items-center justify-center rounded-full bg-sage"}>
+                <Icon name={icon} color={done ? "onPrimary" : "primary"} size={22} />
+            </View>
+            <View className="flex-1 gap-0.5 pb-5">
+                <Text className="text-base font-semibold text-foreground">{text}</Text>
+                <Small>{formatDate(event.created_at)}</Small>
+            </View>
+        </View>
     );
 }

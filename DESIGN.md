@@ -1,54 +1,68 @@
 # Ttaka design
 
-Calm and native: it looks and behaves like a good app that came with the phone. A white page, black and grey words, one green, few words. Easy for anyone, readable outside in the sun on a low-cost phone. Aaron rejected every look that seems made by a machine: many colours at once, an icon in a circle or square, very large bold letters, a tile for every answer.
+This follows the design files that Aaron approved on 31 Dec 2026 (110 screens). A warm off-white page, deep green, the letters of Archivo, real photos of land in Uganda, few words. Easy for anyone, readable outside in the sun on a low-cost phone. Where the design files and `CLAUDE.md` do not agree, `CLAUDE.md` wins.
 
-- **The mark** (`components/Mark.tsx`, `constants/mark.ts`) is a magnifying glass held over a home and its land, with the height lines behind it. That is what the app does: it looks closely at land before anyone pays. It is the app icon, the opening, and "How it works". It shows looking, not a result. Never put a tick, a shield or a badge on it: that would say the land is good. Aaron does not want a location pin.
-- **Two things to remember.** The count (`CheckCount`): "6 of 15 checks done" in normal words with one thin green line under it (white on the green card). The line has one colour, whatever was found, and is full only when every check is done. Aaron does not want the checks as a broken line around a shape, and such a shape looks like a shield. The second is the opening, where the glass finds a home.
-- **Three colours.** Black and grey for words and icons. Green (`primary`) for what can be pressed, for what is chosen and for one card on a page. Red (`destructive`) only for a problem with the land, for an error and for deleting. No amber, no yellow, no second green. The colours of the mark (`markColors`) stay in the mark.
-- **The page is white.** What belongs together is one list or card on light grey (`surface`). White (`paper`) is for fields on a card and for what floats. Text to read lies straight on the page. Never a green page.
-- **Lists first.** `Group` with `Row`: one list, thin lines that start where the words start, an arrow when it opens something. An icon in a row is a plain grey line icon, and only where it helps to find the row. It never stands in a circle or a square. A row that adds something new (`adds`) is green. A row that does something here and opens no page (`acts`, such as Sign out) has no arrow. Files of land, guides, people, proof and settings are all such lists.
-- **The bar at the bottom** (`components/TabBar.tsx`) goes from side to side and shows every name. The open one is green with a filled icon. It changes at once. A page with `tab` leaves room for it. What floats over a photo or a map has the one shadow, `lift`.
-- **Settings** (`app/(tabs)/settings.tsx`): who is signed in comes first, as a round picture, a name and an email. Then the account, your data, and the way out on its own. It shows the copy from last time (`lib/account.ts`), so it is complete without internet. Nothing moves except the row under the finger. The National ID row is only for someone who has a listing: a buyer is never asked. It states facts, "Seen 3 Dec 2026", never "verified".
-- **Profile** (`app/profile/index.tsx`): the picture, the name and the email in the middle, then a list. Each line that can be changed opens a page with one field (`app/profile/edit.tsx`). There is no form on the profile itself. The picture (`components/Avatar.tsx`) is kept on the phone only. Without one it shows the first letters of the name.
-- **Long text:** an email address stays on one line and loses its middle (`Email`), so its start and its end can be read. A name in a list ends in "…", and its own page shows it in full. Text that people must read, such as a result or a warning, is never cut.
-- **Checks are a list, not a wall of icons.** `CheckGroups` (`components/CheckMark.tsx`) puts the checks under how they stand: the status in words, the number in grey, then the list with who checked and when. No signs and no colours. The status is said once, not on every line. What needs work comes first, and what is done starts closed. On a listing the words are about what the seller has shown, and pressing a check explains it in a `Sheet`.
-- **The result is said in words.** "Stop: problem found" is red, every other result is black, never green (white on the green card). No hand, badge or sign beside it. Under it is one short line that says what to do.
-- **Room to breathe.** 16 at the sides and inside a card, more space above a heading than under it. When a screen feels full, cut words or put them in a `Sheet` or a `Disclosure`. Do not shrink anything.
-- **Loading** (`components/Skeleton.tsx`): a page that reads from the internet first shows its own outline in soft grey (`Loading` with a `shape`), with lines as high as the words that will come, so nothing jumps. It comes after 200 ms, so a fast answer never flashes, and it has one slow pulse for the whole outline, which stands still when the phone asks for less movement. No wheel and no "Loading..." on a page. A small wheel is only for a button that is busy and for pulling a page down. After 10 seconds without an answer the page says that it needs internet (`lib/useLoad.ts`). What comes from the internet is simply there, without a movement of its own.
-- **Photos.** Two kinds, never mixed:
-  - *Ours* (`components/Photo.tsx`, files in `assets/photos`): pictures made with an image generator, given by Aaron. They set the scene on the first screen, guides and empty lists. They never stand for a real plot, and never appear on a listing or a land file.
-  - *Theirs*: photos the seller or buyer took. Only these are on a listing or a land file.
-  - *From above* (`components/market/AerialPhoto.tsx`): one extra photo from the seller, such as a drone photo, with the land outlined by the seller (`app/file/[id]/aerial.tsx`). The land stays bright and the ground around it goes darker. In a list the place is written over it and the price stands on the land on a white sign. The name goes under the photo when it does not fit above the sign (a long name, large text) or when the line would run through it. No map pin, no phone number and no words like "title ready". The line is white dashes without corner marks, so nobody takes it for a survey. `listing.aerialNote`, or `listing.drawn` in a list, always stands near it: the seller drew the line, it is not a survey. It never replaces the photos taken at the land.
-  - *The first screen:* the line follows the whole field in the photo, from the wall at the back to the edge of the road (`FIELD` in `app/welcome.tsx`). If the photo changes, mark it again.
-  - A photo at the top goes from edge to edge and the page slides over it (`photo` on `Screen`).
-- **Colours, text sizes, corners and spacing** come only from `constants/theme.ts`. `__tests__/theme.test.ts` checks contrast. Corners: 12 for buttons and fields, 16 for lists and cards, 24 for the page over a photo.
-- **A note** (`Notice`) is a grey card with normal words, and a plain icon when it warns. Only a problem with the land is pale red. Use a note only when someone must read it now.
-- **A `Pill` says a plain fact**, like "Under offer". Never "verified", "approved" or anything like it.
-- **Type** is the phone's own font (Roboto on Android, San Francisco on an iPhone), so it follows what people know and what they set. Three weights: normal for almost everything, `font-medium` for buttons and small names, `font-semibold` for titles, headings and prices. A page title is 26 (32 on the five main pages), a heading 20, words 17, details 15. `4xl` is only for the first page and the opening. Show what matters with weight and place before size.
-- **Facts** such as size and price stand on lines: the name in grey on the left, the value in black on the right. No icon in front of them.
-- **The way in** (`app/welcome.tsx`, `app/sign-in.tsx`): the opening, one page that says what Ttaka does, then the account. The account page has no pictures. Google or Apple comes first, then email and password, then one main button. The Google "G" and Apple's button keep their own look, as those companies ask.
-- **Icons** are Phosphor, one set, through `Icon`, as plain lines. Only the open tab is filled. To add one, put its name in `scripts/icon-paths.mts` and run `npm run icons`. An icon alone is only for what everyone knows (back, filter, send, share, information) and always has a label for screen readers.
-- **One main button** on each screen, green, at the bottom where a thumb reaches it.
-- **Choosing:** `Choices` is the phone's own way: one list with a ring before each line and a dot in the chosen one. No icons and no colour behind it. `Chips` for a few short words, `Segments` to change what the screen shows. Choices with fields to type in are a page of their own that comes up from the bottom (`app/filters.tsx`), never a `Sheet`: Android does not tell a sheet about the keyboard, which would cover its button.
-- **Maps** show an area, never a point. The tiles are made paler so our squares stand out, and the OpenStreetMap credit always shows. When the map cannot load, it says so and never stays an empty box.
-- **Nothing typed is lost.** Every form keeps what was typed on the phone (`lib/useDraft.ts`) until it is saved, and says so in a `KeptNote` when it opens again. Never for a password, a code or an ID.
-- **When something goes wrong** the words are black and short, and only the sign is red. *A field:* a red edge, the sign inside the field at the end, and one line under it. *Something that was pressed:* `error` on `Screen`, a grey note above the button at the bottom, so it is always in view (`ErrorNote` inside a list or a card). *A page that did not load:* `ErrorState`, in the middle, with a plain icon, a title, one line and a small button. If older words are still on the page, only a note says that they may be old.
-- **Every field has an example or a hint in it** (`placeholder`, the texts `example.*`), lighter than typed words. It goes away while typing, so the label stays above the field and what people must know stays under it.
-- **A form that is not complete** puts the cursor in the first field to change, so it comes into view, with one line under that field. The line goes away as soon as the field is changed. Dates and times are chosen in the phone's own calendar and clock (`components/DateField.tsx`), never typed, and only days that make sense can be chosen. An amount of money is written out with commas while it is typed.
-- **Back** goes one step: from a step to the one before, from a form to its list, from the map to the list. A tap on the open tab goes to the top of its page. A page with things from the internet can be pulled down to read them again. A `Sheet` closes when its top is pulled down, and always has a button too.
-- **Large text** that is already large uses `LargeText`, which grows only a little with the phone's text size.
-- **Messages** show the day once, above the first message of that day, and only the time on each message.
-- **Touch areas** are 48 px or more.
-- **Draft legal text** always shows its draft label before the text.
-- **Movement** (`components/motion.tsx`, times in `motion` in the theme) follows Emil Kowalski's rules: first ask if it should move at all. What people do all day (tabs, choosing, opening a list) answers at once. The rest starts fast and comes to rest softly (`EASE_OUT`), in 300 ms or less, and only to show what changed or to answer a finger.
-  - *Opening:* the glass goes over the land and finds a home on it, the name comes up, and the page opens out of the glass. When the phone asks for less movement, the home and the name are there at once and nothing moves. The phone's own splash screen shows the same empty glass in the same place, so there is no jump. The first background of the app's window is that same picture too (`plugins/with-material-theme.js`), so a slow phone never shows white. The story waits until the phone draws smoothly.
-  - *How it works* (`components/Workflow.tsx`): plays once when it comes into view, then stops. A step can be pressed to see it again.
-  - *Land file:* the line is there when the page opens. After a check is done it grows to its new length.
-  - *Steps:* the next question comes from the right, the one before from the left, and the line of the step fills.
-  - *Small things:* buttons and photos give way a little under the finger (0.97 in 120 ms), the tray of `Segments` slides, photos move slower than the page.
-  - Use `transform` and `opacity` only. Everything stands still when the phone asks for less movement (`useReducedMotion`), and what comes in uses `Enter`, never `entering` on its own. Nothing plays on its own for longer than its story.
-- **Words** are short and plain, and in `i18n/en.ts`.
+## What people should remember
 
-After a change to the mark, make the app icons again: `node --experimental-strip-types scripts/make-icons.mts`.
+- **Is it ready to pay for?** Every land file says it first, in one large line: "Do not pay yet", "Stop. Do not pay." or "All checks answered". Under it is what to do next. The result comes only from `lib/checks/`. The words and signs for it are in `components/LandResult.tsx`.
+- **An answer is not a proof.** An answer without a photo or a paper is "Told to us, no proof". "All checks answered" always says how many have proof.
+- **The logo** is a house over ploughed land (`components/Logo.tsx`, `constants/logo.ts`). The app icon is still the older magnifying glass, until Aaron says yes to a new one.
+
+## Colours, letters and room
+
+- Colours, text sizes, corners, shadows and spacing come only from `constants/theme.ts`. `__tests__/theme.test.ts` checks the contrast.
+- **Green** (`primary`) is for what can be pressed and for what is chosen. **Red** (`destructive`) is only for a problem with the land, an error, and deleting. A warning is dark grey on a soft sand box. No amber, no second green for buttons.
+- The page is `background`. Cards and lists are `paper` with a thin edge and a very soft shadow. Never a card inside a card.
+- **Archivo** in four weights, made narrower as in the design (`npm run fonts` makes the files from `assets/fonts/archivo.woff2`). Use the weight classes, never `fontFamily`. A page title is 28 to 36, a heading 19, words 18, details 16, and nothing is under 15.
+- 22 at the sides of a page. No page is wider than 480, also on a computer.
+
+## Parts
+
+All parts are in `components/ui`. Use them before making a new one.
+
+- **Screen:** `tab` for the five main pages, `photo` for a photo from edge to edge with the page lying over its lower edge, `large` for a page with one task, `step` for a few questions in a row, `middle` for one thing to say. The main button is in `footer`, where a thumb reaches it. One main button on a page.
+- **Group and Row** for lists. A status stands under the name with a small sign (`StatusLine`): a green tick, a grey "!", a red eight-sided stop, or an empty ring. The word is always there, so nobody needs the colour.
+- **Notice** for what must be read now, with a title: `attention`, `stop` or `done`. **Hint** for one quiet line with an icon. **Point** for a short reason with an icon.
+- **ChoiceCards** for a question with a few answers, `Choices` for a longer list, `Chips` for short words, `Segments` to change what the page shows.
+- **Icons** are Lucide, as plain lines, in `components/ui/icons.ts`. An icon never stands in a circle or a square of its own. When a path is added there, each new line in it must start with a capital `M`.
+- **Touch areas** are 44 px or more.
+
+## Photos
+
+- *Ours* (`components/Photo.tsx`): the photos of the design. They set the scene on the first pages, in guides and on cards that start something. They never stand for a real plot.
+- *Theirs*: photos that the buyer or seller took. Only these are on a land file or a listing. Without one there are soft height lines and a map icon.
+- *From above* (`components/market/AerialPhoto.tsx`): the seller's own photo with the land outlined in white dashes. "The seller drew this line. It is not a survey." always stands near it.
+
+## Marketplace
+
+- A card shows the photo, the price, the place, the size and what is being sold. It never has a badge that says something good about the land. "Newest first. Nobody can pay for a better place." is always at the end of the list.
+- The map shows prices. The circle around the chosen one is the general area, about 1 km wide, never the plot. The map says "General area only".
+- A listing always says "Do not pay yet", with how many of the seller's checks have a warning or are open. What the seller showed never counts as a check of the buyer.
+- Saved land (`lib/market/saved.ts`) and which messages were read (`lib/market/read.ts`) are kept on the phone only.
+- A message that asks for a deposit gets a stop notice right under it.
+
+## Movement
+
+`components/motion.tsx`, with the times in `motion` in the theme. First ask if it should move at all. What people do all day (tabs, choosing, opening a list) answers at once. The rest starts fast and comes to rest softly, in 300 ms or less.
+
+- *Opening:* the logo comes up 18 px over the photo, once. The phone's own splash screen shows the same logo on green.
+- *Steps:* the line of the step fills. *Progress:* the line grows only when the number has changed.
+- *A new message* comes up 12 px. What was there when the page opened does not move.
+- *The last check is answered:* paper falls once, the first time only. It means that the work is finished, not that the land is good.
+- *Price line:* the knob follows the finger and goes to the nearest price when it is let go.
+- Use `transform` and `opacity` only. Everything stands still when the phone asks for less movement, and what comes in uses `Enter`, never `entering` on its own.
+
+## Always
+
+- **Loading** (`components/Skeleton.tsx`): the outline of the page itself, after 200 ms, with one slow pulse. A wheel is only for a busy button and for pulling a page down.
+- **Something went wrong:** few dark words, and only the sign is red. A field says it under itself, a button above itself (`error` on `Screen`), and a page that did not load has a button to try again.
+- **Nothing typed is lost** (`lib/useDraft.ts`), except a password, a code or an ID.
+- **Every field** has a label above it and an example in it. Dates and times use the phone's own pickers. Commas are put into an amount while it is typed.
+- **A field is never in a `Sheet`**: on Android the keyboard would cover it.
+- **Back** goes one step: from a step to the one before, from the map to the list.
+- **Large text** that is already large uses `LargeText`, which grows only a little. Two buttons side by side (`Pair`) go under each other.
+- **An email** stays on one line and loses its middle (`Email`). A result or a warning is never cut.
+- **Draft legal text** always shows its draft line before the text.
+- **Words** are short and plain, and in `i18n/en.ts`. Never "safe", "verified" or "genuine" about land.
 
 Check a change at 360 px wide with a long land name, with no internet, and with large text.

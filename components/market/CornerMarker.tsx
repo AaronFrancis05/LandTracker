@@ -1,6 +1,7 @@
+import { clsx } from "clsx";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { View, type GestureResponderEvent } from "react-native";
+import { Text, View, type GestureResponderEvent } from "react-native";
 
 import { Outline } from "@/components/market/AerialPhoto";
 import { t } from "@/i18n";
@@ -41,7 +42,7 @@ export function CornerMarker({ uri, width, height, corners, onChange }: Props) {
     };
     return (
         <View
-            className="overflow-hidden rounded-panel bg-soft web:touch-none"
+            className="rounded-photo bg-soft web:touch-none"
             style={{ width, height }}
             accessible
             accessibilityLabel={t("aerial.marker", { count: corners.length })}
@@ -54,16 +55,22 @@ export function CornerMarker({ uri, width, height, corners, onChange }: Props) {
         >
             {/* Nothing in here takes the touch, so every touch is measured from the corner of the photo. */}
             <View pointerEvents="none" className="absolute" style={{ width, height }}>
-                <Image source={{ uri }} style={{ width, height }} contentFit="cover" />
+                <View className="overflow-hidden rounded-photo">
+                    <Image source={{ uri }} style={{ width, height }} contentFit="cover" />
+                </View>
                 <View className="absolute">
                     <Outline dim={false} points={corners} width={width} height={height} />
                 </View>
                 {corners.map((corner, index) => (
                     <View
                         key={index}
-                        className="absolute h-5 w-5 rounded-full border-2 border-foreground bg-paper"
-                        style={{ left: corner.x * width - 10, top: corner.y * height - 10, transform: [{ scale: held === index ? 1.4 : 1 }] }}
-                    />
+                        className={clsx("absolute h-8 w-8 items-center justify-center rounded-full border-[3px]", held === index ? "border-paper bg-primary" : "border-primary bg-paper")}
+                        style={{ left: corner.x * width - 16, top: corner.y * height - 16, transform: [{ scale: held === index ? 1.25 : 1 }] }}
+                    >
+                        <Text allowFontScaling={false} className={clsx("text-xs font-bold", held === index ? "text-on-primary" : "text-primary")}>
+                            {index + 1}
+                        </Text>
+                    </View>
                 ))}
             </View>
         </View>

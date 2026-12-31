@@ -534,7 +534,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 **How:**
 
-- If you are a citizen, choose Checked OK. Your answer is enough: do not add your ID or passport.
+- If you are a citizen, choose Yes. Your answer is enough: do not add your ID or passport.
 - If you have taken another citizenship, ask an advocate if you are still a citizen of Uganda.
 - If a company is buying, ask an advocate if it counts as a non-citizen. This depends on who controls it.
 - If you are buying for someone else, answer for the person who will own the land.
@@ -553,7 +553,7 @@ Used for every land. **Critical: a problem here means "Stop".** Based on law. (`
 
 ## The guides
 
-### What is the seller selling?
+### What is being sold?
 
 The five things people sell, and how to tell which one it is.
 
@@ -676,17 +676,35 @@ What to do before, during and after a visit.
 
 Square brackets are facts the company must supply.
 
+**Who runs Ttaka**
+
 - Ttaka is run by [legal name], [address]. Contact us about your data at [email or phone].
+
+**What we store**
+
 - We store what you add: your account details, details of the land, its location, photos, documents, and the people you record.
 - You must give your name and contact details to have an account. Everything else is your choice, but a check may stay incomplete without it.
+- Add only what you need about other people, and tell them you have done so. Do not add details of children.
+
+**How we use it**
+
 - We use your information only to run Ttaka for you. We never sell it.
+
+**Who can see it**
+
 - If you are buying, your files are private. Someone else can see a report only if you share it, and you can cancel it.
 - If you list land for sale, buyers will see parts of what you add. The seller agreement explains which parts.
 - Companies that host our service handle your information for us: [names].
+
+**How long we keep it**
+
 - We keep your files until you delete them or close your account. We keep sellers' ID records for longer when the law says we must.
+
+**Your rights**
+
 - You can see, correct, download or delete your information in Settings. You can also complain to the Personal Data Protection Office.
-- Add only what you need about other people, and tell them you have done so. Do not add details of children.
-- You must be 18 or older to use Ttaka.
+
+You must be 18 or older to use Ttaka.
 
 Two boxes, both empty at first:
 
@@ -737,6 +755,32 @@ A draft. Square brackets are business decisions that nobody has made yet.
 - Law. The law of Uganda applies. Disputes go first to [mediation], then to the courts of Uganda.
 
 **Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31); [Contracts Act, Cap 284](https://ulii.org/en/akn/ug/act/2010/7/eng@2023-12-31); [Advocates Act, Cap 295](https://ulii.org/akn/ug/act/1970/22/eng@2023-12-31)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
+## When somebody asks for money
+
+Advice written for the app, not law.
+
+**Never pay to:**
+
+- A brother, sister or friend of the seller
+- A broker or a worker of a company
+- A mobile money number
+- A name that is not on the title
+
+**If you already paid:**
+
+- Call your bank or mobile money company now. Ask them to stop it.
+- Keep every message and receipt.
+- Report it to the police.
+- Ask an advocate what to do next.
+
+**Sources:** **None. Please give one, or say that this is practice and not law.**
 
 **Correct as written?** yes / no
 

@@ -14,6 +14,6 @@ it("every page says whether it needs an account", () => {
     expect([...accountPages, ...signedOutPages, ...openPages].sort()).toEqual([...new Set(pages)].sort());
 });
 
-it("only a shared report, the store pages and the way in are open without an account", () => {
-    expect([...signedOutPages, ...openPages].sort()).toEqual(["+not-found", "delete-account", "privacy", "r", "sign-in", "welcome"]);
+it("only the sample, a shared report, the store pages and the way in are open without an account", () => {
+    expect([...signedOutPages, ...openPages].sort()).toEqual(["+not-found", "delete-account", "privacy", "r", "sample", "sign-in", "welcome"]);
 });

@@ -7,11 +7,13 @@ export const accountPages = [
     "work/index", "work/join", "work/[id]", "work/grant/[id]", "review/pro/[id]",
     "abroad/index", "abroad/rules", "abroad/sign", "abroad/[id]/index", "abroad/[id]/team", "abroad/[id]/person", "abroad/[id]/ask", "abroad/[id]/visit",
     "abroad/[id]/two", "abroad/[id]/live", "abroad/[id]/money", "abroad/[id]/after", "abroad/[id]/title",
+    // These three open from a link that somebody sent.
+    "visit", "agree", "r",
     "profile/index", "profile/edit", "profile/password", "profile/id",
 ] as const;
 
 /** Only for a person without an account. */
 export const signedOutPages = ["welcome", "sign-in"] as const;
 
-/** For everyone: a made-up land file, the pages that open from a link somebody sent, and the two pages that the app stores ask for. */
-export const openPages = ["sample", "r", "agree", "visit", "land", "privacy", "delete-account", "+not-found"] as const;
+/** For everyone: a made-up land file, and the two pages that the app stores ask for. */
+export const openPages = ["sample", "privacy", "delete-account", "+not-found"] as const;

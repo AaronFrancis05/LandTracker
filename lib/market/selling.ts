@@ -1,6 +1,8 @@
 import { unwrap } from "@/lib/remote";
 import { supabase } from "@/lib/supabase";
 
+import type { Taken } from "@/lib/report/link";
+
 import { call, type SearchFilters } from "./api";
 import type { LivesThere, Measured, MustAgree, MustAgreeRelation } from "./types";
 
@@ -13,7 +15,7 @@ export const addMustAgree = (id: string, name: string, relation: MustAgreeRelati
 export const askMustAgree = (personId: string) => call<string>("ask_must_agree", { p_id: personId });
 export const removeMustAgree = (personId: string) => call("remove_must_agree", { p_id: personId });
 
-// ---------------------------------------------------------------- the person with the link
+// ---------------------------------------------------------------- the person who must agree
 export interface AgreeQuestion {
     name: string;
     relation: MustAgreeRelation;
@@ -22,8 +24,9 @@ export interface AgreeQuestion {
     size_m2: number;
     seller_name: string | null;
 }
-export const openAgree = (token: string) => call<AgreeQuestion | null>("open_agree", { p_token: token });
-export const answerAgree = (token: string, answer: "yes" | "no") => call("answer_agree", { p_token: token, p_answer: answer });
+export const takeAgree = (token: string) => call<Taken>("take_agree", { p_token: token });
+export const openAgree = (id: string) => call<AgreeQuestion | null>("open_agree", { p_id: id });
+export const answerAgree = (id: string, answer: "yes" | "no") => call("answer_agree", { p_id: id, p_answer: answer });
 
 // ---------------------------------------------------------------- how many people looked
 export interface ListingNumbers {

@@ -94,7 +94,7 @@ delete from public.listing_aerials;
 select pg_temp.check_that((select outline[1] = 0.2 from public.listing_aerials), 'nor can its outline be moved or removed');
 
 -- ---------------------------------------------------------------- strangers see nothing before approval
-select pg_temp.act_as(null);
+select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.check_that(public.search_listings() = '[]' and public.get_listing(pg_temp.the('listing')) is null, 'a listing in review is not public');
 select pg_temp.check_that(pg_temp.blocked('select 1 from storage.objects'), 'nor are its photos');
 
@@ -135,6 +135,8 @@ select pg_temp.check_that(pg_temp.status() = 'live', 'approved');
 
 -- ---------------------------------------------------------------- the public
 select pg_temp.act_as(null);
+select pg_temp.check_that(pg_temp.blocked('select public.search_listings()') and pg_temp.blocked($q$select public.get_listing(pg_temp.the('listing'))$q$) and pg_temp.blocked('select 1 from storage.objects'), 'without an account no land is shown');
+select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.check_that(jsonb_array_length(public.search_listings('muko', null, 60000000, 400, null, 'mailo', 'home')) = 1, 'found by search');
 select pg_temp.check_that(public.search_listings('Gulu') = '[]' and public.search_listings(p_max_price => 100) = '[]' and public.search_listings('%') = '[]', 'search filters work');
 -- Random ids are left out: their digits can look like a phone number or a place.
@@ -145,6 +147,7 @@ select pg_temp.check_that(public.get_listing(pg_temp.the('listing')) ->> 'review
     and exists (select 1 from jsonb_array_elements(public.get_listing(pg_temp.the('listing')) -> 'checks') c where c ->> 'check_id' = 'boundary_survey' or c ->> 'status' = 'todo'), 'who checked, and what is unchecked');
 select pg_temp.check_that((select count(*) = 2 from storage.objects), 'only the public photos can be seen');
 select pg_temp.check_that(public.search_listings() -> 0 -> 'aerial' -> 'outline' = '[0.2000, 0.1000, 0.9000, 0.1000, 0.5000, 0.9000]' and public.get_listing(pg_temp.the('listing')) -> 'aerial' ->> 'width' = '1600', 'the photo from above and its outline are public');
+select pg_temp.act_as(null);
 select pg_temp.check_that(pg_temp.blocked($q$select public.request_plot_numbers(pg_temp.the('listing'))$q$) and pg_temp.blocked($q$select public.start_enquiry(pg_temp.the('listing'))$q$), 'sign in to ask');
 do $$ declare t text; begin
     foreach t in array array['organisations', 'seller_checks', 'listings', 'listing_photos', 'listing_aerials', 'platform_searches', 'plot_requests', 'enquiries',
@@ -260,11 +263,11 @@ select pg_temp.publish();
 select pg_temp.check_that(pg_temp.blocked($q$select public.change_listing(pg_temp.the('listing'), 'renew')$q$), 'too early to renew');
 reset role;
 update public.listings set expires_at = now() - interval '1 day' where id = pg_temp.the('listing');
-select pg_temp.act_as(null);
+select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.check_that(public.search_listings() = '[]' and public.get_listing(pg_temp.the('listing')) is null, 'an expired listing is gone');
 select pg_temp.act_as(pg_temp.id('a1'));
 select public.change_listing(pg_temp.the('listing'), 'renew');
-select pg_temp.act_as(null);
+select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.check_that(jsonb_array_length(public.search_listings()) = 1, 'confirmed again');
 
 -- ---------------------------------------------------------------- the sale and commission

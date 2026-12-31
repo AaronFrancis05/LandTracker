@@ -357,7 +357,7 @@ Bottom tabs to begin with: **My land, Learn, Settings**. In Phase 5: **Find land
 
 **Decision, 31 Dec 2026 (Aaron):** the marketplace is switched on in the live database before the Phase 4 pilot, so all five tabs show. Commission and the Growth Map stay off. Every other marketplace rule still holds: no land file, no listing, and a person approves each one.
 
-**Decision, 31 Dec 2026 (Aaron):** the app follows the approved design files (110 screens, from "Ttaka handoff.zip"). The rules are in `DESIGN.md`. Screens 1 to 73 and 108 are built. Later the same day he asked for the rest: screens 74 to 107, 109 and 110 (surveyors, land companies, other professionals, buyers abroad), selling in separate steps, how many people looked at a listing, a public link for a listing, and alerts for new land. They are built, their four migrations (`20261231090000` to `20261231102000`) are live, and `helpers_enabled` is on. Aaron chose to switch it on before the first surveyor, company or advocate has joined, so that they can join. The text about buying and signing from abroad shows with its label that an advocate has not reviewed it.
+**Decision, 31 Dec 2026 (Aaron):** the app follows the approved design files (110 screens, from "Ttaka handoff.zip"). The rules are in `DESIGN.md`. Screens 1 to 73 and 108 are built. Later the same day he asked for the rest: screens 74 to 107, 109 and 110 (surveyors, land companies, other professionals, buyers abroad), selling in separate steps, how many people looked at a listing, a link for a listing, and alerts for new land. They are built, their four migrations (`20261231090000` to `20261231102000`) are live, and `helpers_enabled` is on. Aaron chose to switch it on before the first surveyor, company or advocate has joined, so that they can join. The text about buying and signing from abroad shows with its label that an advocate has not reviewed it.
 
 **Decision, 31 Dec 2026 (Aaron):** live video, phone notifications and text messages are built too. The migration `20261231110000` and the functions `call-relay`, `send-notifications` and `send-text` are live. The first two do nothing useful until their keys are there, and text messages stay off. The video call is Ttaka's own: no other app opens.
 
@@ -369,9 +369,28 @@ Bottom tabs to begin with: **My land, Learn, Settings**. In Phase 5: **Find land
 
 **The next Android build must start with `npx expo prebuild --clean`.** The `android` folder from before still removes the microphone permission, and then nobody can hear the other side in a call.
 
-**Web version:** `vercel.json` has the settings (project `ttaka`, chosen by Aaron). Online since 31 Dec 2026 at https://ttaka.vercel.app. That address is in `EXPO_PUBLIC_WEB_URL` (in `.env` and on Vercel). It also goes into the Supabase secret `WEB_URL` when text messages start. The project is linked to GitHub: a push to another branch makes a private preview, and a push to `main` replaces the public site. Links for helpers and for people who must agree need it. Search engines are asked not to list the pages.
+**Decision, 31 Dec 2026 (Aaron):** everything that people do happens in the Ttaka app, with a Ttaka account. That includes a helper who visits land, the video call, somebody who must agree to a sale, a shared report and a listing that somebody sends. The web address only describes the app. The migration `20261231120000` puts this in the database:
 
-The web version holds only the pages of the app. Land files stay on the phone and in the private storage of the LandTracker database.
+- A link belongs to the first account that opens it, and works for nobody else. After that the visit or the question is on the first page of the app ("Asked of you"), and the next visits of the same helper need no link.
+- The buyer sees which account took the link. They can give the visit to somebody else; what the first person did not send yet is cleared.
+- The seller, their family, and anybody who also wants to buy cannot take a visit for a buyer. Two people who must agree cannot use one account.
+- Without an account the database shows no report, listing, visit or question.
+
+| Link | In the app |
+|---|---|
+| `/visit#…`, `/agree#…`, `/r#…`, `/land#…` | `app/+native-intent.ts` reads it. It waits on the phone until the person has signed in and agreed to the consent text (`lib/session/waitingLink.ts`), then its page opens. |
+
+**Web page:** `npm run site` (`scripts/make-site.mts`) writes plain pages into `dist/site`: what the app does, the privacy text, how to delete an account, and one page behind the links above with the button "Open Ttaka". It needs no packages and has no sign-in, database or camera. Words are in `i18n/site.ts`; checks, privacy text, colours and logo come from the app. The app screens in `site/screens` are real screens with made-up examples: take them again when those screens change. `vercel.json` has the settings (project `ttaka`, https://ttaka.vercel.app, linked to GitHub: a push to another branch makes a private preview, a push to `main` replaces the public site). The address is in `EXPO_PUBLIC_WEB_URL` in `.env`, and goes into the Supabase secret `WEB_URL` when text messages start.
+
+**Not live yet (31 Dec 2026).** Go in this order: the migration `20261231120000`, then the function `send-notifications` (it has new words for "wants to see the land by video now"), then the web page, then a new app build that starts with `npx expo prebuild --clean`. Apps built before this cannot open a visit or a question from a link after the migration.
+
+Test on a real phone before release: the helper's camera and sound in a call. The call was tested between two browser windows. The small Android emulator on this laptop stops responding when the camera opens, so the camera page inside the Android app is not proven.
+
+Before a store release:
+
+- Change "Ttaka is not in the app stores yet" in `i18n/site.ts` and add the store buttons.
+- The page to delete an account needs an email or phone number for people who no longer have the app. The privacy text has the same gap.
+- Links can open the app directly, without the page between, when there is a real release key: add `assetlinks.json` and `intentFilters` with `autoVerify`. Do not do it with the present test key, which is public.
 
 Style: calm and official rather than playful. Short sentences, large touch areas (48 px or more), and status always shown by **word and icon**, never by colour alone. Test on a low-cost Android phone in sunlight.
 

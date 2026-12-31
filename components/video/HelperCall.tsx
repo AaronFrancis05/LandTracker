@@ -3,7 +3,7 @@ import { Text } from "react-native";
 
 import { Button, EmptyState, Screen } from "@/components/ui";
 import { t } from "@/i18n";
-import { addTaskFrame, type TaskKey } from "@/lib/helpers/api";
+import { addTaskFrame } from "@/lib/helpers/api";
 import { whereTaken } from "@/lib/proof";
 import type { Said } from "@/lib/video/types";
 
@@ -12,7 +12,7 @@ import { CallButton, CallButtons, CallPage } from "./parts";
 import { useCall } from "./useCall";
 
 interface HelperCallProps {
-    taskKey: TaskKey;
+    taskId: string;
     folder: string;
     /** Who asked for the visit. */
     owner: string;
@@ -20,12 +20,10 @@ interface HelperCallProps {
 }
 
 /** Whoever is at the land shows it with the camera of their phone. */
-export function HelperCall({ taskKey, folder, owner, onEnd }: HelperCallProps) {
+export function HelperCall({ taskId, folder, owner, onEnd }: HelperCallProps) {
     const [muted, setMuted] = useState(false);
     const [note, setNote] = useState<string | null>(null);
     const frame = useRef<CallHandle>(null);
-    const token = "token" in taskKey ? taskKey.token : null;
-    const taskId = "taskId" in taskKey ? taskKey.taskId : null;
     const say = (words: Said) => frame.current?.send({ do: "say", words });
     const onSaid = useCallback(
         (words: Said) => {
@@ -42,7 +40,7 @@ export function HelperCall({ taskKey, folder, owner, onEnd }: HelperCallProps) {
         (data: string | null) => {
             const keep = async () => {
                 if (!data) throw new Error("no picture");
-                await addTaskFrame(token ? { token } : { taskId: taskId ?? "" }, folder, data, await whereTaken());
+                await addTaskFrame(taskId, folder, data, await whereTaken());
             };
             void keep().then(
                 () => {
@@ -52,9 +50,9 @@ export function HelperCall({ taskKey, folder, owner, onEnd }: HelperCallProps) {
                 () => say({ photo: "failed" }),
             );
         },
-        [token, taskId, folder, owner],
+        [taskId, folder, owner],
     );
-    const call = useCall(frame, token, taskId, { onSaid, onPhoto });
+    const call = useCall(frame, taskId, { onSaid, onPhoto });
     const live = call.state === "live";
     if (call.over || call.blocked.camera) {
         return (

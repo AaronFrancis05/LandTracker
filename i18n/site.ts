@@ -1,0 +1,70 @@
+/** The words of the web page that describes Ttaka. The app does not use them. The checks, the privacy text and the names of land types come from the app itself. */
+export const site = {
+    "title": "Ttaka: check land before you pay",
+    "description": "A phone app for people in Uganda who are buying or selling land. It shows what was checked, by whom and when, and what is still open.",
+    "skip": "Skip to the page",
+    "nav.checks": "What it checks", "nav.abroad": "From abroad", "nav.sell": "Selling",
+
+    "hero.title": "Check land before you pay",
+    "hero.lead": "Ttaka is a phone app for people buying or selling land in Uganda. It keeps one file for each piece of land: what was checked, by whom and when, and what is still open.",
+    "hero.button": "See what it checks",
+    "hero.stores": "Ttaka is not in the app stores yet.",
+    "screen.file": "A land file in the app. It says: Do not pay yet. 4 checks left and 1 warning.",
+
+    "checks.title": "What it asks you to check",
+    "checks.lead": "The questions change with what is being sold. Choose one.",
+    "checks.count": "{count} checks, in the order to do them.",
+    "checks.draft": "An advocate has not reviewed these texts yet.",
+    "checks.from": "Where this comes from",
+
+    "proof.title": "An answer is not a proof",
+    "proof.lead": "Each check shows how to do it and who to see. Add a photo or a paper, and the file shows the proof with its date. Without one, it says “Told to us, no proof”.",
+    "proof.more": "One serious problem is enough for the file to say “Stop. Do not pay.”",
+    "proof.report": "Ttaka makes the report. You choose who gets it and for how many days, and you can cancel it.",
+    "screen.check": "The page of one check in the app, with the steps to get an official search letter.",
+    "screen.report": "A report in the app, with what is checked and what is still open.",
+
+    "abroad.title": "Far away? Send somebody you trust",
+    "abroad.lead": "Ask a relative, a friend or a land company to visit the land for you. They have their own Ttaka account, and the app tells them what to look for.",
+    "abroad.video": "See the land by video, inside Ttaka",
+    "abroad.videoBody": "Ask for the corners, the road or a neighbour, and take photos while you talk.",
+    "abroad.found": "Read what they found",
+    "abroad.foundBody": "Each photo shows how far from the plot it was taken. Ask a second person to go, and compare the two visits.",
+    "abroad.control": "You decide what a helper may do and until when. You can stop it at any time.",
+    "screen.visit": "What a helper found at the land. Some photos were taken 150 metres or more from the plot.",
+    "screen.call": "A video call in the app. A helper shows the land.",
+
+    "sell.title": "Selling starts with a land file too",
+    "sell.lead": "Sellers go through the checks first. Then a person looks at the listing before any buyer can see it.",
+    "sell.place": "Buyers see the general area, not the exact place.",
+    "sell.agree": "People who must agree to the sale answer for themselves, from their own account.",
+    "sell.proof": "What a seller shows never counts as a check of the buyer.",
+    "sell.rank": "Newest first. Nobody can pay for a better place.",
+    "screen.listing": "Land for sale in the app, with the price, the area and the size.",
+
+    "not.title": "What Ttaka does not do",
+    "not.owner": "It does not tell you who owns the land.", "not.ownerBody": "It is not the land registry and not part of the government. It shows you how to ask the registry.",
+    "not.money": "It never takes or holds the money for land.", "not.moneyBody": "Ask an advocate before you pay anyone.",
+    "not.search": "It has no search for people or owners.", "not.searchBody": "A land file is private until its owner shares it.",
+    "not.promise": "It is not a guarantee.", "not.promiseBody": "It shows what was checked. The decision stays yours, with your advocate.",
+
+    "foot.examples": "The screens show made-up examples, not real land or people. The photos were made for Ttaka.",
+    "foot.home": "About the app", "foot.privacy": "Your information", "foot.delete": "Delete your account",
+
+    "delete.start": "Open the Ttaka app on your phone.",
+    "delete.before": "You can download a copy of your information first. It is in Settings too.",
+
+    "open.title": "Open this in the Ttaka app",
+    "open.visit": "Somebody asked you to visit land for them",
+    "open.agree": "Somebody asks if you agree to a sale of land",
+    "open.r": "Somebody shared a land report with you",
+    "open.land": "Somebody sent you land to look at",
+    "open.lead": "It opens in the Ttaka app, with your own account. If you have no account yet, the app keeps this link while you make one.",
+    "open.button": "Open Ttaka",
+    "open.none": "Nothing happens?",
+    "open.noneBody": "Then Ttaka is not on this phone. It is not in the app stores yet, so ask the person who sent you the link.",
+    "open.phone": "Open the link on your phone. Ttaka does not work on a computer.",
+    "open.broken": "This link is not complete. Ask the person who sent it to send it again.",
+
+    "lost.title": "There is no page here", "lost.body": "The address may be old or not complete.",
+} as const;

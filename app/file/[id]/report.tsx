@@ -1,7 +1,7 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useState } from "react";
-import { Platform, Share, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 
 import { NoLandFile } from "@/components/NotFound";
 import { ReportBody } from "@/components/ReportBody";
@@ -13,6 +13,7 @@ import { unwrap } from "@/lib/remote";
 import { buildReport, type ReportSnapshot } from "@/lib/report/build";
 import { reportHtml } from "@/lib/report/html";
 import { reportLink } from "@/lib/report/link";
+import { shareWords } from "@/lib/share";
 import { useApp } from "@/lib/session/AppProvider";
 import { supabase } from "@/lib/supabase";
 import { useAction } from "@/lib/useAction";
@@ -123,9 +124,7 @@ function Made({ made, onClose }: { made: MadeReport; onClose(): void }) {
     const shareLink = () =>
         run(async () => {
             if (!link) return;
-            const message = t("report.message", { title: view.title, link });
-            if (Platform.OS === "web" && !navigator.share) await navigator.clipboard.writeText(link);
-            else await Share.share({ message });
+            await shareWords(t("report.message", { title: view.title, link }));
         });
     const sharePdf = () =>
         run(async () => {

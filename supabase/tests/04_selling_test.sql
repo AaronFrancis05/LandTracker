@@ -53,19 +53,32 @@ insert into kept select 'john', public.add_must_agree(pg_temp.listing(), 'John 0
 select pg_temp.check_that(public.listing_people(pg_temp.listing())::text not like '%0772%', 'no phone number is kept');
 select pg_temp.check_that(pg_temp.blocked('select 1 from public.must_agree') and pg_temp.blocked('update public.must_agree set answer = ''yes'''), 'the seller cannot answer for somebody');
 insert into kept select 'link', public.ask_must_agree(pg_temp.the('mary')::uuid);
+insert into kept select 'link of john', public.ask_must_agree(pg_temp.the('john')::uuid);
+select pg_temp.check_that(public.take_agree(pg_temp.the('link')) = '{"refused": "own"}', 'the seller cannot take it');
 select pg_temp.act_as(null);
-select pg_temp.check_that(public.open_agree('wrong') is null, 'a wrong link gives nothing');
-select pg_temp.check_that(public.open_agree(pg_temp.the('link')) ->> 'name' = 'Mary Nakato' and public.open_agree(pg_temp.the('link'))::text !~ '50000000', 'she sees what it is about, not the price');
-select pg_temp.check_that(pg_temp.blocked($q$select public.answer_agree(pg_temp.the('link'), 'maybe')$q$) and pg_temp.blocked($q$select public.answer_agree('wrong', 'yes')$q$), 'only yes or no, only with the link');
-select public.answer_agree(pg_temp.the('link'), 'no');
+select pg_temp.check_that(pg_temp.blocked($q$select public.take_agree(pg_temp.the('link'))$q$) and pg_temp.blocked($q$select public.open_agree(pg_temp.the('mary')::uuid)$q$), 'not without an account');
+select pg_temp.act_as(pg_temp.id('4c'));
+select pg_temp.check_that(public.take_agree('wrong') is null and public.open_agree(pg_temp.the('mary')::uuid) is null, 'a wrong link gives nothing, and the number alone neither');
+select pg_temp.check_that(public.take_agree(pg_temp.the('link')) ->> 'id' = pg_temp.the('mary') and public.take_agree(pg_temp.the('link')) ->> 'id' = pg_temp.the('mary'), 'she takes it, and can open it again');
+select pg_temp.check_that(public.take_agree(pg_temp.the('link of john')) = '{"refused": "twice"}', 'and answers for one person only');
+select pg_temp.check_that(public.open_agree(pg_temp.the('mary')::uuid) ->> 'name' = 'Mary Nakato' and public.open_agree(pg_temp.the('mary')::uuid)::text !~ '50000000', 'she sees what it is about, not the price');
+select pg_temp.check_that(public.asked_of_me() #>> '{agrees,0,id}' = pg_temp.the('mary') and jsonb_array_length(public.asked_of_me() -> 'agrees') = 1, 'and finds it again in the app');
+select pg_temp.act_as(pg_temp.id('4d'));
+select pg_temp.check_that(public.take_agree(pg_temp.the('link')) = '{"refused": "taken"}' and public.open_agree(pg_temp.the('mary')::uuid) is null and public.asked_of_me() -> 'agrees' = '[]'
+    and pg_temp.blocked($q$select public.answer_agree(pg_temp.the('mary')::uuid, 'yes')$q$), 'nobody else can read or answer it');
+select pg_temp.act_as(pg_temp.id('4c'));
+select pg_temp.check_that(pg_temp.blocked($q$select public.answer_agree(pg_temp.the('mary')::uuid, 'maybe')$q$), 'only yes or no');
+select public.answer_agree(pg_temp.the('mary')::uuid, 'no');
 select pg_temp.act_as(pg_temp.id('4a'));
 select pg_temp.check_that('person_said_no' = any (public.listing_todo(pg_temp.listing())), 'a no is in the way');
 select pg_temp.check_that(pg_temp.blocked($q$select public.remove_must_agree(pg_temp.the('mary')::uuid)$q$), 'somebody who said no cannot be taken off the list');
 select public.remove_must_agree(pg_temp.the('john')::uuid);
 insert into kept select 'link2', public.ask_must_agree(pg_temp.the('mary')::uuid);
-select pg_temp.act_as(null);
-select pg_temp.check_that(public.open_agree(pg_temp.the('link')) is null, 'a new link stops the old one');
-select public.answer_agree(pg_temp.the('link2'), 'yes');
+select pg_temp.act_as(pg_temp.id('4d'));
+select pg_temp.check_that(public.take_agree(pg_temp.the('link')) is null, 'a new link stops the old one');
+select pg_temp.check_that(public.take_agree(pg_temp.the('link2')) = '{"refused": "taken"}', 'and nobody else can turn a no into a yes');
+select pg_temp.act_as(pg_temp.id('4c'));
+select public.answer_agree(pg_temp.the('mary')::uuid, 'yes');
 reset role;
 select pg_temp.check_that(private.listing_missing(pg_temp.listing(), true) && array['person_said_no', 'person_not_answered'] = false, 'everyone agreed');
 
@@ -83,9 +96,9 @@ alter table public.listings enable trigger user;
 
 -- ---------------------------------------------------------------- how many people looked
 select pg_temp.act_as(null);
-select pg_temp.check_that(public.get_listing(pg_temp.listing()) ->> 'measured' = 'plan', 'a public link shows the listing without signing in');
-select pg_temp.check_that(pg_temp.blocked($q$select public.note_view(pg_temp.listing())$q$), 'views are counted for people who signed in');
+select pg_temp.check_that(pg_temp.blocked($q$select public.get_listing(pg_temp.listing())$q$) and pg_temp.blocked($q$select public.note_view(pg_temp.listing())$q$), 'a listing opens and counts only with an account');
 select pg_temp.act_as(pg_temp.id('4b'));
+select pg_temp.check_that(public.get_listing(pg_temp.listing()) ->> 'measured' = 'plan', 'and then everybody can read it');
 select public.note_view(pg_temp.listing()); select public.note_view(pg_temp.listing());
 select pg_temp.act_as(pg_temp.id('4c')); select public.note_view(pg_temp.listing());
 select pg_temp.check_that(public.listing_numbers(pg_temp.listing()) is null, 'only the seller sees the numbers');
@@ -103,8 +116,8 @@ select pg_temp.act_as(pg_temp.id('4c'));
 select pg_temp.check_that(public.my_alerts() = '[]' and pg_temp.blocked('select 1 from public.land_alerts') and pg_temp.blocked('delete from public.land_alerts')
     and pg_temp.blocked($q$insert into public.land_alerts (user_id) values (pg_temp.id('4b'))$q$), 'nobody else sees or changes them');
 
-select pg_temp.act_as(null);
-select public.answer_agree(pg_temp.the('link2'), 'no');
+select pg_temp.act_as(pg_temp.id('4c'));
+select public.answer_agree(pg_temp.the('mary')::uuid, 'no');
 select pg_temp.check_that(pg_temp.state() = 'paused:person_said_no', 'a no takes the land out of the search at once');
 select pg_temp.check_that(public.get_listing(pg_temp.listing()) is null, 'and the public link stops');
 reset role;

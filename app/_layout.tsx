@@ -14,6 +14,7 @@ import { accountPages, signedOutPages } from "@/constants/routes";
 import { colors, logoColors } from "@/constants/theme";
 import { useNoticeTaps } from "@/lib/notify/useNotices";
 import { AppProvider, useApp } from "@/lib/session/AppProvider";
+import { useWaitingLink } from "@/lib/session/waitingLink";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Short, so it is gone before our own glass starts to move under it.
@@ -28,7 +29,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 /** Pages a signed-in person can still open before agreeing to the consent text. */
-const OPEN_PAGES = /^\/(consent|learn|settings|sample|money|r|agree|visit|land|privacy|delete-account)(\/|$)|^\/profile(\/(password|edit))?$/;
+const OPEN_PAGES = /^\/(consent|learn|settings|sample|money|privacy|delete-account)(\/|$)|^\/profile(\/(password|edit))?$/;
 
 const COMES_UP: readonly string[] = ["file/new", "filters", "listing/[id]/report"];
 
@@ -37,6 +38,7 @@ function Pages() {
     const pathname = usePathname();
     const still = useReducedMotion();
     useNoticeTaps();
+    useWaitingLink();
     return (
         <>
             <StatusBar style="dark" />

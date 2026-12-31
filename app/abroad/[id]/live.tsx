@@ -9,7 +9,7 @@ import { callVisits } from "@/lib/helpers/rules";
 
 export default abroadPage(LiveVisit);
 
-/** See the land by video while somebody is there. A call belongs to one visit, because the helper comes in with the link of that visit. */
+/** See the land by video while somebody is there. A call belongs to one visit, because the owner allows video for that visit. */
 function LiveVisit({ file, data }: AbroadProps) {
     const { visit: chosen } = useLocalSearchParams<{ visit?: string }>();
     const { id } = file;

@@ -12,8 +12,9 @@
     "test": "jest",
     "check:styles": "node scripts/check-styles.js",
     "check:bundle": "node scripts/check-bundle.js",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run check:styles && npm run check:bundle",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run check:styles && npm run site && npm run check:bundle",
     "fonts": "node --experimental-strip-types scripts/make-fonts.mts",
+    "site": "node --experimental-strip-types scripts/make-site.mts",
     "rules:sql": "node --experimental-strip-types scripts/check-rules-sql.mts",
     "review:pack": "node --experimental-strip-types scripts/review-pack.mts",
     "test:db": "bash supabase/tests/run.sh"

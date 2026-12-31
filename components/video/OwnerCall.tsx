@@ -44,7 +44,7 @@ export function OwnerCall({ visitId, name, pin, onEnd }: OwnerCallProps) {
         [name, latitude, longitude],
     );
     const frame = useRef<CallHandle>(null);
-    const call = useCall(frame, null, visitId, { onSaid });
+    const call = useCall(frame, visitId, { onSaid });
     const live = call.state === "live";
     // The line broke before the answer came, and the question is not asked again by itself.
     if (asked && !live) {

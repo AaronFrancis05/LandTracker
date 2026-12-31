@@ -26,9 +26,10 @@ grant execute on function pg_temp.the(text) to public;
 create function pg_temp.u(p text) returns uuid language sql stable as $$ select value::uuid from kept where name = p $$;
 grant execute on function pg_temp.u(text) to public;
 
-insert into auth.users (id, email) select pg_temp.id(x), 'h' || x || '@test.invalid' from unnest(array['a1', 'b1', 'c1', 'd1', '91', '92', '93', '94']) x;
+insert into auth.users (id, email) select pg_temp.id(x), 'h' || x || '@test.invalid' from unnest(array['a1', 'b1', 'c1', 'c2', 'd1', '91', '92', '93', '94']) x;
 update public.profiles set role = 'reviewer', display_name = 'Reviewer Two' where id = pg_temp.id('d1');
 update public.profiles set display_name = 'Sarah' where id = pg_temp.id('b1');
+update public.profiles set display_name = 'Okello James' where id = pg_temp.id('c1');
 
 -- ---------------------------------------------------------------- off means off
 select pg_temp.check_that((select not helpers_enabled from public.app_settings), 'helpers start switched off');
@@ -216,27 +217,58 @@ insert into kept select 'person', public.add_person_helper(pg_temp.id('f2'), 'Ok
 insert into kept select 'task', public.ask_visit(pg_temp.u('person'), now() + interval '2 days', '{corners,neighbours}')::text;
 insert into kept select 'token', pg_temp.the('task')::jsonb ->> 'token';
 insert into kept select 'task_id', pg_temp.the('task')::jsonb ->> 'id';
+select pg_temp.check_that(public.take_visit(pg_temp.the('token')) = '{"refused": "own"}', 'nobody visits for themself');
 select pg_temp.act_as(null);
-select pg_temp.check_that(public.open_task('wrong') is null and public.open_task(null, pg_temp.u('task_id')) is null, 'only with the link');
-select pg_temp.check_that(public.open_task(pg_temp.the('token')) ->> 'owner_name' = 'Sarah' and public.open_task(pg_temp.the('token')) ->> 'price_ugx' is null, 'the task, without the price');
-insert into kept select 'folder', public.open_task(pg_temp.the('token')) ->> 'folder';
-select public.save_task('{"lives_there": "nobody", "neighbours": [{"side": "left", "words": "The owner is an old man", "phone": "x"}]}', pg_temp.the('token'));
-select pg_temp.check_that(pg_temp.blocked($q$select public.send_task(pg_temp.the('token'))$q$), 'not without a photo');
+select pg_temp.check_that(pg_temp.blocked($q$select public.take_visit(pg_temp.the('token'))$q$) and pg_temp.blocked($q$select public.open_task(null, pg_temp.u('task_id'))$q$) and pg_temp.blocked('select public.asked_of_me()'), 'not without an account');
+select pg_temp.act_as(pg_temp.id('a1'));
+select pg_temp.check_that(public.take_visit(pg_temp.the('token')) = '{"refused": "side"}', 'not the seller');
+select pg_temp.act_as(pg_temp.id('93'));
+select pg_temp.check_that(public.take_visit(pg_temp.the('token')) = '{"refused": "side"}', 'nor somebody who works for the seller');
+select pg_temp.act_as(pg_temp.id('c1'));
+select pg_temp.check_that(public.take_visit('wrong') is null and public.open_task(null, pg_temp.u('task_id')) is null and public.open_task(pg_temp.the('token')) is null, 'a wrong link gives nothing, and the visit opens only after it was taken');
+select pg_temp.check_that(public.take_visit(pg_temp.the('token')) ->> 'id' = pg_temp.the('task_id') and public.take_visit(pg_temp.the('token')) ->> 'id' = pg_temp.the('task_id'), 'the first account takes it');
+select pg_temp.act_as(pg_temp.id('c2'));
+select pg_temp.check_that(public.take_visit(pg_temp.the('token')) = '{"refused": "taken"}' and public.open_task(null, pg_temp.u('task_id')) is null and public.asked_of_me() -> 'visits' = '[]'
+    and pg_temp.blocked($q$select public.save_task('{"road": "car"}', p_task_id => pg_temp.u('task_id'))$q$), 'after that it works for nobody else');
+select pg_temp.act_as(pg_temp.id('c1'));
+select pg_temp.check_that(public.asked_of_me() #>> '{visits,0,id}' = pg_temp.the('task_id') and public.asked_of_me() #>> '{visits,0,owner_name}' = 'Sarah', 'the helper finds it again in the app');
+select pg_temp.check_that(public.open_task(null, pg_temp.u('task_id')) ->> 'owner_name' = 'Sarah' and public.open_task(null, pg_temp.u('task_id')) ->> 'price_ugx' is null, 'the task, without the price');
+insert into kept select 'folder', public.open_task(null, pg_temp.u('task_id')) ->> 'folder';
+select public.save_task('{"lives_there": "nobody", "neighbours": [{"side": "left", "words": "The owner is an old man", "phone": "x"}]}', p_task_id => pg_temp.u('task_id'));
+select pg_temp.check_that(pg_temp.blocked($q$select public.send_task(null, pg_temp.u('task_id'))$q$), 'not without a photo');
 insert into storage.objects (bucket_id, name) values ('visit-photos', pg_temp.the('folder') || '/p1.jpg');
-select pg_temp.check_that(pg_temp.blocked($q$insert into storage.objects (bucket_id, name) values ('visit-photos', gen_random_uuid() || '/p1.jpg')$q$) and pg_temp.blocked('select 1 from storage.objects'), 'only into this folder, and nothing can be read back');
-select public.add_task_photo('corner', pg_temp.the('folder') || '/p1.jpg', 0.3613, 32.5143, pg_temp.the('token'));
+select pg_temp.check_that(pg_temp.blocked($q$insert into storage.objects (bucket_id, name) values ('visit-photos', gen_random_uuid() || '/p1.jpg')$q$) and pg_temp.blocked($q$select 1 from storage.objects where bucket_id = 'visit-photos'$q$), 'only into this folder, and nothing can be read back');
+select public.add_task_photo('corner', pg_temp.the('folder') || '/p1.jpg', 0.3613, 32.5143, null, pg_temp.u('task_id'));
+select pg_temp.act_as(pg_temp.id('c2'));
+select pg_temp.check_that(pg_temp.blocked($q$insert into storage.objects (bucket_id, name) values ('visit-photos', pg_temp.the('folder') || '/p9.jpg')$q$), 'nobody else adds a photo');
 select pg_temp.act_as(pg_temp.id('b1'));
 select pg_temp.check_that(not (public.my_visits(pg_temp.id('f2')) -> 0) ? 'photos' and pg_temp.blocked($q$select 1 from storage.objects where bucket_id = 'visit-photos'$q$), 'nothing is shown before it is sent');
-select pg_temp.act_as(null); select public.send_task(pg_temp.the('token'));
-select pg_temp.check_that(public.open_task(pg_temp.the('token')) is null and pg_temp.blocked($q$select public.save_task('{"road": "car"}', pg_temp.the('token'))$q$)
-    and pg_temp.blocked($q$insert into storage.objects (bucket_id, name) values ('visit-photos', pg_temp.the('folder') || '/p2.jpg')$q$), 'the link ends when the answers are sent');
+select pg_temp.check_that((public.my_visits(pg_temp.id('f2')) #>> '{0,taken}')::boolean and public.my_visits(pg_temp.id('f2')) #>> '{0,taken_by}' = 'Okello James', 'the owner sees which account took it');
+
+-- It went to the wrong person. A new link takes it back, with everything that was not sent.
+insert into kept select 'again', public.new_task_link(pg_temp.u('task_id'));
+select pg_temp.act_as(pg_temp.id('c1'));
+select pg_temp.check_that(public.open_task(null, pg_temp.u('task_id')) is null and public.asked_of_me() -> 'visits' = '[]' and public.take_visit(pg_temp.the('token')) is null, 'the one before has nothing any more');
+select pg_temp.act_as(pg_temp.id('c2'));
+select pg_temp.check_that(public.take_visit(pg_temp.the('again')) ->> 'id' = pg_temp.the('task_id') and public.open_task(null, pg_temp.u('task_id')) ->> 'lives_there' is null and public.open_task(null, pg_temp.u('task_id')) -> 'photos' = '[]'
+    and public.open_task(null, pg_temp.u('task_id')) -> 'neighbours' = '[]', 'the next one starts empty');
+select public.save_task('{"lives_there": "tenant", "neighbours": [{"side": "left", "words": "The owner is an old man", "phone": "x"}]}', p_task_id => pg_temp.u('task_id'));
+insert into storage.objects (bucket_id, name) values ('visit-photos', pg_temp.the('folder') || '/p3.jpg');
+select public.add_task_photo('corner', pg_temp.the('folder') || '/p3.jpg', 0.3613, 32.5143, null, pg_temp.u('task_id'));
+select public.send_task(null, pg_temp.u('task_id'));
+select pg_temp.check_that(public.open_task(null, pg_temp.u('task_id')) is null and pg_temp.blocked($q$select public.save_task('{"road": "car"}', p_task_id => pg_temp.u('task_id'))$q$)
+    and pg_temp.blocked($q$insert into storage.objects (bucket_id, name) values ('visit-photos', pg_temp.the('folder') || '/p2.jpg')$q$), 'it ends when the answers are sent');
 select pg_temp.act_as(pg_temp.id('b1'));
-select pg_temp.check_that((public.my_visits(pg_temp.id('f2')) #>> '{0,photos,0,metres}')::int < 20 and public.my_visits(pg_temp.id('f2')) #>> '{0,neighbours,0,phone}' is null, 'photos with how far from the pin, and only what we asked for');
-select pg_temp.check_that((select count(*) = 1 from storage.objects where bucket_id = 'visit-photos'), 'the buyer sees the photo');
-insert into kept select 'token2', public.ask_visit(pg_temp.u('person'), now() + interval '3 days', '{road}') ->> 'token';
+select pg_temp.check_that((public.my_visits(pg_temp.id('f2')) #>> '{0,photos,0,metres}')::int < 20 and jsonb_array_length(public.my_visits(pg_temp.id('f2')) #> '{0,photos}') = 1 and public.my_visits(pg_temp.id('f2')) #>> '{0,neighbours,0,phone}' is null, 'photos with how far from the pin, and only what we asked for');
+select pg_temp.check_that(exists (select 1 from storage.objects where bucket_id = 'visit-photos'), 'the buyer sees the photo');
+insert into kept select 'second', public.ask_visit(pg_temp.u('person'), now() + interval '3 days', '{road}')::text;
+select pg_temp.check_that(pg_temp.the('second')::jsonb ->> 'token' is null, 'the next visit needs no link');
+select pg_temp.act_as(pg_temp.id('c2'));
+select pg_temp.check_that(public.open_task(null, (pg_temp.the('second')::jsonb ->> 'id')::uuid) is not null, 'it is in the account of the helper');
+select pg_temp.act_as(pg_temp.id('b1'));
 select public.stop_grant(pg_temp.u('person'));
-select pg_temp.act_as(null);
-select pg_temp.check_that(public.open_task(pg_temp.the('token2')) is null, 'stopping a helper stops the link');
+select pg_temp.act_as(pg_temp.id('c2'));
+select pg_temp.check_that(public.open_task(null, (pg_temp.the('second')::jsonb ->> 'id')::uuid) is null and public.asked_of_me() -> 'visits' = '[]', 'stopping a helper stops the visit');
 select pg_temp.act_as(pg_temp.id('a1'));
 select pg_temp.check_that(public.my_visits(pg_temp.id('f2')) = '[]' and pg_temp.blocked('select 1 from public.visit_tasks') and pg_temp.blocked($q$select 1 from storage.objects where bucket_id = 'visit-photos'$q$)
     and pg_temp.blocked($q$select public.ask_visit(pg_temp.u('person'), now() + interval '3 days', '{road}')$q$), 'the seller sees nothing of it');

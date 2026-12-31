@@ -31,7 +31,7 @@ export function openWords(listing: Listing): string {
     return parts.length > 0 ? parts.join(", ") : t("listing.ownChecks");
 }
 
-/** Sends the public page of this land. It shows what every buyer sees, and only the general area. */
+/** Sends a link that opens this land in Ttaka. It shows what every buyer sees, and only the general area. */
 export function ShareListing({ listing }: { listing: Pick<Listing, "id" | "area_name"> }) {
     const link = webLink("land", listing.id);
     if (!link) return null;

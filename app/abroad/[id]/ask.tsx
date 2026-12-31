@@ -46,7 +46,7 @@ function AskVisit({ file, data, reload }: AbroadProps) {
         setWrong(problems);
         if (!at || Object.keys(problems).length > 0) return;
         void run(async () => {
-            // Somebody without an account needs a link. If it could not open, nothing is asked.
+            // Their first visit comes with a link. If it could not open, nothing is asked.
             if (helper.kind === "person") needLink("visit", "x");
             const { id: visit, token } = await askVisit(helper.id, at, VISIT_ASKS.filter((one) => asks.includes(one)), extra);
             if (token) await shareWords(t("visitAsk.message", { name, link: needLink("visit", token) }));

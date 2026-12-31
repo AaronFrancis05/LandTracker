@@ -1,72 +1,52 @@
 import { useLocalSearchParams } from "expo-router";
-import Head from "expo-router/head";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 import { openInMaps } from "@/components/LandForm";
+import { LinkState } from "@/components/LinkState";
 import { Sheet, sheetGone } from "@/components/Sheet";
-import { Loading } from "@/components/Skeleton";
-import { Body, Button, Chips, Choices, EmptyState, ErrorState, Facts, Group, Hint, Notice, Progress, Row, Screen, Section, Small, TextField } from "@/components/ui";
+import { Body, Button, Chips, Choices, EmptyState, Facts, Group, Hint, Notice, Progress, Row, Screen, Section, Small, TextField } from "@/components/ui";
 import { HelperCall } from "@/components/video/HelperCall";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { formatUgx, parseAmount } from "@/lib/format";
-import { addTaskPhoto, openTask, saveTask, sendTask, type TaskKey } from "@/lib/helpers/api";
+import { addTaskPhoto, openTask, saveTask, sendTask, takeVisit } from "@/lib/helpers/api";
 import { kampalaDay, kampalaTime } from "@/lib/helpers/kampala";
 import { NEEDED_CORNERS, NEEDED_NEIGHBOURS, taskSteps, type TaskStep } from "@/lib/helpers/rules";
 import { VISIT_LIVES, VISIT_PHOTOS, VISIT_ROADS, VISIT_SELLERS, type VisitAnswers, type VisitPhotoKind, type VisitTask } from "@/lib/helpers/types";
 import { pick, whereTaken } from "@/lib/proof";
-import { openToken } from "@/lib/report/link";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
 
 const SIDES = ["north", "south", "east", "west"] as const;
 type Side = (typeof SIDES)[number];
 
-/** For the person who goes to the land. Opens from their own link without an account, or inside the app for a company. */
+/** For the person who goes to the land. The link gives the visit to their account, and after that they find it on the first page. */
 export default function VisitPage() {
-    const { task: taskId } = useLocalSearchParams<{ task?: string }>();
-    const [token] = useState(openToken);
-    const { data: task, failed, reload, retry } = useLoad(useCallback(async () => (taskId ? openTask({ taskId }) : token ? openTask({ token }) : null), [taskId, token]));
+    const { task: taskId, link } = useLocalSearchParams<{ task?: string; link?: string }>();
+    const read = useCallback(async () => {
+        const mine = link ? await takeVisit(link) : taskId ? { id: taskId } : null;
+        if (!mine) return null;
+        return "refused" in mine ? mine.refused : openTask(mine.id);
+    }, [link, taskId]);
+    const { data: task, failed, reload, retry } = useLoad(read);
     const [step, setStep] = useState<TaskStep | null>(null);
     const [calling, setCalling] = useState(false);
     const [sentTo, setSentTo] = useState<{ name: string | null } | null>(null);
-    const head = (
-        <Head>
-            <title>{t("visitTask.askedPlain")}</title>
-            <meta name="robots" content="noindex" />
-            <meta name="referrer" content="no-referrer" />
-        </Head>
-    );
-    const back = Boolean(taskId);
     if (sentTo) {
         return (
-            <Screen back={back} middle lines="page">
-                {head}
+            <Screen back middle lines="page">
                 <EmptyState icon="circle-check" title={t("visitTask.sent")} body={sentTo.name ? t("visitTask.sentBody", { name: sentTo.name }) : t("visitTask.sentPlain")} />
             </Screen>
         );
     }
-    if (!task) {
-        return (
-            <Screen back={back} middle={task === null || failed} lines={task === null ? "page" : undefined}>
-                {head}
-                {failed ? <ErrorState offline onRetry={retry} /> : task === null ? <EmptyState icon="unlink" title={t("link.gone")} body={t("link.goneBody")} /> : <Loading shape="page" />}
-            </Screen>
-        );
-    }
-    const key: TaskKey = taskId ? { taskId } : { token };
-    if (calling && task.can_video) return <HelperCall taskKey={key} folder={task.folder} owner={task.owner_name ?? t("visitTask.sender")} onEnd={() => (setCalling(false), void reload())} />;
-    if (step && step !== "corners") return <Answer key={step} step={step} task={task} taskKey={key} onBack={() => setStep(null)} reload={reload} />;
-    return (
-        <>
-            {head}
-            <Tasks task={task} taskKey={key} back={back} reload={reload} onStep={setStep} onCall={() => setCalling(true)} onSent={() => setSentTo({ name: task.owner_name })} />
-        </>
-    );
+    if (!task || typeof task === "string") return <LinkState state={task ?? (failed ? "offline" : task === null ? "gone" : "loading")} onRetry={retry} />;
+    if (calling && task.can_video) return <HelperCall taskId={task.id} folder={task.folder} owner={task.owner_name ?? t("visitTask.sender")} onEnd={() => (setCalling(false), void reload())} />;
+    if (step && step !== "corners") return <Answer key={step} step={step} task={task} onBack={() => setStep(null)} reload={reload} />;
+    return <Tasks task={task} reload={reload} onStep={setStep} onCall={() => setCalling(true)} onSent={() => setSentTo({ name: task.owner_name })} />;
 }
 
-function Tasks({ task, taskKey, back, reload, onStep, onCall, onSent }: { task: VisitTask; taskKey: TaskKey; back: boolean; reload(): Promise<void>; onStep(step: TaskStep): void; onCall(): void; onSent(): void }) {
+function Tasks({ task, reload, onStep, onCall, onSent }: { task: VisitTask; reload(): Promise<void>; onStep(step: TaskStep): void; onCall(): void; onSent(): void }) {
     const [choosing, setChoosing] = useState(false);
     const { busy, error, run } = useAction();
     const steps = taskSteps(task);
@@ -78,7 +58,7 @@ function Tasks({ task, taskKey, back, reload, onStep, onCall, onSent }: { task: 
         void run(async () => {
             const picked = await pick("camera");
             if (!picked) return;
-            await addTaskPhoto(taskKey, task.folder, kind, picked, await whereTaken());
+            await addTaskPhoto(task, kind, picked, await whereTaken());
             await reload();
         });
     const needCorner = task.asks.includes("corners") && corners < NEEDED_CORNERS;
@@ -95,14 +75,14 @@ function Tasks({ task, taskKey, back, reload, onStep, onCall, onSent }: { task: 
     const send = async () => {
         if (!(await confirm(t("visitTask.sendConfirm"), t("visitTask.send")))) return;
         void run(async () => {
-            await sendTask(taskKey);
+            await sendTask(task.id);
             onSent();
         });
     };
     return (
         <>
             <Screen
-                back={back}
+                back
                 large
                 title={owner ? t("visitTask.asked", { name: owner }) : t("visitTask.askedPlain")}
                 lead={[task.title, `${kampalaDay(task.visit_at)}, ${kampalaTime(task.visit_at)}`].join("\n")}
@@ -175,13 +155,12 @@ function Tasks({ task, taskKey, back, reload, onStep, onCall, onSent }: { task: 
 interface AnswerProps {
     step: Exclude<TaskStep, "corners">;
     task: VisitTask;
-    taskKey: TaskKey;
     onBack(): void;
     reload(): Promise<void>;
 }
 
 /** One question at a time. Each answer is kept at once, so a lost connection loses only the last one. */
-function Answer({ step, task, taskKey, onBack, reload }: AnswerProps) {
+function Answer({ step, task, onBack, reload }: AnswerProps) {
     const [answers, setAnswers] = useState<Partial<VisitAnswers>>({});
     const [size, setSize] = useState(task.size_m2 === null ? "" : String(task.size_m2));
     const [side, setSide] = useState<Side | null>(null);
@@ -195,7 +174,7 @@ function Answer({ step, task, taskKey, onBack, reload }: AnswerProps) {
     const toSave: Partial<VisitAnswers> = { ...answers, ...(step === "size" && !wrongSize && typed !== null && { size_m2: typed }), ...(said && { neighbours: said }) };
     const save = (more: boolean) =>
         void run(async () => {
-            await saveTask(taskKey, toSave);
+            await saveTask(task.id, toSave);
             await reload();
             if (!more) return onBack();
             setAnswers({});

@@ -3,7 +3,7 @@ import type { Href } from "expo-router";
 /** Everything that somebody can be told about. The same list is in the database. */
 export const NOTICES = [
     "message", "client_message", "visit", "visit_answer", "listing_live", "listing_back", "listing_removed", "new_land", "agreed", "job", "offer", "chosen", "done",
-    "client", "client_answer", "task", "found", "call", "pro_result", "review", "review_pro",
+    "client", "client_answer", "task", "found", "call", "call_me", "pro_result", "review", "review_pro",
 ] as const;
 export type NoticeKind = (typeof NOTICES)[number];
 
@@ -41,6 +41,7 @@ export function pageFor(data: unknown): Href | null {
         case "client_answer":
             return id ? { pathname: "/grant/[id]", params: { id } } : null;
         case "task":
+        case "call_me":
             return id ? { pathname: "/visit", params: { task: id } } : null;
         case "found":
             return landId && id ? { pathname: "/abroad/[id]/visit", params: { id: landId, visit: id } } : null;

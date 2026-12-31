@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { AskedOfMe, useAsked } from "@/components/AskedOfMe";
 import { whatNext } from "@/components/CheckList";
 import { FirstDownload } from "@/components/FirstDownload";
 import { LandPhoto } from "@/components/LandPhoto";
@@ -26,6 +27,7 @@ export default function MyLand() {
     const [adding, setAdding] = useState(false);
     const [all, setAll] = useState(false);
     const files = store.files().filter((file) => !file.archived_at);
+    const asked = useAsked();
     const arriving = files.length === 0 && !store.meta(DOWNLOADED);
     const check = () => router.push("/file/new");
     const add = () => (features.marketplace_enabled ? setAdding(true) : check());
@@ -40,7 +42,7 @@ export default function MyLand() {
                 tab
                 title={t("land.title")}
                 action={arriving ? undefined : <SyncSign />}
-                middle={!arriving && !first}
+                middle={!arriving && !first && !asked}
                 footer={
                     arriving ? undefined : (
                         <>
@@ -51,6 +53,7 @@ export default function MyLand() {
                 }
             >
                 <SyncProblem />
+                {asked ? <AskedOfMe asked={asked} /> : null}
                 {arriving ? (
                     <FirstDownload shape="land" />
                 ) : !first ? (

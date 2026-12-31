@@ -37,8 +37,11 @@ function Waiting({ visit, reload }: AbroadProps & { visit: Visit }) {
             await shareWords(t("visitAsk.message", { name, link: needLink("visit", await newTaskLink(visit.id)) }));
             await reload();
         });
+    const other = async () => {
+        if (await confirm(t("saw.otherConfirm"), t("saw.otherYes"))) again();
+    };
     const cancel = async () => {
-        if (await confirm(t("saw.cancelConfirm"), t("saw.cancel"))) {
+        if (await confirm(t("saw.cancelConfirm", { name }), t("saw.cancel"))) {
             void run(async () => {
                 await cancelTask(visit.id);
                 router.back();
@@ -51,14 +54,14 @@ function Waiting({ visit, reload }: AbroadProps & { visit: Visit }) {
             <Facts
                 items={[
                     { label: t("ask.when"), value: `${kampalaDay(visit.visit_at)}, ${kampalaTime(visit.visit_at)}` },
-                    { label: t("client.tasks"), value: t(visit.opened_at ? "home.visitOpened" : "home.visitWaiting") },
+                    { label: t("saw.takenBy"), value: visit.taken ? (visit.taken_by ?? t("saw.taken")) : t(visit.opened_at ? "home.visitOpened" : "saw.nobody") },
                 ]}
             />
             <Group>
-                {visit.helper_kind === "person" ? <Row acts icon="send" label={t("saw.again")} disabled={busy} onPress={again} /> : null}
+                {visit.helper_kind === "person" ? <Row acts icon="send" label={t(visit.taken ? "saw.other" : "saw.again")} disabled={busy} onPress={visit.taken ? () => void other() : again} /> : null}
                 <Row danger icon="ban" label={t("saw.cancel")} disabled={busy} onPress={() => void cancel()} />
             </Group>
-            {visit.helper_kind === "person" ? <TextLink page="visit" id={visit.id} onSent={reload} /> : null}
+            {visit.helper_kind === "person" && !visit.taken ? <TextLink page="visit" id={visit.id} onSent={reload} /> : null}
         </Screen>
     );
 }

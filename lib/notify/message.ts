@@ -13,7 +13,7 @@ export interface Waiting {
 export function firebaseMessage({ kind, about, land }: Omit<Waiting, "devices">, token: string) {
     const title = notify[`notify.${kind}` as keyof typeof notify];
     if (!title) return null;
-    const call = kind === "call";
+    const call = kind === "call" || kind === "call_me";
     return {
         message: {
             token,

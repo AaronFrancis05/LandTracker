@@ -1,43 +1,37 @@
-import Head from "expo-router/head";
-import { useCallback, useState, type ReactNode } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 
-import { Loading } from "@/components/Skeleton";
-import { Button, EmptyState, ErrorState, Facts, Hint, Screen } from "@/components/ui";
+import { LinkState } from "@/components/LinkState";
+import { Button, EmptyState, Facts, Hint, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { formatNumber } from "@/lib/format";
-import { answerAgree, openAgree, type AgreeQuestion } from "@/lib/market/selling";
-import { openToken } from "@/lib/report/link";
+import { answerAgree, openAgree, takeAgree, type AgreeQuestion } from "@/lib/market/selling";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
 
-/** For somebody who must agree to a sale. Opens from their own link, without an account. */
+/** For somebody who must agree to a sale. The link gives the question to their account, and after that they find it on the first page. */
 export default function Agree() {
-    const [token] = useState(openToken);
-    const { data: question, failed, reload, retry } = useLoad(useCallback(async () => (token ? openAgree(token) : null), [token]));
-    const head = (
-        <Head>
-            <title>{t("agree.title")}</title>
-            <meta name="robots" content="noindex" />
-            <meta name="referrer" content="no-referrer" />
-        </Head>
-    );
-    if (question) return <Question key={question.answer ?? "open"} head={head} question={question} token={token} reload={reload} />;
-    return (
-        <Screen middle={question === null || failed} lines={question === null ? "page" : undefined}>
-            {head}
-            {failed ? <ErrorState offline onRetry={retry} /> : question === null ? <EmptyState icon="unlink" title={t("link.gone")} body={t("link.goneBody")} /> : <Loading shape="page" />}
-        </Screen>
-    );
+    const { link, id } = useLocalSearchParams<{ link?: string; id?: string }>();
+    const read = useCallback(async () => {
+        const mine = link ? await takeAgree(link) : id ? { id } : null;
+        if (!mine) return null;
+        if ("refused" in mine) return mine.refused;
+        const question = await openAgree(mine.id);
+        return question && { ...question, id: mine.id };
+    }, [link, id]);
+    const { data, failed, reload, retry } = useLoad(read);
+    if (!data || typeof data === "string") return <LinkState state={data ?? (failed ? "offline" : data === null ? "gone" : "loading")} onRetry={retry} />;
+    return <Question key={data.answer ?? "open"} question={data} reload={reload} />;
 }
 
-function Question({ question, token, head, reload }: { question: AgreeQuestion; token: string; head: ReactNode; reload(): Promise<void> }) {
+function Question({ question, reload }: { question: AgreeQuestion & { id: string }; reload(): Promise<void> }) {
     const [again, setAgain] = useState(false);
     const { busy, error, run } = useAction();
     const answer = (value: "yes" | "no") => async () => {
         if (value === "yes" && !(await confirm(t("agree.yesConfirm"), t("agree.yes")))) return;
         void run(async () => {
-            await answerAgree(token, value);
+            await answerAgree(question.id, value);
             setAgain(false);
             await reload();
         });
@@ -45,8 +39,7 @@ function Question({ question, token, head, reload }: { question: AgreeQuestion; 
     if (question.answer && !again) {
         const yes = question.answer === "yes";
         return (
-            <Screen middle lines="page" footer={<Button kind="secondary" label={t("agree.change")} onPress={() => setAgain(true)} />}>
-                {head}
+            <Screen back middle lines="page" footer={<Button kind="secondary" label={t("agree.change")} onPress={() => setAgain(true)} />}>
                 <EmptyState icon={yes ? "circle-check" : "ban"} title={t(yes ? "agree.thanksYes" : "agree.thanksNo")} body={t(yes ? "agree.thanksYesBody" : "agree.thanksNoBody")} />
                 <Hint>{t("agree.later")}</Hint>
             </Screen>
@@ -54,6 +47,7 @@ function Question({ question, token, head, reload }: { question: AgreeQuestion; 
     }
     return (
         <Screen
+            back
             large
             title={t("agree.title")}
             lead={question.seller_name ? t("agree.lead", { seller: question.seller_name }) : t("agree.leadNoName")}
@@ -65,7 +59,6 @@ function Question({ question, token, head, reload }: { question: AgreeQuestion; 
                 </>
             }
         >
-            {head}
             <Facts
                 items={[
                     { label: t("agree.for"), value: question.name },

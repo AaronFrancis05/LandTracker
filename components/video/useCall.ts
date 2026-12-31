@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-import type { TaskKey } from "@/lib/helpers/api";
 import { callStep, iceServers, leaveCall } from "@/lib/video/api";
 import type { CallState, CallWords, FromCall, IceServer, Said } from "@/lib/video/types";
 
@@ -18,7 +17,7 @@ interface Heard {
 }
 
 /** Brings the two sides together and keeps them together. The picture itself is in CallFrame. */
-export function useCall(frame: RefObject<CallHandle | null>, token: string | null, taskId: string | null, { onSaid, onPhoto }: Heard) {
+export function useCall(frame: RefObject<CallHandle | null>, taskId: string, { onSaid, onPhoto }: Heard) {
     const [servers, setServers] = useState<IceServer[] | null>(null);
     const [state, setState] = useState<CallState>("waiting");
     const [failures, setFailures] = useState(0);
@@ -30,19 +29,17 @@ export function useCall(frame: RefObject<CallHandle | null>, token: string | nul
     const live = state === "live";
 
     useEffect(() => {
-        const key: TaskKey = token ? { token } : { taskId: taskId ?? "" };
         let gone = false;
-        void iceServers(key).then((found) => gone || setServers(found));
+        void iceServers(taskId).then((found) => gone || setServers(found));
         return () => {
             gone = true;
             // When it does not get through, the server forgets this side after a few seconds.
-            void leaveCall(key).catch(() => undefined);
+            void leaveCall(taskId).catch(() => undefined);
         };
-    }, [token, taskId]);
+    }, [taskId]);
 
     useEffect(() => {
         if (over) return;
-        const key: TaskKey = token ? { token } : { taskId: taskId ?? "" };
         let stopped = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
         let running = false;
@@ -52,7 +49,7 @@ export function useCall(frame: RefObject<CallHandle | null>, token: string | nul
             running = true;
             clearTimeout(timer);
             try {
-                const answer = await callStep(key, now.sent ? { ...now.words, to: null, sdp: null } : now.words);
+                const answer = await callStep(taskId, now.sent ? { ...now.words, to: null, sdp: null } : now.words);
                 if (stopped) return;
                 now.sent = true;
                 if (answer) frame.current?.send({ do: "other", other: answer.other });
@@ -74,7 +71,7 @@ export function useCall(frame: RefObject<CallHandle | null>, token: string | nul
             stopped = true;
             clearTimeout(timer);
         };
-    }, [frame, token, taskId, live, over]);
+    }, [frame, taskId, live, over]);
 
     const onMessage = useCallback(
         (message: FromCall) => {

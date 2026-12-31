@@ -6,9 +6,11 @@ import { newId } from "@/lib/landFile";
 import { call } from "@/lib/market/api";
 import { FILE_TYPES, MAX_BYTES, pick, type Picked, type ProofSource } from "@/lib/proof";
 import { unwrap } from "@/lib/remote";
+import type { Taken } from "@/lib/report/link";
 import { supabase } from "@/lib/supabase";
 
 import type {
+    AskedOfMe,
     AfterStep, Allowed, Client, ClientMessage, Grant, GrantLog, Guest, Helper, HelperCard, HelperReportReason, HelperRequest, Includes, Job, JobRow, MyPro, Outcome, PaperKind, ProCheck,
     ProKind, ProQueueRow, ProReview, PurchaseStep, RatingAnswer, RequestRow, Visit, VisitAnswers, VisitAsk, VisitPhotoKind, VisitTask, Wanted, Work,
 } from "./types";
@@ -142,30 +144,31 @@ export const cancelTask = (id: string) => call("cancel_task", { p_id: id });
 export const newTaskLink = (id: string) => call<string>("new_task_link", { p_id: id });
 export const myVisits = (landFileId: string) => call<Visit[]>("my_visits", { p_land_file_id: landFileId });
 
-/** Somebody with a link has a token. A company is signed in and has the number of the task. */
-export type TaskKey = { token: string } | { taskId: string };
-const keyOf = (key: TaskKey) => ({ p_token: "token" in key ? key.token : null, p_task_id: "taskId" in key ? key.taskId : null });
-export const openTask = (key: TaskKey) => call<VisitTask | null>("open_task", keyOf(key));
-export const saveTask = (key: TaskKey, answers: Partial<VisitAnswers>) => call("save_task", { p_answers: answers, ...keyOf(key) });
-export const sendTask = (key: TaskKey) => call("send_task", keyOf(key));
+/** The link gives the visit to the account that opens it first. After that it opens by its number. */
+export const takeVisit = (token: string) => call<Taken>("take_visit", { p_token: token });
+export const openTask = (id: string) => call<VisitTask | null>("open_task", { p_task_id: id });
+export const saveTask = (id: string, answers: Partial<VisitAnswers>) => call("save_task", { p_answers: answers, p_task_id: id });
+export const sendTask = (id: string) => call("send_task", { p_task_id: id });
+/** Visits and agreements that somebody else asks of this person. */
+export const askedOfMe = () => call<AskedOfMe>("asked_of_me");
 
 const VISIT_WIDTH = 1600;
 type Place = { latitude: number; longitude: number } | null;
 /** The place goes to the owner of the visit only. It is not left inside the photo itself. */
-export async function addTaskPhoto(key: TaskKey, folder: string, kind: VisitPhotoKind, picked: Picked, place: Place) {
+export async function addTaskPhoto({ id, folder }: Pick<VisitTask, "id" | "folder">, kind: VisitPhotoKind, picked: Picked, place: Place) {
     const work = ImageManipulator.manipulate(picked.uri);
     if ((picked.width ?? 0) > VISIT_WIDTH) work.resize({ width: VISIT_WIDTH });
     const small = await (await work.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.7 });
-    await putTaskPhoto(key, folder, kind, await readBytes(small.uri), place);
+    await putTaskPhoto(id, folder, kind, await readBytes(small.uri), place);
 }
 /** One picture out of the video call. It goes with the other photos of the visit. */
-export const addTaskFrame = (key: TaskKey, folder: string, base64: string, place: Place) => putTaskPhoto(key, folder, "other", Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)), place);
+export const addTaskFrame = (id: string, folder: string, base64: string, place: Place) => putTaskPhoto(id, folder, "other", Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)), place);
 
-async function putTaskPhoto(key: TaskKey, folder: string, kind: VisitPhotoKind, bytes: Uint8Array<ArrayBuffer>, place: Place) {
+async function putTaskPhoto(id: string, folder: string, kind: VisitPhotoKind, bytes: Uint8Array<ArrayBuffer>, place: Place) {
     const path = `${folder}/${newId()}.jpg`;
     const { error } = await supabase.storage.from("visit-photos").upload(path, bytes, { contentType: "image/jpeg" });
     if (error) throw error;
-    await call("add_task_photo", { p_kind: kind, p_path: path, p_latitude: place?.latitude ?? null, p_longitude: place?.longitude ?? null, ...keyOf(key) });
+    await call("add_task_photo", { p_kind: kind, p_path: path, p_latitude: place?.latitude ?? null, p_longitude: place?.longitude ?? null, p_task_id: id });
 }
 
 // ---------------------------------------------------------------- after the sale

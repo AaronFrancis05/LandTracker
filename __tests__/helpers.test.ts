@@ -5,7 +5,7 @@ import type { SentVisit } from "@/lib/helpers/types";
 
 const visit = (part: Partial<SentVisit> = {}): SentVisit => ({
     id: "v", grant_id: "a", helper_name: "Opio", helper_kind: "person", relation: "family", knows_seller: "no", visit_at: "2027-01-04T07:00:00Z", asks: ["corners"], extra: null,
-    opened_at: null, sent_at: "2027-01-04T10:00:00Z", expires_at: "2027-01-11T07:00:00Z", photos: [],
+    opened_at: null, sent_at: "2027-01-04T10:00:00Z", expires_at: "2027-01-11T07:00:00Z", taken: true, taken_by: null, photos: [],
     lives_there: "nobody", road: "car", size_m2: 400, seller_is: "owner", neighbours: [], other_buyer: null, lc1_met: true, lc1_words: null, extra_answer: null,
     ...part,
 });

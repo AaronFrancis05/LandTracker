@@ -1,6 +1,7 @@
 import { checks } from "@/content/checks";
 import { en, type TextKey } from "@/i18n/en";
 import { t } from "@/i18n";
+import { site } from "@/i18n/site";
 import { formatDate, formatUgx, today } from "@/lib/format";
 import { interestsFor, isSettled, TENURES } from "@/lib/checks";
 import { mimeTypeOf } from "@/lib/proof";
@@ -12,7 +13,7 @@ it("every check has a short name", () => {
 });
 
 it("no text promises what the app cannot know", () => {
-    for (const [key, text] of Object.entries(en)) {
+    for (const [key, text] of [...Object.entries(en), ...Object.entries(site)]) {
         if (key !== "common.errorBody") expect(`${key}: ${text}`).not.toMatch(/\b(safe|verified|genuine|guaranteed)\b/i);
     }
 });

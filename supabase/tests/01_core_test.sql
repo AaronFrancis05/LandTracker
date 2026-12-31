@@ -98,6 +98,8 @@ select public.revoke_report((select (plain ->> 'id')::uuid from shared));
 select pg_temp.act_as(null);
 select pg_temp.check_that(pg_temp.blocked('select 1 from public.land_files'), 'a visitor cannot read files');
 select pg_temp.check_that(pg_temp.blocked('select 1 from public.reports'), 'a visitor cannot list reports');
+select pg_temp.check_that(pg_temp.blocked($q$select public.get_shared_report('any')$q$), 'a shared report needs an account');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 select pg_temp.check_that(public.get_shared_report((select plain ->> 'token' from shared)) is not null, 'a shared link works, and B could not cancel it');
 select pg_temp.check_that(public.get_shared_report('wrong') is null, 'a wrong link shows nothing');
 select pg_temp.check_that((select plain::text not like '%0700000000%' and plain::text not like '%32.71%' and plain::text not like '%"location"%'
@@ -112,7 +114,7 @@ select public.revoke_report((select (plain ->> 'id')::uuid from shared));
 select pg_temp.check_that(public.get_shared_report((select plain ->> 'token' from shared)) is null, 'a cancelled link shows nothing');
 reset role;
 update public.reports set expires_at = now() - interval '1 second' where id = (select (full_copy ->> 'id')::uuid from shared);
-select pg_temp.act_as(null);
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 select pg_temp.check_that(public.get_shared_report((select full_copy ->> 'token' from shared)) is null, 'an expired link shows nothing');
 
 -- ---------------------------------------------------------------- same rules as the app

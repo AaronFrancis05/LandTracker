@@ -268,6 +268,11 @@ export interface VisitTask extends VisitAnswers {
     messages: { body: string; mine: boolean; created_at: string }[] | null;
     photos: { id: string; kind: VisitPhotoKind }[];
 }
+/** What other people ask of whoever is signed in. */
+export interface AskedOfMe {
+    visits: { id: string; visit_at: string; can_video: boolean; area_name: string | null; owner_name: string | null }[];
+    agrees: { id: string; area_name: string; answer: "yes" | "no" | null; seller_name: string | null }[];
+}
 export interface Visit extends Partial<VisitAnswers> {
     id: string;
     grant_id: string;
@@ -281,6 +286,9 @@ export interface Visit extends Partial<VisitAnswers> {
     opened_at: string | null;
     sent_at: string | null;
     expires_at: string;
+    /** An account took the link. The name is the one on that account. */
+    taken: boolean;
+    taken_by: string | null;
     photos?: { id: string; kind: VisitPhotoKind; path: string; taken_at: string; metres: number | null }[];
 }
 /** A visit that was sent has every answer. */

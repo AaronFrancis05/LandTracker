@@ -21,7 +21,7 @@ const LEAST_MS = 1100;
 /** The app is never kept waiting for longer than this, whatever happens to the drawing. */
 const MOST_MS = 6000;
 
-/** A shared link on the web opens at once. */
+/** On the web, which is only for trying things out, a page opens at once. */
 const isLink = () => Platform.OS === "web" && window.location.pathname !== "/";
 
 /** The first thing people see: land in Uganda, the logo and what the app is for. It goes as soon as the app is ready. */

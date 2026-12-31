@@ -1,8 +1,9 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { PermissionsAndroid, Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import WebView from "react-native-webview";
 
 import { colors } from "@/constants/theme";
+import { askFor } from "@/lib/video/ask";
 import { callHtml } from "@/lib/video/html";
 import { readCall } from "@/lib/video/messages";
 import type { CallMay, CallSide, FromCall, IceServer, ToCall } from "@/lib/video/types";
@@ -16,21 +17,6 @@ export interface CallFrameProps {
     label: string;
     onMessage(message: FromCall): void;
     ref: Ref<CallHandle>;
-}
-
-/**
- * On Android the app asks for the camera and the microphone itself, before the call opens.
- * The web page part never hears back when somebody closes that question without an answer.
- */
-async function askFor(side: CallSide): Promise<CallMay> {
-    if (Platform.OS !== "android") return { camera: true, mic: true };
-    const { CAMERA, RECORD_AUDIO } = PermissionsAndroid.PERMISSIONS;
-    try {
-        const answers = await PermissionsAndroid.requestMultiple(side === "helper" ? [CAMERA, RECORD_AUDIO] : [RECORD_AUDIO]);
-        return { camera: answers[CAMERA] === "granted", mic: answers[RECORD_AUDIO] === "granted" };
-    } catch {
-        return { camera: false, mic: false };
-    }
 }
 
 /** The phone's own web page part can hold a call, so the app needs no extra one for it. */

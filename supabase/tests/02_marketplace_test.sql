@@ -110,6 +110,8 @@ select pg_temp.check_that(pg_temp.blocked($q$update public.listings set status =
 select pg_temp.act_as(pg_temp.id('d1'));
 select pg_temp.check_that((public.review_listing(pg_temp.the('listing')) || jsonb_build_object('q', public.review_queue()))::text !~* 'price|commission|50000000', 'a reviewer never sees the price or the commission');
 select pg_temp.check_that(public.review_listing(pg_temp.the('listing')) -> 'aerial' -> 'outline' is not null and (select count(*) = 2 from storage.objects where bucket_id = 'listing-photos'), 'a reviewer sees the photo from above');
+select pg_temp.check_that(not exists (select 1 from storage.objects where bucket_id = 'seller-id'), 'an ID opens only after the opening is written down');
+select public.open_id_photo(pg_temp.id('a1') || '/id.jpg');
 select pg_temp.check_that(exists (select 1 from storage.objects where bucket_id = 'seller-id') and exists (select 1 from storage.objects where bucket_id = 'land-documents'), 'a reviewer can open the papers');
 select pg_temp.check_that(pg_temp.blocked($q$select public.decide_listing(pg_temp.the('listing'), true)$q$), 'not without the ID seen and our own search');
 select public.record_seller_check(pg_temp.the('listing'), 'identity', true);

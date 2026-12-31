@@ -357,7 +357,21 @@ Bottom tabs to begin with: **My land, Learn, Settings**. In Phase 5: **Find land
 
 **Decision, 31 Dec 2026 (Aaron):** the marketplace is switched on in the live database before the Phase 4 pilot, so all five tabs show. Commission and the Growth Map stay off. Every other marketplace rule still holds: no land file, no listing, and a person approves each one.
 
-**Decision, 31 Dec 2026 (Aaron):** the app follows the approved design files (110 screens, from "Ttaka handoff.zip"). The rules are in `DESIGN.md`. Screens 1 to 73 and 108 are built. Screens 74 to 107, 109 and 110 (surveyors, land companies, other professionals, buyers abroad) wait: they need new tables, database rules and real people. Two things in the design are left out on purpose, because the app has no true number for them: how many people looked at a listing, and a public link for a listing.
+**Decision, 31 Dec 2026 (Aaron):** the app follows the approved design files (110 screens, from "Ttaka handoff.zip"). The rules are in `DESIGN.md`. Screens 1 to 73 and 108 are built. Later the same day he asked for the rest: screens 74 to 107, 109 and 110 (surveyors, land companies, other professionals, buyers abroad), selling in separate steps, how many people looked at a listing, a public link for a listing, and alerts for new land. They are built, their four migrations (`20261231090000` to `20261231102000`) are live, and `helpers_enabled` is on. Aaron chose to switch it on before the first surveyor, company or advocate has joined, so that they can join. The text about buying and signing from abroad shows with its label that an advocate has not reviewed it.
+
+**Decision, 31 Dec 2026 (Aaron):** live video, phone notifications and text messages are built too. The migration `20261231110000` and the functions `call-relay`, `send-notifications` and `send-text` are live. The first two do nothing useful until their keys are there, and text messages stay off. The video call is Ttaka's own: no other app opens.
+
+| Part | How it works | What it needs outside the code |
+|---|---|---|
+| Video call at the land | A call belongs to one open visit of a person who may use video. WebRTC runs in a small web page (`lib/video/html.ts`), so the app has no extra package for it. The phones find each other through `call_step` in the database, which checks the permission every time, so taking video away ends the call. Nothing is recorded. | A relay for mobile networks that block direct calls: a Cloudflare Realtime TURN key as the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` of the function `call-relay`. Without it many calls on mobile data will not get through. |
+| Notifications (Android) | Rows in `notifications` for people who switched them on, sent by the function `send-notifications` through Firebase. They never say what was written, a name, a price or which land. iPhone comes with the Apple account. | A Firebase project: `google-services.json` in the build (`android.googleServicesFile` in `app.json`), its service account key as the secret `FCM_SERVICE_ACCOUNT`, and `notify_url` in `app_settings`. |
+| Text messages | **Version 2, off.** The function `send-text` sends the link for a visit or an agreement through Africa's Talking, with fixed words, only to Ugandan mobile numbers, 20 a day for each person. The number is never kept. | The secrets `AT_USERNAME`, `AT_API_KEY`, `WEB_URL` and, if there is one, `AT_SENDER_ID`. Then `texts_enabled` in `app_settings`. |
+
+**The next Android build must start with `npx expo prebuild --clean`.** The `android` folder from before still removes the microphone permission, and then nobody can hear the other side in a call.
+
+**Web version:** `vercel.json` has the settings (project `ttaka`, chosen by Aaron). It is not online yet. When it is, its address goes into `EXPO_PUBLIC_WEB_URL` and into the secret `WEB_URL`. Links for helpers and for people who must agree need it. Search engines are asked not to list the pages.
+
+The web version holds only the pages of the app. Land files stay on the phone and in the private storage of the LandTracker database.
 
 Style: calm and official rather than playful. Short sentences, large touch areas (48 px or more), and status always shown by **word and icon**, never by colour alone. Test on a low-cost Android phone in sunlight.
 

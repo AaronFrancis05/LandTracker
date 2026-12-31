@@ -14,7 +14,9 @@ import { t } from "@/i18n";
 import { NO_FILTERS, PAGE_SIZE, searchListings, type SearchFilters } from "@/lib/market/api";
 import { toArea } from "@/lib/market/area";
 import { AMOUNTS, NO_MORE, readMore, type MoreParams } from "@/lib/market/filters";
+import { addAlert } from "@/lib/market/selling";
 import { PURPOSES, type Purpose } from "@/lib/market/types";
+import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
 
 export default function FindLand() {
@@ -46,6 +48,7 @@ export default function FindLand() {
     const onMap = found?.find((listing) => listing.id === chosenId && places.some((place) => place.id === chosenId)) ?? found?.find((listing) => listing.id === firstPlace);
 
     const isMap = view === "map";
+    const more = () => router.push({ pathname: "/filters", params: { tenure, minPrice, maxPrice, minSize, maxSize, area: here.area, purpose: here.purpose ?? "" } });
     const bar = (
         <View className="gap-3.5">
             <View className="min-h-14 flex-row items-center rounded-[16px] border border-border bg-paper pl-4.5 pr-1.5" style={isMap ? shadows.float : shadows.button}>
@@ -78,7 +81,7 @@ export default function FindLand() {
                     />
                 ) : null}
                 <View>
-                    <IconButton icon="list" size={23} label={t("find.filters")} onPress={() => router.push({ pathname: "/filters", params: { tenure, minPrice, maxPrice, minSize, maxSize, area: here.area, purpose: here.purpose ?? "" } })} />
+                    <IconButton icon="list" size={23} label={t("find.filters")} onPress={more} />
                     {chosen > 0 ? <View className="absolute right-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-paper bg-primary" /> : null}
                 </View>
             </View>
@@ -106,7 +109,18 @@ export default function FindLand() {
     const empty = found?.length === 0;
     const none = empty ? <EmptyState icon="search" title={t(narrowed ? "find.emptyTitle" : "find.noneTitle")} body={t(narrowed ? "find.emptyBody" : "find.noneBody")} /> : null;
     const wrong = failed ? <ErrorState offline old={Boolean(found)} onRetry={retry} /> : null;
-    const saved = <IconButton icon="heart" size={27} label={t("saved.title")} onPress={() => router.push("/saved")} />;
+    const { busy, error, run } = useAction();
+    const tell = () =>
+        void run(async () => {
+            await addAlert(filters);
+            router.push("/alerts");
+        });
+    const saved = (
+        <>
+            <IconButton icon="bell" size={26} label={t("alert.title")} onPress={() => router.push("/alerts")} />
+            <IconButton icon="heart" size={27} label={t("saved.title")} onPress={() => router.push("/saved")} />
+        </>
+    );
 
     if (isMap && !empty) {
         return (
@@ -136,7 +150,17 @@ export default function FindLand() {
     }
     return (
         <View className="flex-1">
-            <Screen tab title={t("find.title")} onRefresh={reload} action={saved} footer={empty && narrowed ? <Button kind="secondary" label={t("find.clear")} onPress={clear} /> : undefined}>
+            <Screen tab title={t("find.title")} onRefresh={reload} action={saved} error={error}
+                footer={
+                    empty ? (
+                        <>
+                            <Button icon="bell" label={t("alert.add")} busy={busy} onPress={tell} />
+                            {narrowed ? <Button kind="secondary" label={t("alert.change")} onPress={more} /> : null}
+                            {narrowed ? <Button kind="quiet" label={t("find.clear")} onPress={clear} /> : null}
+                        </>
+                    ) : undefined
+                }
+            >
                 {bar}
                 {wrong}
                 {!found && !failed ? <Loading shape="listings" /> : null}

@@ -8,6 +8,7 @@ import { Initials } from "@/components/Avatar";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { ListingPhoto } from "@/components/market/ListingPhoto";
 import { usePageWidth } from "@/components/market/ListingRow";
+import { agreeWords } from "@/components/market/SellSteps";
 import { StoredPhoto } from "@/components/market/StoredPhoto";
 import { Loading, LoadingPhoto } from "@/components/Skeleton";
 import { Body, Button, Card, ErrorState, Facts, Group, Heading, Notice, Pair, Row, Screen, Section, Small, StatusLabel, StatusLine, TextField, Title, type FieldRef } from "@/components/ui";
@@ -17,7 +18,7 @@ import { displayStatus } from "@/lib/checks";
 import { confirm } from "@/lib/confirm";
 import { formatDate, formatNumber } from "@/lib/format";
 import { checkName, describeLand, numbersText, placeText } from "@/lib/landFile";
-import { decideListing, decideReport, recordPlatformSearch, recordSellerCheck, reviewListing, signedUrl } from "@/lib/market/api";
+import { decideListing, decideReport, openIdPhoto, recordPlatformSearch, recordSellerCheck, reviewListing, signedUrl } from "@/lib/market/api";
 import type { ListingReport, Review } from "@/lib/market/types";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
@@ -29,7 +30,7 @@ interface PartProps {
 }
 
 const MISSING: Partial<Record<string, TextKey>> = {
-    type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId", duplicate: "missing.duplicate",
+    type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId", person_said_no: "sell.agreeNo", person_not_answered: "missing.person_not_answered", duplicate: "missing.duplicate",
     identity_not_seen: "missing.identity_not_seen", organisation: "missing.organisation", platform_search: "missing.platform_search",
     open_report: "missing.open_report", agreement: "missing.agreement",
 };
@@ -40,7 +41,7 @@ const missingText = (code: string) => {
     return key ? t(key) : code;
 };
 const PHOTO_HEIGHT = 206;
-const open = async (bucket: "seller-id" | "land-documents", path: string) => Linking.openURL(await signedUrl(bucket, path));
+const openPaper = async (path: string) => Linking.openURL(await signedUrl("land-documents", path));
 
 export default function ReviewScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -83,6 +84,8 @@ export default function ReviewScreen() {
                     { label: t("listing.sizeLabel"), value: t("listing.size", { size: formatNumber(review.size_m2) }) },
                     { label: t("listing.use"), value: t(`purpose.${review.purpose}`) },
                     { label: t("review.numbers"), value: numbersText(file) || t("listing.noNumbers") },
+                    { label: t("review.measured"), value: t(review.survey ? "listing.measuredBy" : review.measured === "plan" ? "listing.planSaid" : "listing.notMeasured") },
+                    ...(review.lives_there ? [{ label: t("review.lives"), value: t(`lives.${review.lives_there}`) }] : []),
                 ]}
             />
             {latitude !== null && longitude !== null ? <Button kind="secondary" icon="map-pin" label={t("file.locationOpen")} onPress={() => void openInMaps(latitude, longitude)} /> : null}
@@ -92,6 +95,21 @@ export default function ReviewScreen() {
                     <Group>
                         {review.people.map((person, index) => (
                             <Row key={index} leading={<Initials name={person.name} size={42} />} label={person.name} detail={t(`relation.${person.relation}` as TextKey)} />
+                        ))}
+                    </Group>
+                </Section>
+            ) : null}
+            {review.must_agree?.length ? (
+                <Section title={t("review.mustAgree")}>
+                    <Group>
+                        {review.must_agree.map((person) => (
+                            <Row
+                                key={person.id}
+                                leading={<Initials name={person.name} size={42} />}
+                                label={person.name}
+                                detail={person.removed ? t("review.takenOff") : undefined}
+                                status={{ sign: person.answer === "yes" ? "done" : person.answer === "no" ? "stop" : "attention", text: agreeWords(person) }}
+                            />
                         ))}
                     </Group>
                 </Section>
@@ -142,7 +160,7 @@ function Checks({ review, act }: PartProps) {
                                 {check.checked_by_name ? <Small>{`${t("report.checkedBy", { name: check.checked_by_name })} ${check.checked_on ? t("report.checkedOn", { date: formatDate(check.checked_on) }) : ""}`}</Small> : null}
                             </View>
                             {papers.map((paper, index) => (
-                                <Row key={paper.id} icon="file-text" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => open("land-documents", paper.path))} />
+                                <Row key={paper.id} icon="file-text" label={t("review.openPaper", { number: index + 1 })} onPress={() => act(() => openPaper(paper.path))} />
                             ))}
                         </View>
                     );
@@ -159,7 +177,7 @@ function SellerPapers({ review, busy, act }: PartProps) {
             {review.organisation ? <Body>{`${review.organisation.name}, ${review.organisation.registration_no}`}</Body> : null}
             {review.id_files.length === 0 ? <Notice title={t("review.idNone")} /> : null}
             {review.id_files.map((path) => (
-                <Button key={path} kind="secondary" icon="external-link" label={t("review.idOpen")} onPress={() => act(() => open("seller-id", path))} />
+                <Button key={path} kind="secondary" icon="external-link" label={t("review.idOpen")} onPress={() => act(async () => Linking.openURL(await openIdPhoto(path)))} />
             ))}
             {types.map((type) => {
                 const last = review.seller_checks.filter((check) => check.check_type === type).at(-1);

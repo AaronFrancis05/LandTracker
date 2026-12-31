@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 
+import { buying, signing } from "@/content/abroad";
 import { checkOrder, checks } from "@/content/checks";
 import { consent } from "@/content/consent";
 import { money } from "@/content/money";
@@ -9,9 +10,9 @@ import { peopleNotice } from "@/content/people-notice";
 import { sellerTerms } from "@/content/seller-terms";
 import { isReviewed } from "@/content/types";
 
-const text = JSON.stringify([checks, guides]);
+const text = JSON.stringify([checks, guides, buying, signing]);
 
-const legal = [...checks, ...guides, consent, peopleNotice, sellerTerms, money];
+const legal = [...checks, ...guides, consent, peopleNotice, sellerTerms, money, buying, signing];
 
 describe("content", () => {
     it("has the 20 checks from the handover and the citizenship check, each listed once in the order", () => {
@@ -22,6 +23,10 @@ describe("content", () => {
 
     it("gives a source for every check based on the law", () => {
         expect(checks.filter((check) => check.basis !== "practice" && check.sources.length === 0)).toEqual([]);
+    });
+
+    it("gives a source for the rules on buying and signing from abroad", () => {
+        for (const item of [buying, signing]) expect(item.sources.length).toBeGreaterThan(0);
     });
 
     it("has both a reviewer and a date, or neither", () => {

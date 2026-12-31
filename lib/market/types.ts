@@ -7,6 +7,42 @@ export type ListingStatus = "draft" | "in_review" | "live" | "paused" | "under_o
 export const REPORT_REASONS = ["not_owner", "disputed", "scam", "already_sold", "wrong_details", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
+/** What the seller answered to "Has it been measured?" */
+export type Measured = "plan" | "surveyor" | "not_yet";
+export const LIVES_THERE = ["nobody", "tenant", "family"] as const;
+export type LivesThere = (typeof LIVES_THERE)[number];
+export const MUST_AGREE = ["spouse", "child", "family", "co_owner", "clan", "other"] as const;
+export type MustAgreeRelation = (typeof MUST_AGREE)[number];
+
+/** Somebody who must agree to the sale. They answer for themselves, with a link of their own. */
+export interface MustAgree {
+    id: string;
+    name: string;
+    relation: MustAgreeRelation;
+    asked_at: string | null;
+    answer: "yes" | "no" | null;
+    answered_at: string | null;
+    removed: boolean;
+}
+
+/** What a surveyor measured. It shows the size and the edges, never who owns the land. */
+export interface SurveyFacts {
+    surveyor_name: string;
+    size_m2: number;
+    corners: number;
+    /** In metres, one after the other around the land. Empty when they were not given. */
+    sides: number[];
+    neighbours_there: number;
+    neighbours_total: number;
+    measured_on: string;
+}
+
+/** What the seller answered in the steps. Old listings have no answers. */
+interface SellerAnswers {
+    measured?: Measured | null;
+    lives_there?: LivesThere | null;
+}
+
 export interface ListingCard {
     id: string;
     area_name: string;
@@ -31,7 +67,10 @@ export interface ListingCheck {
     has_proof: boolean;
 }
 
-export interface Listing extends ListingCard {
+export interface Listing extends ListingCard, SellerAnswers {
+    survey?: SurveyFacts | null;
+    /** A company that stands in for the seller. */
+    helper_name?: string | null;
     description: string | null;
     reviewer_name: string | null;
     expires_at: string | null;
@@ -46,7 +85,8 @@ export interface Listing extends ListingCard {
 }
 
 /** The seller's own row. */
-export interface MyListing {
+export interface MyListing extends SellerAnswers {
+    survey_request_id?: string | null;
     id: string;
     land_file_id: string;
     organisation_id: string | null;
@@ -112,6 +152,8 @@ export interface Message {
     sender_id: string;
     body: string;
     created_at: string;
+    /** The company that wrote it for the seller. */
+    helper_name?: string | null;
 }
 
 export interface Visit {
@@ -142,7 +184,9 @@ export interface ReviewRow {
 }
 
 /** What a reviewer sees. It never holds the price or the commission. */
-export interface Review {
+export interface Review extends SellerAnswers {
+    survey?: SurveyFacts | null;
+    must_agree?: MustAgree[];
     id: string;
     status: ListingStatus;
     status_reason: string | null;

@@ -7,7 +7,7 @@ import { Platform, Text, View } from "react-native";
 import { Avatar } from "@/components/Avatar";
 import { Press } from "@/components/motion";
 import { SyncProblem, SyncSign } from "@/components/SyncStatus";
-import { Button, Choices, Email, Group, Icon, LargeText, Row, Screen, Section, Small } from "@/components/ui";
+import { Button, Choices, Email, Group, Hint, Icon, LargeText, Row, Screen, Section, Small, Switch } from "@/components/ui";
 import { shadows } from "@/constants/theme";
 import { languages, t } from "@/i18n";
 import { knownMe, readMe, type Me } from "@/lib/account";
@@ -15,6 +15,8 @@ import { confirm } from "@/lib/confirm";
 import { downloadMyData } from "@/lib/exportData";
 import { formatDate } from "@/lib/format";
 import type { SellerIdNow } from "@/lib/market/sellerId";
+import { phoneCanBeTold } from "@/lib/notify/phone";
+import { usePhoneNotices } from "@/lib/notify/useNotices";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
 import { useLoad } from "@/lib/useLoad";
@@ -29,6 +31,8 @@ export default function Settings() {
     const me = knownMe(view);
     const hasPassword = me?.ways.includes("email");
     const { busy, error, run } = useAction();
+    const notices = usePhoneNotices();
+    const changeNotices = useAction();
 
     const askSignOut = async () => {
         await syncNow();
@@ -48,6 +52,16 @@ export default function Settings() {
             <ProfileCard me={me} email={user?.email ?? ""} />
             <SyncProblem />
 
+            {features.helpers_enabled ? (
+                <Section title={t("settings.help")}>
+                    <Group>
+                        <Row icon="users" label={t("help.row")} detail={t("help.rowHelp")} onPress={() => router.push("/helpers")} />
+                        <Row icon="plane" label={t("abroad.title")} detail={t("abroad.detail")} onPress={() => router.push("/abroad")} />
+                        <Row icon="ruler" label={t("work.start")} detail={t("work.startHelp")} onPress={() => router.push("/work")} />
+                    </Group>
+                </Section>
+            ) : null}
+
             {me && (hasPassword || me.sellerId || me.reviewer) ? (
                 <Section title={t("settings.account")}>
                     <Group>
@@ -55,6 +69,15 @@ export default function Settings() {
                         {me.sellerId ? <Row icon="id-card" label={t("nationalId.title")} detail={idWords(me.sellerId)} onPress={() => router.push("/profile/id")} /> : null}
                         {me.reviewer ? <Row icon="search-check" label={t("review.row")} onPress={() => router.push("/review")} /> : null}
                     </Group>
+                </Section>
+            ) : null}
+
+            {phoneCanBeTold && features.marketplace_enabled ? (
+                <Section title={t("notify.title")}>
+                    <Group>
+                        <Switch label={t("notify.row")} detail={t("notify.rowHelp")} value={notices.on} onChange={(on) => void changeNotices.run(() => notices.set(on))} />
+                    </Group>
+                    {changeNotices.error ? <Hint icon="circle-alert">{changeNotices.error}</Hint> : null}
                 </Section>
             ) : null}
 
@@ -68,7 +91,7 @@ export default function Settings() {
                 <Group>
                     <Row icon="lock" label={t("settings.privacy")} onPress={() => router.push("/privacy")} />
                     {Platform.OS === "web" ? null : <Row icon="smartphone" label={t("settings.permissions")} detail={t("settings.permissionsHelp")} disabled={busy} onPress={() => void run(openSettings)} />}
-                    <Row acts icon="download" label={t("settings.download")} disabled={busy} onPress={() => void run(downloadMyData)} />
+                    <Row acts icon="download" label={t("settings.download")} disabled={busy} onPress={() => void run(() => downloadMyData(features.helpers_enabled))} />
                     {hasConsent ? <Row acts icon="ban" label={t("settings.withdraw")} disabled={busy} onPress={() => void run(askWithdraw)} /> : null}
                     <Row danger icon="trash" label={t("settings.delete")} disabled={busy} onPress={() => void run(askDelete)} />
                 </Group>

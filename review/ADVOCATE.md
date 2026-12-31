@@ -762,6 +762,54 @@ A draft. Square brackets are business decisions that nobody has made yet.
 
 ---
 
+## Buying from abroad: who may buy what
+
+**A Ugandan citizen:**
+
+- Land with a title
+- Kibanja or customary land
+- A lease
+
+**Not a Ugandan citizen:**
+
+- A lease, up to 99 years
+
+**Not allowed for them:**
+
+- Mailo or freehold land
+
+Two passports? Have proof of your Ugandan citizenship ready. If you gave it up, ask an advocate first.
+
+**Sources:** [Land Act, Cap 236](https://ulii.org/akn/ug/act/1998/16/eng@2023-12-31); [Constitution, article 237](https://www.uggovagent.ug/constitution/article-237); [Uganda Citizenship Regulations 2009](https://www.immigration.go.ug/sites/default/files/2021-06/Uganda-Citizenship-Regulations-%202009.pdf)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
+## Signing from abroad (power of attorney)
+
+- Your own advocate writes it.
+- It names this one plot and nothing else.
+- It has an end date.
+- You sign it in front of a notary, or of an officer at the Ugandan embassy. Ask your advocate who may be the witness in your country.
+- Your advocate registers it in Uganda within four months of the day you sign.
+
+**It must not let them:**
+
+- Sell the land later
+- Borrow money against it
+- Receive your money
+
+**Sources:** [Registration of Titles Act, sections 130 and 131 (Ministry of Lands copy)](https://mlhud.go.ug/wp-content/uploads/2024/09/RTA-CHAPTER-240.pdf); [Registration of Titles Act, Cap 240](https://ulii.org/akn/ug/act/ord/1922/22/eng@2023-12-31)
+
+**Correct as written?** yes / no
+
+**Changes:**
+
+---
+
 ## When somebody asks for money
 
 Advice written for the app, not law.

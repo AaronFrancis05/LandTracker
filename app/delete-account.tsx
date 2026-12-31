@@ -9,7 +9,7 @@ import { useAction } from "@/lib/useAction";
 
 /** Anyone can open this without the app. Google Play needs a web address that explains how to delete an account. */
 export default function DeleteAccount() {
-    const { user } = useApp();
+    const { user, features } = useApp();
     const { busy, error, run } = useAction();
     return (
         <Screen
@@ -19,7 +19,7 @@ export default function DeleteAccount() {
             footer={
                 <>
                     <Button label={t(user ? "deleteAccount.open" : "signIn.title")} onPress={() => (user ? router.navigate("/settings") : router.push("/sign-in"))} />
-                    {user ? <Button kind="secondary" icon="download" label={t("settings.download")} busy={busy} onPress={() => void run(downloadMyData)} /> : null}
+                    {user ? <Button kind="secondary" icon="download" label={t("settings.download")} busy={busy} onPress={() => void run(() => downloadMyData(features.helpers_enabled))} /> : null}
                 </>
             }
         >

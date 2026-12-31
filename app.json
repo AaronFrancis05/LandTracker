@@ -14,6 +14,7 @@
     },
     "android": {
       "package": "com.ttaka.app",
+      "permissions": ["android.permission.MODIFY_AUDIO_SETTINGS"],
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "backgroundColor": "#0a4632",
@@ -46,7 +47,7 @@
         {
           "photosPermission": "Ttaka needs your photos so you can add one as proof.",
           "cameraPermission": "Ttaka needs the camera so you can take photos as proof.",
-          "microphonePermission": false
+          "microphonePermission": "Ttaka needs the microphone so your helper hears you in a video call."
         }
       ],
       [
@@ -61,6 +62,7 @@
       ],
       ["expo-secure-store", { "faceIDPermission": false }],
       "expo-web-browser",
+      ["expo-notifications", { "icon": "./assets/images/notification-icon.png", "color": "#0a4632", "defaultChannel": "news" }],
       "expo-apple-authentication",
       "./plugins/with-material-theme"
     ],

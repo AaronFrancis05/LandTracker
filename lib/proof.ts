@@ -55,7 +55,7 @@ export async function pick(source: ProofSource, square = false): Promise<Picked 
 }
 
 /** Where a site photo was taken. Never blocks the photo: no permission simply means no location. */
-async function whereTaken() {
+export async function whereTaken() {
     try {
         if (!(await Location.requestForegroundPermissionsAsync()).granted) return null;
         const recent = await Location.getLastKnownPositionAsync({ maxAge: 60_000, requiredAccuracy: 100 });

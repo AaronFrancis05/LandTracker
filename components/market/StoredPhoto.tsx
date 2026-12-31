@@ -4,28 +4,29 @@ import { View } from "react-native";
 
 import { Icon } from "@/components/ui";
 import { motion } from "@/constants/theme";
-import { signedUrl } from "@/lib/market/api";
+import { signedUrl, type Bucket } from "@/lib/market/api";
 
 interface Props {
     path: string;
     label: string;
     height?: number;
     width?: number | "100%";
+    bucket?: Bucket;
 }
 
-export function StoredPhoto({ path, label, height = 200, width = "100%" }: Props) {
+export function StoredPhoto({ path, label, height = 200, width = "100%", bucket = "listing-photos" }: Props) {
     const [url, setUrl] = useState<string | null>(null);
     const [missing, setMissing] = useState(false);
     useEffect(() => {
         let current = true;
-        signedUrl("listing-photos", path).then(
+        signedUrl(bucket, path).then(
             (link) => current && setUrl(link),
             () => current && setMissing(true),
         );
         return () => {
             current = false;
         };
-    }, [path]);
+    }, [bucket, path]);
     return (
         <View className="items-center justify-center bg-soft" style={{ width, height }}>
             {/* Grey while the photo is on its way. The sign comes only when there is no internet or the photo does not open. */}

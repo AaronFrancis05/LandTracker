@@ -4,9 +4,10 @@ import { View } from "react-native";
 
 import { NotFound } from "@/components/NotFound";
 import { Loading } from "@/components/Skeleton";
-import { Button, EmptyState, ErrorState, LinkCard, Screen, Segments, TextField } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Group, LinkCard, Row, Screen, Section, Segments, TextField } from "@/components/ui";
 import { t } from "@/i18n";
 import { formatDate } from "@/lib/format";
+import { proQueue } from "@/lib/helpers/api";
 import { myProfile, reviewQueue, saveMyName } from "@/lib/market/api";
 import { useApp } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
@@ -14,18 +15,21 @@ import { useLoad } from "@/lib/useLoad";
 
 /** Works on a phone and in a browser. The database refuses anyone who is not a reviewer. */
 export default function ReviewList() {
-    const { user } = useApp();
+    const { user, features } = useApp();
+    const withPros = features.helpers_enabled;
     const userId = user?.id;
     const read = useCallback(async () => {
         const profile = userId ? await myProfile(userId) : null;
         if (profile?.role !== "reviewer") return null;
-        return { name: profile.display_name, rows: await reviewQueue() };
-    }, [userId]);
+        const [rows, pros] = await Promise.all([reviewQueue(), withPros ? proQueue() : []]);
+        return { name: profile.display_name, rows, pros };
+    }, [userId, withPros]);
     const { data, failed, reload, retry } = useLoad(read);
     const [part, setPart] = useState<"all" | "ready" | "waiting">("all");
     if (data === null) return <NotFound />;
     if (data && !data.name?.trim()) return <NameForm userId={userId ?? ""} onDone={reload} />;
     const rows = data?.rows ?? [];
+    const pros = data?.pros ?? [];
     const ready = rows.filter((row) => row.missing.length === 0);
     const waiting = rows.filter((row) => row.missing.length > 0);
     const shown = part === "ready" ? ready : part === "waiting" ? waiting : rows;
@@ -34,7 +38,7 @@ export default function ReviewList() {
         <Screen back large title={t("review.title")} lead={rows.length > 0 ? t(rows.length === 1 ? "review.needOne" : "review.need", { count: rows.length }) : undefined} onRefresh={reload}>
             {failed ? <ErrorState offline old={Boolean(data)} onRetry={retry} /> : null}
             {!data && !failed ? <Loading shape="iconRows" /> : null}
-            {data && rows.length === 0 ? <EmptyState icon="file-text" title={t("review.emptyTitle")} /> : null}
+            {data && rows.length + pros.length === 0 ? <EmptyState icon="file-text" title={t("review.emptyTitle")} /> : null}
             {rows.length > 0 ? (
                 <>
                     <Segments
@@ -62,6 +66,21 @@ export default function ReviewList() {
                         ))}
                     </View>
                 </>
+            ) : null}
+            {pros.length > 0 ? (
+                <Section title={t("proReview.row")}>
+                    <Group>
+                        {pros.map((pro) => (
+                            <Row
+                                key={pro.id}
+                                label={pro.name}
+                                detail={[t(`help.${pro.kind}`), pro.area_name].join(", ")}
+                                status={{ sign: "attention", text: pro.open_reports > 0 ? reports(pro.open_reports) : t(pro.new_paper ? "proReview.newPaper" : "proReview.waiting") }}
+                                onPress={() => router.push({ pathname: "/review/pro/[id]", params: { id: pro.id } })}
+                            />
+                        ))}
+                    </Group>
+                </Section>
             ) : null}
         </Screen>
     );

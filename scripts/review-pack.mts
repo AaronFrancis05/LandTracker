@@ -6,6 +6,7 @@ import { checks } from "../content/checks/index.ts";
 import { consent } from "../content/consent.ts";
 import { guides } from "../content/guides/index.ts";
 import { money } from "../content/money.ts";
+import { buying, signing } from "../content/abroad.ts";
 import { peopleNotice } from "../content/people-notice.ts";
 import { sellerTerms } from "../content/seller-terms.ts";
 import type { Reviewable } from "../content/types.ts";
@@ -45,6 +46,8 @@ const pack = [
     `## What people agree to when they sign up (${consent.version})`, "", "Square brackets are facts the company must supply.", "", ...consent.en.parts.flatMap(({ title, points }) => [`**${title}**`, "", ...lines(points), ""]), consent.en.age, "", "Two boxes, both empty at first:", "", ...lines(consent.en.agree), "", `**Sources:** ${sourcesOf(consent)}`, "", "**Is this enough for consent under the Data Protection and Privacy Act, including storage outside Uganda?** yes / no", "", "**Changes:**", "", "---", "",
     "## What users send to the people they record", "", "A draft written for the app, not taken from the draft answers. The app does not show this one yet. Square brackets are facts the company must supply.", "", peopleNotice.en, "", ...answer(peopleNotice),
     `## What sellers agree to (${sellerTerms.version})`, "", "A draft. Square brackets are business decisions that nobody has made yet.", "", ...lines(sellerTerms.en), "", ...answer(sellerTerms),
+    "## Buying from abroad: who may buy what", "", "**A Ugandan citizen:**", "", ...lines(buying.en.citizen), "", "**Not a Ugandan citizen:**", "", ...lines(buying.en.other), "", "**Not allowed for them:**", "", ...lines(buying.en.otherNot), "", buying.en.twoPassports, "", ...answer(buying),
+    "## Signing from abroad (power of attorney)", "", ...lines(signing.en.steps), "", "**It must not let them:**", "", ...lines(signing.en.never), "", ...answer(signing),
     "## When somebody asks for money", "", "Advice written for the app, not law.", "", "**Never pay to:**", "", ...lines(money.en.never), "", "**If you already paid:**", "", ...lines(money.en.already), "", ...answer(money),
     "## Questions", "",
     ...lines([
@@ -66,11 +69,15 @@ writeFileSync("review/ADVOCATE.md", pack.join("\n"));
 const cell = (text: string) => `"${text.replace(/"/g, '""')}"`;
 const MAY_CHANGE = "Please translate this last. The sign-up text may still change: an advocate has not approved it.";
 const DRAFT = "Draft: an advocate may still change this.";
-const note = (name: string) => (name.startsWith("consent.") ? MAY_CHANGE : /^(sellerTerms|guide|money)\.|^peopleNotice$|^check\.\w+\.\w/.test(name) ? DRAFT : "");
+const note = (name: string) => (name.startsWith("consent.") ? MAY_CHANGE : /^(sellerTerms|guide|money|buying|signing)\.|^peopleNotice$|^check\.\w+\.\w/.test(name) ? DRAFT : "");
 const rows: [string, string][] = [
     ...Object.entries(en),
     ...consent.en.parts.flatMap(({ title, points }, part): [string, string][] => [[`consent.part.${part}`, title], ...points.map((text, index): [string, string] => [`consent.part.${part}.${index}`, text])]),
     ["consent.age", consent.en.age],
+    ...(["citizen", "other", "otherNot"] as const).flatMap((list) => buying.en[list].map((text, index): [string, string] => [`buying.${list}.${index}`, text])),
+    ["buying.twoPassports", buying.en.twoPassports],
+    ...signing.en.steps.map((text, index): [string, string] => [`signing.steps.${index}`, text]),
+    ...signing.en.never.map((text, index): [string, string] => [`signing.never.${index}`, text]),
     ...money.en.never.map((text, index): [string, string] => [`money.never.${index}`, text]),
     ...money.en.already.map((text, index): [string, string] => [`money.already.${index}`, text]),
     ...consent.en.agree.map((text, index): [string, string] => [`consent.box.${index}`, text]),

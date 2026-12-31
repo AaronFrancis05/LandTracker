@@ -72,6 +72,7 @@ export default function MyLand() {
                 <Sheet title={t("land.add")} lead={t("land.addHelp")} onClose={() => setAdding(false)}>
                     <PhotoCard photo="grass" label={t("land.addCheck")} detail={t("land.addCheckHelp")} onPress={then(check)} />
                     <PhotoCard photo="gate" label={t("land.addSell")} detail={t("land.addSellHelp")} onPress={then(() => router.push("/sell"))} />
+                    {features.helpers_enabled ? <PhotoCard photo="survey" label={t("help.row")} detail={t("help.detail")} onPress={then(() => router.push("/helpers"))} /> : null}
                 </Sheet>
             ) : null}
         </>

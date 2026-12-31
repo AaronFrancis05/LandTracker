@@ -11,10 +11,10 @@ import { useAction } from "@/lib/useAction";
 
 /** Anyone can open this without an account. Its web address is the privacy link for the app stores. */
 export default function Privacy() {
-    const { user } = useApp();
+    const { user, features } = useApp();
     const { busy, error, run } = useAction();
     return (
-        <Screen back title={t("privacy.title")} error={error} footer={user ? <Button kind="secondary" icon="download" label={t("settings.download")} busy={busy} onPress={() => void run(downloadMyData)} /> : undefined}>
+        <Screen back title={t("privacy.title")} error={error} footer={user ? <Button kind="secondary" icon="download" label={t("settings.download")} busy={busy} onPress={() => void run(() => downloadMyData(features.helpers_enabled))} /> : undefined}>
             {isReviewed(consent) ? null : <Hint>{t("consent.draft")}</Hint>}
             <ConsentPoints look="open" />
             <Point icon="landmark" title={t("about.title")}>

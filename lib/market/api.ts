@@ -7,11 +7,10 @@ import type {
 import type { Tenure } from "@/lib/checks";
 
 /** Every rule is enforced in the database (supabase/migrations). These only ask. */
-async function call<T>(name: string, values: Record<string, unknown> = {}): Promise<T> {
+export async function call<T>(name: string, values: Record<string, unknown> = {}): Promise<T> {
     return unwrap(await supabase.rpc(name, values)) as T;
 }
 
-const LISTING_COLUMNS = "id,land_file_id,organisation_id,price_ugx,size_m2,purpose,area_name,description,status,status_reason,commission_rate,expires_at";
 
 export interface SearchFilters {
     area: string;
@@ -45,7 +44,7 @@ export interface ListingDraft {
     organisationId: string | null;
 }
 export async function myListing(landFileId: string): Promise<MyListing | null> {
-    return (unwrap(await supabase.from("listings").select(LISTING_COLUMNS).eq("land_file_id", landFileId)) as MyListing[])[0] ?? null;
+    return (unwrap(await supabase.from("listings").select("*").eq("land_file_id", landFileId)) as MyListing[])[0] ?? null;
 }
 export async function myListingFileId(listingId: string): Promise<string | null> {
     const rows = unwrap(await supabase.from("listings").select("land_file_id").eq("id", listingId)) as { land_file_id: string }[];
@@ -121,11 +120,17 @@ export const reviewListing = (id: string) => call<Review>("review_listing", { p_
 export const recordSellerCheck = (id: string, type: string, ok: boolean) => call("record_seller_check", { p_listing_id: id, p_check_type: type, p_ok: ok });
 export const recordPlatformSearch = (id: string, issuedOn: string, matches: boolean, note: string) =>
     call("record_platform_search", { p_listing_id: id, p_issued_on: issuedOn, p_matches: matches, p_note: note });
+/** Opening an ID is written down first. Without that the storage gives nothing. */
+export async function openIdPhoto(path: string): Promise<string> {
+    await call("open_id_photo", { p_path: path });
+    return signedUrl("seller-id", path);
+}
 export const decideListing = (id: string, approve: boolean, reason: string) => call("decide_listing", { p_listing_id: id, p_approve: approve, p_reason: reason });
 export const decideReport = (id: string, uphold: boolean, message: string) => call("decide_report", { p_report_id: id, p_uphold: uphold, p_message: message });
 
 // ---------------------------------------------------------------- stored files
-export async function signedUrl(bucket: "listing-photos" | "seller-id" | "land-documents", path: string): Promise<string> {
+export type Bucket = "listing-photos" | "seller-id" | "land-documents" | "pro-papers" | "helper-files" | "visit-photos";
+export async function signedUrl(bucket: Bucket, path: string): Promise<string> {
     const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
     if (error) throw error;
     return data.signedUrl;

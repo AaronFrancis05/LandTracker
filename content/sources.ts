@@ -50,4 +50,9 @@ export const sources = {
         title: "Lubogo: open letter questioning Circular No. 02 of 2026",
         url: "https://muwado.com/administrative-circular-no-02-of-2026-on-land-subdivision-and-consolidation-legal-weaknesses-practical-challenges-and-recommended-corrections/",
     },
+    citizenshipRegulations: {
+        title: "Uganda Citizenship Regulations 2009",
+        url: "https://www.immigration.go.ug/sites/default/files/2021-06/Uganda-Citizenship-Regulations-%202009.pdf",
+    },
+    titlesActPdf: { title: "Registration of Titles Act, sections 130 and 131 (Ministry of Lands copy)", url: "https://mlhud.go.ug/wp-content/uploads/2024/09/RTA-CHAPTER-240.pdf" },
 } as const satisfies Record<string, Source>;

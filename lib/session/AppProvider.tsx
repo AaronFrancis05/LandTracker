@@ -5,6 +5,7 @@ import { AppState } from "react-native";
 import { consent as consentText } from "@/content/consent";
 import { setLanguage as setTextLanguage, type Language } from "@/i18n";
 import { deleteAllLocalCopies } from "@/lib/files";
+import { forgetThisPhone } from "@/lib/notify/phone";
 import { remote } from "@/lib/remote";
 import { deviceStore } from "@/lib/store/deviceStore";
 import { LandStore, type LandView } from "@/lib/store/landStore";
@@ -21,8 +22,12 @@ export interface Features {
     marketplace_enabled: boolean;
     commission_enabled: boolean;
     growth_enabled: boolean;
+    /** Surveyors, land companies, advocates and buying from abroad. */
+    helpers_enabled: boolean;
+    /** Ttaka sends links by text message itself. For version 2. */
+    texts_enabled: boolean;
 }
-const ALL_OFF: Features = { marketplace_enabled: false, commission_enabled: false, growth_enabled: false };
+const ALL_OFF: Features = { marketplace_enabled: false, commission_enabled: false, growth_enabled: false, helpers_enabled: false, texts_enabled: false };
 
 export type SyncState = "idle" | "saving" | SyncOutcome | "error";
 
@@ -83,7 +88,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     const [hasConsent, setHasConsent] = useState(() => store.meta<string>("consent") === consentText.version);
     const [language, setLanguageState] = useState<Language>(() => store.meta<Language>("language") ?? "en");
     const [syncState, setSyncState] = useState<SyncState>("idle");
-    const [features, setFeatures] = useState<Features>(() => store.meta<Features>("features") ?? ALL_OFF);
+    const [features, setFeatures] = useState<Features>(() => ({ ...ALL_OFF, ...store.meta<Partial<Features>>("features") }));
     const running = useRef<Promise<SyncState> | null>(null);
 
     const forgetUser = useCallback(async () => {
@@ -120,10 +125,18 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
     useEffect(() => {
         if (!isBackendConfigured) return;
         const read = async () => {
-            const { data } = await supabase.from("app_settings").select("marketplace_enabled,commission_enabled,growth_enabled").maybeSingle<Features>();
+            const { data } = await supabase.from("app_settings").select("*").maybeSingle<Partial<Features>>();
             if (!data) return;
-            setFeatures(data);
-            await store.setMeta("features", data);
+            // A switch that the database does not know yet is off. Helpers work with listings, so they need the marketplace too.
+            const next: Features = {
+                marketplace_enabled: data.marketplace_enabled === true,
+                commission_enabled: data.commission_enabled === true,
+                growth_enabled: data.growth_enabled === true,
+                helpers_enabled: data.helpers_enabled === true && data.marketplace_enabled === true,
+                texts_enabled: data.texts_enabled === true,
+            };
+            setFeatures(next);
+            await store.setMeta("features", next);
         };
         void read();
         const app = AppState.addEventListener("change", (state) => state === "active" && void read());
@@ -211,6 +224,7 @@ function Ready({ store, children }: { store: LandStore; children: ReactNode }) {
                 setHasConsent(false);
             },
             async signOut() {
+                await forgetThisPhone(store);
                 await forgetUser();
                 await supabase.auth.signOut({ scope: "local" });
             },

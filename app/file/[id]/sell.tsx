@@ -1,45 +1,44 @@
 import { router } from "expo-router";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { KeptNote } from "@/components/KeptNote";
 import { DocumentPhoto, LandPhoto } from "@/components/LandPhoto";
 import { AerialPhoto } from "@/components/market/AerialPhoto";
 import { ListingPhoto } from "@/components/market/ListingPhoto";
+import { ShareListing } from "@/components/market/ListingParts";
 import { openListing, usePageWidth } from "@/components/market/ListingRow";
+import { SELL_STEPS, SellSteps, type SellStep } from "@/components/market/SellSteps";
 import { SendId } from "@/components/market/SendId";
 import { NoLandFile } from "@/components/NotFound";
 import { Loading } from "@/components/Skeleton";
 import { DraftNote } from "@/components/Sources";
 import {
-    BigSign, Body, Button, Card, Chips, Choices, EmptyState, ErrorState, Group, Heading, Hint, Icon, Notice, Pair, Progress, Row, Screen, Section, Small, StatusLine, TextField, Title, Toggle, type FieldRef, type Sign,
+    BigSign, Body, Button, Card, EmptyState, ErrorState, Group, Heading, Hint, Icon, Notice, Pair, Progress, Row, Screen, Section, Small, StatusLine, TextField, Title, Toggle, type Sign,
 } from "@/components/ui";
 import { PAGE_WIDTH } from "@/constants/theme";
 import { sellerTerms } from "@/content/seller-terms";
 import { localized, t, type TextKey } from "@/i18n";
 import { confirm } from "@/lib/confirm";
 import { isVisible } from "@/lib/content";
-import { formatDate, formatNumber, formatUgxShort, parseAmount } from "@/lib/format";
-import { checkName, newId } from "@/lib/landFile";
-import {
-    addOrganisation, changeListing, commissionRate, listingTodo, myEnquiries, myListing, myListingReports, myOrganisations, replyToReport, saveListing, submitListing,
-} from "@/lib/market/api";
+import { formatDate, formatNumber, formatUgxShort } from "@/lib/format";
+import { checkName } from "@/lib/landFile";
+import { changeListing, commissionRate, listingTodo, myEnquiries, myListing, myListingReports, myOrganisations, replyToReport, submitListing } from "@/lib/market/api";
 import type { Aerial } from "@/lib/market/outline";
 import { MAX_PHOTOS, myAerial, publishedPhotos, publishPhoto, removeAerial, unpublishPhoto, type PublishedPhoto } from "@/lib/market/photos";
 import { isRead } from "@/lib/market/read";
-import { PURPOSES, type ListingReport, type MyListing, type Organisation, type Purpose } from "@/lib/market/types";
+import { listingNumbers, listingPeople } from "@/lib/market/selling";
+import type { ListingReport, MustAgree, MyListing } from "@/lib/market/types";
 import { useApp, useStore } from "@/lib/session/AppProvider";
-import type { LandDocument, LandFile } from "@/lib/store/types";
+import type { LandDocument } from "@/lib/store/types";
 import { useAction } from "@/lib/useAction";
-import { useDraft } from "@/lib/useDraft";
 import { useLandFile } from "@/lib/useLandFile";
 import { useLoad } from "@/lib/useLoad";
 
-const PAUSE_REASONS = ["problem", "checks_changed", "land_changed", "report", "seller_check", "search_differs"];
+const PAUSE_REASONS = ["problem", "checks_changed", "land_changed", "report", "seller_check", "search_differs", "person_said_no"];
 const PHOTO_HEIGHT = 206;
 
 /** What the seller can open from the first page. */
-type Part = "details" | "photos" | "aerial" | "id" | "checks" | "terms";
+type Part = "photos" | "aerial" | "id" | "checks" | "terms";
 
 interface PartProps {
     busy: boolean;
@@ -54,14 +53,21 @@ export default function Sell() {
         // The database checks what is online, so this phone's work goes first.
         if ((await syncNow()) === "offline") throw new Error("offline");
         const [listing, organisations] = await Promise.all([myListing(fileId), myOrganisations()]);
-        if (!listing) return { listing, organisations, todo: [], photos: [], aerial: null, reports: [] };
-        const [todo, photos, aerial, reports] = await Promise.all([listingTodo(listing.id), publishedPhotos(listing.id), myAerial(listing.id), myListingReports(listing.id)]);
-        return { listing, organisations, todo, photos, aerial, reports };
+        if (!listing) return { listing, organisations, todo: [], photos: [], aerial: null, reports: [], people: [] };
+        const [todo, photos, aerial, reports, people] = await Promise.all([listingTodo(listing.id), publishedPhotos(listing.id), myAerial(listing.id), myListingReports(listing.id), listingPeople(listing.id)]);
+        return { listing, organisations, todo, photos, aerial, reports, people };
     }, [fileId, syncNow]);
     const { data, failed, reload, retry } = useLoad(read);
     const { busy, error, run } = useAction();
     const [part, setPart] = useState<Part | null>(null);
+    const [step, setStep] = useState<SellStep | null>(null);
+    // The steps come one after another the first time. Later each one is opened by itself.
+    const [walking, setWalking] = useState(false);
     const back = () => setPart(null);
+    const change = (next: SellStep) => {
+        setWalking(false);
+        setStep(next);
+    };
     if (!land) return <NoLandFile />;
     if (!data) {
         return (
@@ -75,21 +81,10 @@ export default function Sell() {
             await work();
             await reload();
         });
-    const { listing, organisations, todo, photos, aerial, reports } = data;
-    if (!listing || part === "details") {
-        return (
-            <DetailsForm
-                file={land.file}
-                listing={listing}
-                organisations={organisations}
-                onBack={listing ? back : undefined}
-                onDone={async () => {
-                    await reload();
-                    back();
-                }}
-            />
-        );
-    }
+    const { listing, organisations, todo, photos, aerial, reports, people } = data;
+    const at = step ?? (listing ? null : 2);
+    if (at) return <SellSteps file={land.file} listing={listing} organisations={organisations} people={people} at={at} walking={walking || !listing} onStep={(next) => (setWalking(walking || !listing), setStep(next))} onDone={() => setStep(null)} reload={reload} />;
+    if (!listing) return null;
     const { status } = listing;
     const parts = { busy, act };
     const isDraft = status === "draft" || status === "paused";
@@ -104,18 +99,18 @@ export default function Sell() {
                 {part === "photos" ? <Photos listing={listing} documents={land.documents} photos={photos} error={error} onBack={back} {...parts} /> : null}
                 {part === "aerial" ? <FromAbove listing={listing} aerial={aerial} error={error} onBack={back} {...parts} /> : null}
                 {part === "id" ? <SellerId needed={todo.includes("identity")} error={error} onBack={back} {...parts} /> : null}
-                {part === "checks" ? <Missing todo={todo} fileId={fileId} onBack={back} /> : null}
+                {part === "checks" ? <Missing todo={todo} fileId={fileId} onBack={back} onPeople={() => (back(), change(4))} /> : null}
                 {part === "terms" ? <Terms error={error} busy={busy} onBack={back} onSend={send} /> : null}
             </>
         );
     }
     const told = <Reports reports={reports} {...parts} />;
-    if (isDraft) return <Draft listing={listing} todo={todo} aerial={aerial} photos={photos} error={error} onOpen={setPart} reports={told} />;
+    if (isDraft) return <Draft listing={listing} todo={todo} aerial={aerial} photos={photos} people={people} error={error} onOpen={setPart} onStep={walking ? setStep : change} walking={walking} reports={told} />;
     const withdraw = async () => {
         if (await confirm(t("sell.withdrawConfirm"), t("sell.withdraw"))) act(() => changeListing(listing.id, "withdraw"));
     };
     const takeDown = <Button kind="plain" label={t("sell.withdraw")} disabled={busy} onPress={() => void withdraw()} />;
-    if (status === "in_review") return <Sent error={error} takeDown={takeDown} onEdit={() => setPart("details")} />;
+    if (status === "in_review") return <Sent error={error} takeDown={takeDown} onEdit={() => change(2)} />;
     const published = status === "live" || status === "under_offer";
     const daysLeft = listing.expires_at ? (new Date(listing.expires_at).getTime() - new Date().getTime()) / 86_400_000 : 99;
     return (
@@ -125,6 +120,7 @@ export default function Sell() {
             title={t("sell.title")}
             error={error}
             photo={<ListingPhoto of={{ photo: photos[0]?.storage_path ?? null, aerial }} width={PAGE_WIDTH} height={PHOTO_HEIGHT} />}
+            action={published ? <ShareListing listing={listing} /> : undefined}
             footer={
                 published ? (
                     <>
@@ -147,22 +143,30 @@ export default function Sell() {
             ) : null}
             {status === "live" && daysLeft < 14 ? <Button kind="secondary" icon="refresh" label={t("sell.renew")} busy={busy} onPress={() => act(() => changeListing(listing.id, "renew"))} /> : null}
             {told}
-            {published ? <Published listing={listing} onEdit={() => setPart("details")} /> : null}
+            {published ? <Published listing={listing} onEdit={() => change(2)} /> : null}
         </Screen>
     );
 }
 
 function Published({ listing, onEdit }: { listing: MyListing; onEdit(): void }) {
     const store = useStore();
-    const { data } = useLoad(myEnquiries);
-    const asked = data?.filter((one) => one.listing_id === listing.id && one.i_am === "seller") ?? [];
+    const { features } = useApp();
+    const { data } = useLoad(useCallback(async () => ({ numbers: await listingNumbers(listing.id), enquiries: await myEnquiries() }), [listing.id]));
+    const asked = data?.enquiries.filter((one) => one.listing_id === listing.id && one.i_am === "seller") ?? [];
     const fresh = asked.filter((one) => !isRead(store, one)).length;
-    const words = !data ? undefined : asked.length === 0 ? t("sell.asked", { count: 0 }) : `${t(asked.length === 1 ? "sell.askedOne" : "sell.asked", { count: asked.length })}${fresh > 0 ? `. ${t("sell.unread", { count: fresh })}` : ""}`;
+    const looked = data?.numbers?.looked;
+    const words = (count: number, one: TextKey, many: TextKey) => t(count === 1 ? one : many, { count });
     return (
-        <Group>
-            <Row icon="pencil" label={t("sell.edit")} detail={t("sell.changeWarning")} onPress={onEdit} />
-            <Row icon="message" label={t("messages.title")} detail={words} onPress={() => router.navigate("/messages")} />
-        </Group>
+        <>
+            <Group>
+                <Row icon="eye" label={looked === undefined ? t("sell.lookedAt") : words(looked, "sell.lookedOne", "sell.looked")} detail={t("sell.lookedHelp")} />
+                <Row icon="message" label={data ? words(asked.length, "sell.askedOne", "sell.asked") : t("messages.title")} status={fresh > 0 ? { sign: "attention", text: t("sell.unread", { count: fresh }) } : undefined} onPress={() => router.navigate("/messages")} />
+            </Group>
+            <Group>
+                <Row icon="pencil" label={t("sell.edit")} detail={t("sell.changeWarning")} onPress={onEdit} />
+                {features.helpers_enabled ? <Row icon="building" label={t("help.standIn")} detail={t("help.standInHelp")} onPress={() => router.push({ pathname: "/helpers/[kind]", params: { kind: "company", land: listing.land_file_id } })} /> : null}
+            </Group>
+        </>
     );
 }
 
@@ -171,20 +175,28 @@ interface DraftProps {
     todo: string[];
     aerial: Aerial | null;
     photos: PublishedPhoto[];
+    people: MustAgree[];
     error: string | boolean | null;
     reports: ReactNode;
+    /** The last of the five steps. Later it is a page of its own. */
+    walking: boolean;
     onOpen(part: Part): void;
+    onStep(step: SellStep): void;
 }
 
 /** What is ready and what is still needed before a person can review it. */
-function Draft({ listing, todo, aerial, photos, error, reports, onOpen }: DraftProps) {
+function Draft({ listing, todo, aerial, photos, people, error, reports, walking, onOpen, onStep }: DraftProps) {
     const { status, status_reason: reason } = listing;
+    const pageWidth = usePageWidth();
     const needsPhotos = todo.includes("photos");
     const needsId = todo.includes("identity");
-    const checks = todo.filter((code) => code !== "photos" && code !== "identity").length;
-    const ready = [true, !needsPhotos, !needsId, checks === 0].filter(Boolean).length;
-    const total = 4;
+    const checks = todo.filter((code) => !["photos", "identity", "person_said_no"].includes(code)).length;
+    const silent = people.filter((one) => !one.answer).length;
+    const no = people.filter((one) => one.answer === "no").length;
+    const ready = [true, !needsPhotos, !needsId, checks === 0, silent + no === 0].filter(Boolean).length;
+    const total = 5;
     const canChangePhotos = status === "draft";
+    const size = t("listing.size", { size: formatNumber(listing.size_m2) });
     const row = (part: Part, label: string, sign: Sign, text: string) => <Row key={part} label={label} status={{ sign, text }} onPress={() => onOpen(part)} />;
     const next: { part: Part; icon: "camera" | "id-card" | "list" | "send"; label: string } =
         needsPhotos && canChangePhotos
@@ -194,17 +206,22 @@ function Draft({ listing, todo, aerial, photos, error, reports, onOpen }: DraftP
               : checks > 0 || needsPhotos
                 ? { part: "checks", icon: "list", label: t("sell.seeNeeded") }
                 : { part: "terms", icon: "send", label: t("sell.submit") };
+    const picture = (width: number, height: number) =>
+        photos[0] || aerial ? <ListingPhoto of={{ photo: photos[0]?.storage_path ?? null, aerial }} width={width} height={height} /> : <LandPhoto fileId={listing.land_file_id} height={height} />;
     return (
         <Screen
             back
-            ownTitle
-            title={t("sell.title")}
+            ownTitle={!walking}
+            title={t(walking ? "sell.lookOver" : "sell.title")}
+            onBack={walking ? () => onStep(4) : undefined}
+            step={walking ? { at: SELL_STEPS, total: SELL_STEPS, back: false } : undefined}
             error={error}
-            photo={photos[0] || aerial ? <ListingPhoto of={{ photo: photos[0]?.storage_path ?? null, aerial }} width={PAGE_WIDTH} height={PHOTO_HEIGHT} /> : <LandPhoto fileId={listing.land_file_id} height={PHOTO_HEIGHT} />}
+            photo={walking ? undefined : picture(PAGE_WIDTH, PHOTO_HEIGHT)}
             footer={reason === "report" && next.part === "terms" ? undefined : <Button icon={next.icon} label={next.label} onPress={() => onOpen(next.part)} />}
         >
-            <Title size="3xl" lead={`${listing.area_name} · ${formatUgxShort(listing.price_ugx)}`}>
-                {t("sell.title")}
+            {walking ? <View className="overflow-hidden rounded-photo">{picture(pageWidth, 160)}</View> : null}
+            <Title size={walking ? "2xl" : "3xl"} lead={listing.area_name}>
+                {formatUgxShort(listing.price_ugx)}
             </Title>
             {status === "paused" && reason ? (
                 <Notice tone="stop" title={t("listingStatus.paused")}>
@@ -215,7 +232,13 @@ function Draft({ listing, todo, aerial, photos, error, reports, onOpen }: DraftP
             {reports}
             <Progress label={t("sell.readyCount", { done: ready, total })} part={ready / total} />
             <Group>
-                {row("details", t("sell.details"), "done", t("sell.done"))}
+                <Row label={t("sell.details")} status={{ sign: "done", text: t("sell.done") }} onPress={() => onStep(2)} />
+                <Row label={t("listing.sizeLabel")} status={{ sign: listing.measured === "not_yet" || !listing.measured ? "attention" : "done", text: t(listing.survey_request_id ? "sell.sizeMeasured" : listing.measured === "plan" ? "sell.sizePlan" : "sell.sizeNot", { size }) }} onPress={() => onStep(3)} />
+                <Row
+                    label={t("sell.agreeRow")}
+                    status={{ sign: no > 0 ? "stop" : silent > 0 ? "attention" : people.length > 0 ? "done" : "todo", text: no > 0 ? t("sell.agreeNo") : silent > 0 ? t(silent === 1 ? "sell.agreeSilentOne" : "sell.agreeSilent", { count: silent }) : t(people.length > 0 ? "sell.agreeAll" : "sell.agreeNobody") }}
+                    onPress={() => onStep(4)}
+                />
                 {canChangePhotos ? row("photos", t("sell.photos"), needsPhotos ? "todo" : "done", needsPhotos ? t("status.todo") : t(photos.length === 1 ? "sell.photoOne" : "sell.photoCount", { count: photos.length })) : null}
                 {row("id", t("sell.id"), needsId ? "todo" : "done", t(needsId ? "nationalId.rowNeeded" : "sell.idDone"))}
                 {row("checks", t("sell.checks"), checks > 0 ? "attention" : "done", checks > 0 ? t("sell.needCount", { count: checks }) : t("sell.done"))}
@@ -267,7 +290,9 @@ const Sent = ({ error, takeDown, onEdit }: { error: string | boolean | null; tak
                 </View>
             ))}
         </View>
-        <Button kind="quiet" icon="pencil" label={t("sell.edit")} onPress={onEdit} />
+        <Group>
+            <Row icon="pencil" label={t("sell.edit")} detail={t("sell.changeWarning")} onPress={onEdit} />
+        </Group>
     </Screen>
 );
 
@@ -295,113 +320,6 @@ function Reports({ reports, busy, act }: PartProps & { reports: ListingReport[] 
         </Section>
     );
 }
-
-interface Details {
-    price: string;
-    size: string;
-    purpose: Purpose;
-    area: string;
-    description: string;
-    seller: "me" | "company";
-    company: string;
-    number: string;
-}
-
-interface DetailsProps {
-    file: LandFile;
-    listing: MyListing | null;
-    organisations: Organisation[];
-    /** Back to the listing, when there is one. */
-    onBack?(): void;
-    onDone(): Promise<void>;
-}
-
-function DetailsForm({ file, listing, organisations, onBack, onDone }: DetailsProps) {
-    const known = organisations.find((item) => item.id === listing?.organisation_id) ?? organisations[0];
-    const { value: form, change, restored, clear, startAgain } = useDraft<Details>(
-        `${file.id}:sell`,
-        () => ({
-            price: listing ? String(listing.price_ugx) : "",
-            size: String(listing?.size_m2 ?? file.size_m2 ?? ""),
-            purpose: listing?.purpose ?? "home",
-            area: listing?.area_name ?? [file.village ?? file.parish, file.district].filter(Boolean).join(", "),
-            description: listing?.description ?? "",
-            seller: listing?.organisation_id ? "company" : "me",
-            company: known?.name ?? "",
-            number: known?.registration_no ?? "",
-        }),
-        listing ? JSON.stringify([listing.price_ugx, listing.size_m2, listing.purpose, listing.area_name, listing.description]) : "",
-    );
-    const { price, size, purpose, area, description, seller, company, number } = form;
-    const priceField = useRef<FieldRef>(null);
-    const sizeField = useRef<FieldRef>(null);
-    const areaField = useRef<FieldRef>(null);
-    const companyField = useRef<FieldRef>(null);
-    const numberField = useRef<FieldRef>(null);
-    const [wrong, setWrong] = useState<Partial<Record<"price" | "size" | "area" | "company" | "number", string>>>({});
-    const { busy, error, run } = useAction();
-    const set = (part: Partial<Details>) => {
-        change((now) => ({ ...now, ...part }));
-        // What was wrong is not said any more while it is being put right.
-        setWrong((now) => Object.fromEntries(Object.entries(now).filter(([name]) => !(name in part))));
-    };
-
-    const save = () => {
-        const amount = parseAmount(price);
-        const metres = Number(size.replace(/[,\s]/g, ""));
-        const problems = {
-            ...(amount ? {} : { price: t("sell.priceWrong") }),
-            ...(metres > 0 ? {} : { size: t("file.sizeWrong") }),
-            ...(area.trim().length >= 2 ? {} : { area: t("sell.areaNeeded") }),
-            ...(seller === "me" || company.trim() ? {} : { company: t("sell.companyNeeded") }),
-            ...(seller === "me" || number.trim() ? {} : { number: t("sell.numberNeeded") }),
-        };
-        setWrong(problems);
-        // The first field to put right comes into view.
-        const first = problems.area ? areaField : problems.price ? priceField : problems.size ? sizeField : problems.company ? companyField : problems.number ? numberField : null;
-        first?.current?.focus();
-        if (!amount || first) return;
-        void run(async () => {
-            let organisationId: string | null = null;
-            if (seller === "company") {
-                const same = organisations.find((item) => item.name === company.trim() && item.registration_no === number.trim());
-                organisationId = same?.id ?? newId();
-                if (!same) await addOrganisation({ id: organisationId, name: company.trim(), registration_no: number.trim() });
-            }
-            await saveListing({ landFileId: file.id, price: amount, size: metres, purpose, areaName: area, description, organisationId });
-            await clear();
-            await onDone();
-        });
-    };
-    return (
-        <Screen back large onBack={onBack} title={t("sell.tell")} lead={t("sell.intro")} error={error} footer={<Button label={t("sell.saveDetails")} busy={busy} onPress={save} />}>
-            <KeptNote show={restored} onStartAgain={startAgain} />
-            <TextField ref={areaField} icon="map-pin" label={t("sell.area")} placeholder={t("example.area")} help={t("sell.areaHelp")} value={area} onChangeText={(text) => set({ area: text })} error={wrong.area} maxLength={80} />
-            <TextField ref={priceField} before="UGX" label={t("sell.price")} placeholder={t("example.price")} value={inNumbers(price)} onChangeText={(text) => set({ price: text })} error={wrong.price} keyboardType="number-pad" />
-            <TextField ref={sizeField} after="m²" label={t("sell.size")} placeholder={t("example.minSize")} help={t("file.sizeHelp")} value={size} onChangeText={(text) => set({ size: text })} error={wrong.size} keyboardType="decimal-pad" />
-            <Section title={t("listing.use")}>
-                <Chips label={t("listing.use")} value={purpose} onChange={(next) => set({ purpose: next })} options={PURPOSES.map((value) => ({ value, label: t(`purpose.${value}`) }))} />
-            </Section>
-            <TextField label={t("sell.description")} placeholder={t("example.description")} help={t("sell.descriptionHelp")} optional multiline value={description} onChangeText={(text) => set({ description: text })} maxLength={900} />
-            <Section title={t("sell.who")}>
-                <Choices value={seller} onChange={(next) => set({ seller: next })} options={[{ value: "me", label: t("sell.me") }, { value: "company", label: t("sell.company") }]} />
-            </Section>
-            {seller === "company" ? (
-                <>
-                    <TextField ref={companyField} label={t("sell.companyName")} placeholder={t("example.certificate")} value={company} onChangeText={(text) => set({ company: text })} error={wrong.company} maxLength={120} />
-                    <TextField ref={numberField} label={t("sell.companyNumber")} placeholder={t("example.certificate")} value={number} onChangeText={(text) => set({ number: text })} error={wrong.number} maxLength={60} autoCapitalize="characters" />
-                    <Hint icon="file-text">{t("sell.companyHelp")}</Hint>
-                </>
-            ) : null}
-        </Screen>
-    );
-}
-
-/** Many zeros are easy to get wrong, so the commas are put in while it is typed. */
-const inNumbers = (text: string) => {
-    const amount = parseAmount(text);
-    return amount ? formatNumber(amount) : text;
-};
 
 interface PagePartProps extends PartProps {
     error: string | boolean | null;
@@ -475,9 +393,9 @@ const SellerId = ({ needed, error, onBack, busy, act }: PagePartProps & { needed
     </Screen>
 );
 
-const SIMPLE_NEEDS: Partial<Record<string, TextKey>> = { type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId" };
+const SIMPLE_NEEDS: Partial<Record<string, TextKey>> = { type: "sell.needType", place: "sell.needPlace", photos: "sell.needPhotos", identity: "sell.needId", person_said_no: "sell.agreeNo" };
 
-function Missing({ todo, fileId, onBack }: { todo: string[]; fileId: string; onBack(): void }) {
+function Missing({ todo, fileId, onBack, onPeople }: { todo: string[]; fileId: string; onBack(): void; onPeople(): void }) {
     return (
         <Screen back large onBack={onBack} title={t("sell.checks")} lead={t("sell.checksHelp")}>
             {todo.length === 0 ? <Notice tone="done" title={t("sell.missingNone")} /> : null}
@@ -488,7 +406,7 @@ function Missing({ todo, fileId, onBack }: { todo: string[]; fileId: string; onB
                             const [kind, checkId] = code.split(":");
                             const simple = SIMPLE_NEEDS[code];
                             if (!checkId) {
-                                const edit = code === "type" || code === "place" ? () => router.push({ pathname: "/file/[id]/edit", params: { id: fileId } }) : undefined;
+                                const edit = code === "type" || code === "place" ? () => router.push({ pathname: "/file/[id]/edit", params: { id: fileId } }) : code === "person_said_no" ? onPeople : undefined;
                                 return <Row key={code} label={simple ? t(simple) : code} status={{ sign: "todo", text: t("status.todo") }} onPress={edit} />;
                             }
                             const isProblem = kind === "problem";

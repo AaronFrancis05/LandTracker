@@ -21,10 +21,16 @@ Deno.serve(async (request) => {
     if (error || !data.user) return reply(401, { error: "Not signed in" });
     const userId = data.user.id;
 
-    // Folders are named after the user, except listing photos, which are named after the listing.
+    // Folders are named after the user, except listing photos (the listing), helper files (the request or the helper) and visit photos (the visit).
     const listings = await admin.from("listings").select("id").eq("seller_id", userId);
     if (listings.error) return reply(500, { error: "Some files could not be deleted. Please try again." });
     const folders = [userId, ...listings.data.map((listing) => listing.id as string)];
+    const requests = await admin.from("helper_requests").select("id").eq("asker_id", userId);
+    const grants = await admin.from("helper_grants").select("id, visit_tasks(folder)").eq("owner_id", userId);
+    // PGRST205: this database does not have the tables for helpers yet, so there are no such files.
+    for (const { error } of [requests, grants]) if (error && error.code !== "PGRST205") return reply(500, { error: "Some files could not be deleted. Please try again." });
+    for (const request of requests.data ?? []) folders.push(request.id as string);
+    for (const grant of grants.data ?? []) folders.push(grant.id as string, ...(grant.visit_tasks as { folder: string }[]).map((visit) => visit.folder));
 
     // Files first: if this fails, the account still exists and the user can try again.
     for (const { id: bucket } of (await admin.storage.listBuckets()).data ?? []) {

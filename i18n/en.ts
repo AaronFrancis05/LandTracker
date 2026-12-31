@@ -1,14 +1,23 @@
+import { abroad } from "./abroad.ts";
+import { helpers } from "./helpers.ts";
+import { notify } from "./notify.ts";
+
 export const en = {
+    ...helpers,
+    ...abroad,
+    ...notify,
+    "notify.title": "Notifications", "notify.row": "Tell me on this phone", "notify.rowHelp": "Messages, visits, calls and new land", "notify.ask": "Tell me when there is new land", "notify.askHelp": "A notification on this phone, also when Ttaka is closed",
+    "notify.denied": "Notifications are off for Ttaka in the settings of your phone. Turn them on there first.", "notify.notYet": "This phone or this version of Ttaka cannot get notifications yet.",
+    "notify.channelNews": "Messages and news", "notify.channelCalls": "Video calls",
+    "text.title": "Send by text message", "text.phone": "Phone number in Uganda", "text.send": "Send the link", "text.sent": "Sent. The link before this one does not work any more.", "text.wrong": "Write a mobile number in Uganda, such as 0772 123 456", "text.failed": "The text message was not sent. Share the link yourself, or try again later.",
     "app.name": "Ttaka",
     "app.tagline": "Check land before you pay",
     "app.promise": "See what is checked and what is not, before any money moves.",
     "app.notGuarantee": "This is not a guarantee of ownership. Ask an advocate before you pay.",
     "app.notConfigured": "This copy of the app is not connected to Ttaka online. You can look around, but not sign in.",
-
     "tab.land": "My land",
     "tab.learn": "Learn",
     "tab.settings": "Settings",
-
     "common.back": "Back",
     "common.next": "Next",
     "common.save": "Save",
@@ -27,10 +36,8 @@ export const en = {
     "common.offline": "You need internet for this. Please connect and try again.",
     "draft.kept": "This is what you typed last time. It is not saved yet.", "draft.again": "Start again",
     "common.chooseDate": "Choose a date", "common.chooseTime": "Choose a time", "common.choose": "Choose", "common.clear": "Clear",
-
     "month.jan": "Jan", "month.feb": "Feb", "month.mar": "Mar", "month.apr": "Apr", "month.may": "May", "month.jun": "Jun",
     "month.jul": "Jul", "month.aug": "Aug", "month.sep": "Sep", "month.oct": "Oct", "month.nov": "Nov", "month.dec": "Dec",
-
     "sync.saving": "Saving online...",
     "sync.waiting": "Saved on this phone. {count} waiting to go online.",
     "sync.failed": "{count} changes could not be saved online.",
@@ -45,8 +52,7 @@ export const en = {
     "example.price": "e.g. 45,000,000", "example.minPrice": "e.g. 10,000,000", "example.maxPrice": "e.g. 100,000,000", "example.minSize": "e.g. 450", "example.maxSize": "e.g. 4,000",
     "example.reason": "Say why in a few words", "example.checkedBy": "e.g. My advocate", "example.checkNote": "What you saw or were told", "example.note": "Anything you want to remember",
     "example.report": "What you saw or were told", "example.reply": "Write your answer", "example.description": "What a buyer should know", "example.certificate": "As on the certificate",
-    "example.sendBack": "What the seller should change", "example.uphold": "What the seller should know",
-
+    "example.sendBack": "What the seller should change", "example.sayNo": "What they should change", "example.uphold": "What the seller should know",
     "signIn.title": "Sign in",
     "signIn.oldTitle": "Welcome back",
     "signIn.oldLead": "Sign in to continue",
@@ -76,12 +82,10 @@ export const en = {
     "signIn.show": "Show password",
     "signIn.hide": "Hide password",
     "signIn.create": "Create account",
-
     "signIn.toOld": "I have an account. Sign in",
     "signIn.privacy": "How we use your information",
     "signIn.forgot": "Forgot password?",
     "signIn.forgotBar": "Forgot password",
-
     "signIn.forgotBody": "We send a code to your email. With it you can choose a new password.",
     "signIn.send": "Send me a code",
     "signIn.newPassword": "New password",
@@ -102,16 +106,13 @@ export const en = {
     "signIn.closed": "New accounts are not open right now.",
     "signIn.tooMany": "Too many tries. Please wait a few minutes.",
     "signIn.failed": "That did not work. Please try again.",
-
     "consent.title": "Your permission",
     "consent.agree": "I agree",
     "consent.decline": "I do not agree",
     "consent.tickBoth": "Tick both boxes to go on.",
     "consent.hidden": "Accounts are not open yet. An advocate is still reviewing how we use your information.",
     "consent.draft": "Draft text. An advocate has not reviewed it yet.",
-
     "land.title": "My land",
-
     "land.emptyTitle": "No land here yet",
     "land.emptyBody": "Add land you want to buy or sell. We will help you check it.",
     "land.sample": "See a sample",
@@ -125,7 +126,6 @@ export const en = {
     "land.inProgress": "In progress",
     "land.continue": "Continue check",
     "land.open": "Open land file",
-
     "file.landUnknown": "We do not know yet what is being sold",
     "file.onLand": "{interest}, on {tenure} land",
     "file.step": "Step {step} of {total}",
@@ -150,7 +150,6 @@ export const en = {
     "file.is.company": "Land company",
     "file.is.unknown": "I don't know",
     "file.says": "They said: {who}",
-
     "file.meetOwner": "If it is not the owner, ask to meet the owner before you pay.",
     "file.you": "About you",
     "file.youHelp": "Your answers change what you need to check.",
@@ -181,7 +180,6 @@ export const en = {
     "file.sellerName": "Seller's name", "file.sellerPhone": "Phone number",
     "file.create": "Create land file",
     "file.location": "Location",
-
     "file.locationOpen": "Open in maps",
     "file.locationSketch": "This pin is a sketch, not a survey. It can be wrong by many metres.",
     "file.locationDenied": "Ttaka cannot see your location. Allow it in your phone's settings.",
@@ -194,7 +192,6 @@ export const en = {
     "file.deleteConfirm": "Delete this land file with its photos and history? You cannot undo this.",
     "file.draftNote": "Draft guidance. An advocate has not reviewed it yet, so ask one before you pay.",
     "file.hiddenNote": "An advocate is still reviewing {count} checks. They count as not done.",
-
     "interest.title": "Land with a title",
     "interest.titleHelp": "The seller's name is on the title",
     "interest.kibanja": "Kibanja",
@@ -205,9 +202,7 @@ export const en = {
     "interest.customaryHelp": "Family or clan land, often without a title",
     "interest.unsure": "I am not sure",
     "interest.unsureHelp": "We will help you find out",
-
     "tenure.mailo": "Mailo", "tenure.freehold": "Freehold", "tenure.leasehold": "Leasehold", "tenure.customary": "Customary", "tenure.unsure": "I am not sure",
-
     "result.stop": "Stop: problem found",
     "result.stopBody": "Do not pay until this is solved.",
     "result.notReady": "Not ready: {count} checks left",
@@ -256,10 +251,8 @@ export const en = {
     "result.solve": "Next steps",
     "result.all": "All checks",
     "result.progress": "{done} of {total}",
-
     "status.todo": "Not checked yet", "status.ok": "Checked OK", "status.no_proof": "Told to us, no proof",
     "status.warning": "Be careful", "status.problem": "Problem", "status.not_applicable": "Does not apply",
-
     "check.buyer_citizenship": "Buyer's citizenship",
     "check.seller_identity": "Seller's ID", "check.authority_to_sell": "Right to sell", "check.family_consent": "Spouse's written consent",
     "check.occupants": "People on the land", "check.site_visit": "Visit to the land", "check.neighbours": "Neighbours and LC1",
@@ -268,7 +261,6 @@ export const en = {
     "check.encumbrances": "Mortgages and caveats", "check.boundary_survey": "Boundary survey", "check.lease_terms": "Lease terms",
     "check.landlord_consent": "Landlord's written consent", "check.ground_rent": "Ground rent (busuulu)", "check.clan_consent": "Family and clan agreement",
     "check.customary_certificate": "Customary certificate (CCO)", "check.written_agreement": "Written agreement",
-
     "check.addedOn": "Added {date}", "check.why": "Why it matters", "check.how": "How to do it", "check.whoToSee": "Who to see", "check.sources": "Where this comes from",
     "basis.law": "Based on law.", "basis.practice": "Based on good practice, not a law.", "basis.law_and_practice": "Based on law and good practice.",
     "basis.disputed": "Based on a government rule. People disagree about its legal force.",
@@ -301,7 +293,6 @@ export const en = {
     "check.conflictBody": "This check was also changed on another phone. Both are kept in the history. Which is right?",
     "check.conflictMine": "This phone", "check.conflictTheirs": "Other phone", "check.keepThis": "Keep this one",
     "check.guide": "How to get a search letter", "check.idWarning": "Do not add a photo of anyone's ID here.",
-
     "people.title": "People", "people.add": "Add a person", "people.name": "Name", "people.nameNeeded": "Write a name", "people.phone": "Phone number",
     "people.note": "What did they tell you?", "people.relation": "Who are they?", "people.none": "No people yet",
     "people.privacy": "Record only what you need. These people have not signed up to Ttaka.",
@@ -310,14 +301,12 @@ export const en = {
     "people.remove": "Remove {name}?",
     "relation.seller": "Seller", "relation.spouse": "Spouse", "relation.landlord": "Registered owner", "relation.occupant": "Lives or farms here",
     "relation.neighbour": "Neighbour", "relation.lc1": "LC1", "relation.witness": "Witness", "relation.other": "Other",
-
     "history.title": "History", "history.none": "Nothing here yet.", "history.help": "Nobody can change this list.",
     "event.file_created": "Land file created", "event.file_changed": "Details changed", "event.check_saved": "{check}: {status}",
     "event.check_removed": "{check}: answer removed", "event.check_conflict": "{check}: a second answer from another phone ({status})",
     "event.document_added": "Proof added", "event.document_changed": "Proof changed", "event.document_removed": "Proof removed",
     "event.person_added": "Person added", "event.person_changed": "Person changed", "event.person_removed": "Person removed",
     "event.report_shared": "Report shared", "event.report_cancelled": "Report sharing cancelled", "event.other": "Change",
-
     "report.title": "Share report", "report.intro": "Share a copy of this file as it is now. Later changes are not included.",
     "report.name": "Land check report",
     "report.anyone": "Anyone with the link can view this report.",
@@ -339,7 +328,6 @@ export const en = {
     "report.sectionOk": "Checked, with proof", "report.sectionNa": "Does not apply", "report.people": "People recorded",
     "report.who": "The answers were given by the person who made this file. Ttaka did not check them.",
     "report.proofCount": "{count} photos or documents", "report.proofOne": "1 photo or document",
-
     "learn.more": "Also in Ttaka", "learn.exampleHelp": "A made-up land file, with one problem found.",
     "learn.title": "Learn", "learn.none": "The guides are still being reviewed by an advocate.",
     "learn.lead": "Know what to check before you make a decision.",
@@ -361,7 +349,6 @@ export const en = {
     "deleteAccount.undo": "You cannot undo this",
     "deleteAccount.how": "How to delete it",
     "learn.sources": "Sources", "learn.reviewed": "Reviewed by {name} on {date}",
-
     "growth.title": "Growth Map", "growth.row": "Where building has been growing",
     "growth.intro": "Where building has been growing, and may continue.",
     "growth.old": "It uses building maps up to {from} and looks ahead only to {to}. We have not found newer ones.",
@@ -376,7 +363,6 @@ export const en = {
     "growth.steepTitle": "Much of this area is steep",
     "growth.checkFirst": "Check this before you plan to build.",
     "growth.ahead": "It looks ahead to {to}.", "growth.passed": "That day has passed.", "growth.until": "Building maps up to {from}",
-
     "growth.none": "There is no Growth Map yet.", "growth.mapLabel": "Map of building growth", "growth.areaMap": "Map of the area around {area}",
     "growth.high": "High growth", "growth.medium": "Medium growth", "growth.low": "Low growth", "growth.unknown": "Not enough data",
     "growth.highSays": "Building has been growing here and may continue.", "growth.mediumSays": "Building has been growing here and may continue, but more slowly than in the high areas.",
@@ -385,7 +371,6 @@ export const en = {
     "growth.search": "Town, village or district", "growth.noArea": "No area with this name", "growth.noAreaBody": "Try a bigger town nearby. The map covers Kampala, Wakiso and Mukono.",
     "growth.more": "Show more areas", "growth.sure": "How sure we are", "growth.check": "Check land before you buy",
     "growth.notPlot": "This is a whole area of about 4 square kilometres. It says nothing about any plot, its owner or its price.",
-
     "growth.how": "How this map is made", "growth.source": "See the building maps",
     "growth.howData": "Satellite pictures show which land is covered by buildings each year. The rule is simple: where buildings grew most in the last two years, they may go on growing. We never use land files.",
     "growth.howTest": "We tested the rule on the past, from 2021 to 2023. Of the areas it called high, about 2 in 3 really were among the fastest. We also trained a computer model. It was only a little better, so we do not use it.",
@@ -397,7 +382,6 @@ export const en = {
     "growthSure.high": "Quite sure", "growthSure.medium": "Partly sure", "growthSure.low": "Not very sure",
     "growthSure.highWhy": "In the test on the past, areas like this were usually right.", "growthSure.mediumWhy": "In the test on the past, areas like this were often right, but not always.",
     "growthSure.lowWhy": "In the test on the past, areas like this were often wrong.",
-
     "deleteAccount.title": "Delete account",
     "deleteAccount.step1": "Sign in with the email you use for Ttaka.", "deleteAccount.step2": "Open Settings.", "deleteAccount.step3": "Choose Delete my account, then confirm.",
  "deleteAccount.what": "Your account, land files, photos and reports are deleted.",
@@ -437,20 +421,15 @@ export const en = {
     "nationalId.whoTitle": "Who can see it", "nationalId.who": "You cannot open the photo again yourself.",
     "nationalId.buyers": "They see the day a reviewer saw your ID. They may ask to see the card when you meet.", "nationalId.notOwner": "It does not show that you own the land. That is checked separately.",
     "nationalId.sellersOnly": "Only for people who sell land", "nationalId.sellersOnlyBody": "Ttaka never asks a buyer for an ID. You will find this here when you list land for sale.",
-
     "sample.title": "Sample: Plot at Seeta", "sample.note": "An example. It is not a real plot.",
-
     "tab.find": "Find land", "tab.messages": "Messages",
-
     "purpose.home": "Home", "purpose.farm": "Farm", "purpose.business": "Business", "purpose.industry": "Industry",
     "listingStatus.draft": "Not sent yet", "listingStatus.in_review": "Being reviewed", "listingStatus.live": "Published", "listingStatus.paused": "Paused",
     "listingStatus.under_offer": "Under offer", "listingStatus.sold": "Sold", "listingStatus.expired": "Ended", "listingStatus.removed": "Removed",
-
     "find.title": "Find land", "find.area": "Area or district", "find.filters": "Filters", "find.any": "Any",
-
     "map.failed": "The map could not load. Check your internet.",
     "find.purpose": "What for?", "find.list": "List", "find.map": "Map", "find.more": "Show more",
-    "find.emptyTitle": "No land found", "find.emptyBody": "Try another area or fewer choices.",
+    "find.emptyTitle": "No land found", "find.emptyBody": "Try another area, or let us keep watch for you.",
     "find.noneTitle": "No land listed yet", "find.noneBody": "Land shows here after a person has reviewed the listing.",
     "find.mapNote": "The circle shows the general area, about 1 km wide. The exact place is shown after the seller accepts your visit.",
     "find.general": "General area only", "find.show": "Show land", "find.clear": "Remove all choices", "find.clearArea": "Clear the area",
@@ -480,9 +459,7 @@ export const en = {
     "saved.goneCount": "Sold or gone {count}",
     "saved.emptyTitle": "No saved land yet",
     "saved.emptyBody": "Press the heart on land you like. It is kept on this phone until you sign out.",
-
     "find.order": "Newest first. Nobody can pay for a better place.",
-
     "listing.size": "{size} m²", "listing.photo": "Photo {number} of the land",
     "listing.aerial": "The land from above, with a line around it",
     "listing.drawn": "The seller drew this line. It is not a survey.",
@@ -492,7 +469,6 @@ export const en = {
     "listing.rough": "Rough area", "listing.kind": "What is sold", "listing.sizeLabel": "Size", "listing.use": "Good for", "listing.idSeen": "Seller's ID seen {date}", "listing.ourSearch": "Ttaka's own search letter, dated {date}",
     "listing.reviewedBy": "Reviewed by {name} on {date}", "listing.company": "Sold by {name}",
     "listing.done": "Shown by the seller, with proof", "listing.warning": "Be careful", "listing.told": "Told to us, no proof", "listing.open": "Not checked yet", "listing.na": "Does not apply",
-
     "listing.yours": "The seller's papers do not replace your own checks. You get your own land file for this plot.",
     "listing.commission": "Ttaka earns {rate}% from the seller if this sale completes after the checks. If we find a serious problem, we earn nothing.",
     "listing.ask": "Ask the seller", "listing.numbers": "Show block and plot numbers", "listing.numbersHelp": "We record who asks for these.",
@@ -512,7 +488,6 @@ export const en = {
     "reportLand.already_sold": "It is already sold", "reportLand.wrong_details": "The details are wrong", "reportLand.other": "Something else",
     "reportLand.detail": "What do you know?", "reportLand.send": "Send report", "reportLand.choose": "Choose what is wrong",
     "reportLand.thanks": "Thank you",
-
     "messages.title": "Messages", "messages.emptyTitle": "No messages yet", "messages.emptyBody": "When you ask a seller about land, the conversation is here.",
  "messages.buying": "Buying", "messages.selling": "Selling", "messages.start": "No messages yet. Say hello.",
     "messages.all": "All",
@@ -538,7 +513,6 @@ export const en = {
     "stage.agreed": "Agreed with the seller",
     "stage.completed": "Sold",
     "stage.cancelled": "Ended",
-
     "visit.title": "Visit", "visit.none": "Book a time to see the land. The exact place is shown after the seller accepts.",
     "visit.before": "Before you go",
     "visit.daylight": "Go in daylight.",
@@ -558,7 +532,6 @@ export const en = {
     "example.message": "Area or words",
     "visit.accept": "Accept", "visit.decline": "Decline", "visit.cancel": "Cancel visit", "visit.cancelConfirm": "Cancel this visit?",
     "visit.acceptWarning": "If you accept, the buyer sees the exact place and your papers, but not your ID.",
-
     "visit.answerThis": "Answer the visit request", "deal.tabChecks": "My checks", "deal.tabSale": "Sale",
     "deal.buyerTitle": "Your own checks", "deal.buyerBody": "Make your own land file for this plot. Every check starts at \"Not checked yet\".",
     "deal.makeFile": "Start my own checks", "deal.openFile": "Open my land file",
@@ -569,10 +542,8 @@ export const en = {
     "deal.done": "This sale is finished.", "deal.after": "Keep your land file. Ask your advocate to register the change of owner.",
     "deal.pay": "Payment happens outside Ttaka. Use an advocate, and pay only when your own checks are complete.",
     "deal.available": "The sale did not happen: show it again",
-
     "sellerProof.title": "From the seller", "sellerProof.body": "The seller showed this. It does not count as your own check.",
     "sellerProof.none": "The seller has not shown anything for this check.", "sellerProof.visit": "Their papers open after a visit is accepted.", "sellerProof.open": "Open the seller's paper",
-
     "sell.row": "Sell this land", "sell.title": "Sell this land",
     "sell.which": "What land are you selling?",
     "sell.whichHelp": "Buyers see the checks in its land file.",
@@ -580,7 +551,7 @@ export const en = {
     "sell.newLandHelp": "It is not on Ttaka yet",
     "sell.notProof": "Listing land here does not prove that it is yours.",
     "sell.tell": "Tell buyers about it",
-    "sell.details": "Price and details",
+    "sell.details": "Details",
     "sell.done": "Done",
     "sell.readyCount": "{done} of {total} ready",
     "sell.added": "Added",
@@ -612,13 +583,57 @@ export const en = {
     "sell.askedOne": "1 person asked",
     "sell.asked": "{count} people asked",
     "sell.unread": "{count} not read",
-    "sell.intro": "A person reviews every listing before it is published.",
-    "sell.price": "Price", "sell.priceWrong": "Write a price in numbers", "sell.size": "Size", "sell.area": "Area buyers will see",
-    "sell.areaHelp": "Not the exact place.", "sell.areaNeeded": "Write the area", "sell.description": "About the land", "sell.descriptionHelp": "Phone numbers are removed.",
+    "sell.price": "Price", "sell.priceWrong": "Write a price in numbers", "sell.size": "Size",
+    "sell.areaHelp": "Buyers see this area, not the exact place.", "sell.areaNeeded": "Write the area", "sell.descriptionHelp": "Phone numbers are removed.",
     "sell.who": "Who is selling?", "sell.me": "I am, or my family", "sell.company": "A company or organisation", "sell.companyName": "Company name", "sell.companyNumber": "Registration number",
     "sell.companyHelp": "We check the registration, your written authority, and that the company owns the land or may sell it. Add those papers as proof under \"Right to sell\".",
     "sell.companyNeeded": "Write the company name", "sell.numberNeeded": "Write the registration number",
-    "sell.saveDetails": "Save details", "sell.changeWarning": "A person must review it again", "sell.edit": "Edit details",
+    "sell.changeWarning": "A person must review it again", "sell.edit": "Edit details",
+    "sell.needHelp": "Need help?", "sell.companySells": "A company sells it", "sell.companySellsHelp": "You choose what they do", "sell.measureFirst": "Get it measured first", "sell.measureFirstHelp": "Ask a registered surveyor",
+    "sell.whereIs": "Where is it?", "sell.hold": "What do you hold?", "sell.near": "What is near it?",
+    "hold.title": "Title", "hold.kibanja": "Kibanja", "hold.lease": "Lease", "hold.customary": "Customary",
+    "sell.measuredTitle": "Has it been measured?", "sell.measuredLead": "Buyers trust land with a survey plan.",
+    "sell.havePlan": "Yes, I have a plan", "sell.havePlanHelp": "Add a photo of it", "sell.addPlan": "Add a photo of the plan",
+    "sell.findSurveyor": "No, find me a surveyor", "sell.findSurveyorHelp": "They send the plan here", "sell.wasMeasured": "A surveyor measured it", "sell.wasMeasuredHelp": "Buyers see the size from the plan",
+    "sell.notNow": "Not now", "sell.notNowHelp": "Buyers see \"Not measured\"", "sell.seeSurveyors": "See surveyors", "sell.skip": "Skip for now",
+    "sell.sizeMeasured": "Measured, {size}", "sell.sizePlan": "You have a plan, {size}", "sell.sizeNot": "Not measured, about {size}",
+    "sell.agreeTitle": "Who must agree?", "sell.agreeLead": "A sale can fail if one of them says no.", "sell.agreeRow": "Who must agree", "sell.addSomeone": "Add someone",
+    "sell.agreeWho": "For example a husband or wife, brothers and sisters, or somebody who owns it with you.",
+    "sell.agreeHow": "Each person gets a link from you. They answer for themselves.",
+    "sell.agreeAll": "Everyone agreed", "sell.agreeNo": "Somebody said no", "sell.agreeSilentOne": "1 person has not answered", "sell.agreeSilent": "{count} people have not answered", "sell.agreeNobody": "Nobody added",
+    "sell.lives": "Does anyone live on it?", "lives.nobody": "Nobody", "lives.tenant": "A tenant", "lives.family": "Family",
+    "mustAgree.spouse": "Husband or wife", "mustAgree.child": "Son or daughter", "mustAgree.family": "Brother, sister or other family", "mustAgree.co_owner": "Owns it with me", "mustAgree.clan": "Clan leader", "mustAgree.other": "Somebody else",
+    "agree.name": "Name", "agree.nameNeeded": "Write the name", "agree.relation": "Who are they to you?", "agree.addLead": "You send the link in the next step.",
+    "agree.didAgree": "{who}, agreed", "agree.saidNo": "{who}, said no", "agree.waiting": "{who}, not answered yet", "agree.notAsked": "{who}, not asked yet",
+    "agree.send": "Send the link", "agree.sendAgain": "Send a new link", "agree.sendHelp": "By text message or WhatsApp. An old link stops working.", "agree.you": "You", "agree.youHelp": "The owner", "agree.remove": "Take them off the list", "agree.removeConfirm": "Take {name} off the list? The reviewer still sees that you did.",
+    "agree.message": "Hello {name}. Your answer is needed before land in {area} is sold. Open this link and say yes or no: {link}",
+    "agree.title": "Do you agree?", "agree.lead": "{seller} wants to sell this land.", "agree.leadNoName": "Somebody wants to sell this land.",
+    "agree.where": "Where", "agree.for": "Asked", "agree.yes": "Yes, I agree", "agree.no": "No, I do not agree",
+    "agree.own": "Answer only for yourself. Nobody may answer for you or make you say yes.", "agree.later": "You can change your answer with the same link for 30 days.",
+    "agree.thanksYes": "You said yes", "agree.thanksNo": "You said no", "agree.thanksYesBody": "Thank you. This is not a signature, and no land changes hands here.", "agree.thanksNoBody": "The land is not shown to buyers now. A person at Ttaka sees your answer.",
+    "agree.change": "Change my answer", "agree.yesConfirm": "Say yes to selling this land?",
+    "link.gone": "This link does not work any more", "link.goneBody": "Ask the person who sent it for a new one.", "link.copied": "Copied. Paste it into a message.",
+    "link.noAddress": "Links cannot be sent yet. Ttaka needs its own web address first.",
+    "sell.lookOver": "Look it over",
+    "sell.lookedAt": "People who looked", "sell.lookedOne": "1 person looked", "sell.looked": "{count} people looked", "sell.lookedHelp": "Each person counts once. You cannot see who.",
+    "listing.share": "Share this land", "listing.shareMessage": "Land in {area} on Ttaka: {link}",
+    "listing.openApp": "Open Ttaka",
+    "listing.measured": "Measured", "listing.notMeasured": "Not measured", "listing.planSaid": "The seller has a plan",
+    "listing.measuredBy": "Measured by a surveyor", "listing.measuredWho": "{name}, {date}. The seller paid for it.", "listing.seePlan": "See the plan", "listing.ownSurveyor": "Check it with my own surveyor",
+    "listing.lives.nobody": "The seller says nobody lives on it.", "listing.lives.tenant": "The seller says a tenant lives on it.", "listing.lives.family": "The seller says family lives on it.",
+    "listing.standsIn": "{name} stands in for the seller.",
+    "listing.shareTitle": "Land in {area}",
+    "survey.plan": "Survey plan", "survey.metres": "{metres} m", "survey.notToScale": "This drawing is not to scale. The survey plan shows the true shape.",
+    "survey.corners": "Corner stones", "survey.measuredBy": "Measured by", "survey.neighbours": "Neighbours who signed", "survey.signed": "{there} of {total}",
+    "survey.notOwner": "A survey shows the size and the edges. It does not prove who owns the land.",
+    "alert.title": "Tell me about new land", "alert.add": "Tell me about new land", "alert.change": "Change my choices", "alert.lead": "Open Ttaka to see what is new. We do not send messages yet.",
+    "alert.none": "You have not asked for any land yet", "alert.noneBody": "Search for land, then press \"Tell me about new land\".", "alert.any": "Any land",
+    "alert.freshOne": "1 new", "alert.fresh": "{count} new", "alert.nothing": "Nothing new", "alert.remove": "Remove", "alert.find": "Find land",
+    "alert.from": "From {amount}", "alert.to": "Up to {amount}", "alert.sizeFrom": "From {size} m²", "alert.sizeTo": "Up to {size} m²",
+    "review.mustAgree": "People who must agree", "review.takenOff": "The seller took them off the list", "review.lives": "Who lives there", "review.measured": "Measured",
+    "missing.person_not_answered": "Somebody who must agree has not answered",
+    "pause.person_said_no": "Paused because somebody who must agree said no.",
+    "example.near": "Road, water, power, school",
     "sell.photos": "Photos of the land", "sell.photosHelp": "Take them in the phone app while you are at the land.",
     "sell.photosTake": "Take photos at the land", "sell.photosAdd": "Show to buyers", "sell.photosRemove": "Remove", "sell.photosShown": "Buyers will see this",
     "sell.aerial": "Photo from above", "sell.aerialHelp": "Not required. A drone photo shows buyers the whole piece of land. You mark its corners.",
@@ -632,7 +647,6 @@ export const en = {
     "sell.id": "Your ID", "sell.idHelp": "Only a reviewer can open it. Buyers never see it here, but they may ask to see it when you meet.", "sell.idSend": "Take a photo of my ID", "sell.idChoose": "Choose a photo of my ID", "sell.idSent": "Your ID was sent",
     "sell.missing": "Still needed", "sell.missingNone": "Everything is ready to send",
     "sell.needType": "Settle what is being sold", "sell.needPlace": "Save the location at the land", "sell.needPhotos": "Add a photo taken at the land", "sell.needId": "Send your ID",
-
     "sell.terms": "Selling terms", "sell.agree": "I agree to the selling terms",
     "sell.termsHidden": "The selling terms are still being reviewed by an advocate, so listings cannot be sent yet.",
     "sell.commissionOn": "You pay Ttaka {rate}% of the sale price when a sale to a buyer you met here completes.", "sell.commissionOff": "There is no commission at the moment.",
@@ -641,7 +655,6 @@ export const en = {
     "sell.view": "See it as a buyer", "sell.reply": "Your reply", "sell.replySend": "Send reply", "sell.reports": "Reports about this land", "sell.removedBody": "Reason: {reason}",
     "pause.problem": "Paused because a check now has a problem.", "pause.checks_changed": "Paused because an answer or proof changed.", "pause.land_changed": "Paused because the land's details changed. Send it for review again.",
     "pause.report": "Paused because of a serious report. A person is looking at it.", "pause.seller_check": "Paused because the reviewer could not accept the seller's papers.", "pause.search_differs": "Paused because our own search letter does not match.",
-
     "review.title": "Review listings", "review.row": "Review listings", "review.emptyTitle": "Nothing to review", "review.missing": "{count} still missing", "review.ready": "Ready to decide",
     "review.openReports": "{count} reports", "review.checks": "Checks and papers", "review.photos": "Photos buyers will see",
     "review.openReport": "1 report",

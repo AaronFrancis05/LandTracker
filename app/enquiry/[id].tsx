@@ -25,6 +25,7 @@ import {
 } from "@/lib/market/api";
 import { asksForDeposit } from "@/lib/market/deposit";
 import { markRead } from "@/lib/market/read";
+import { sellerOf } from "@/lib/market/selling";
 import type { Enquiry, Message, Visit } from "@/lib/market/types";
 import { useApp, useStore } from "@/lib/session/AppProvider";
 import { useAction } from "@/lib/useAction";
@@ -153,6 +154,7 @@ function Messages({ messages, userId, enquiry, opened, onChecks }: MessagesProps
                                 accessibilityLabel={`${mine ? t("messages.you") : other}, ${time}. ${message.body}`}
                                 className={`max-w-[82%] rounded-[18px] px-4 pb-2.5 pt-3 ${mine ? "self-end rounded-br-[5px] bg-primary" : "self-start rounded-bl-[5px] border border-border bg-paper"}`}
                             >
+                                {message.helper_name ? <Text className="text-sm font-semibold text-muted-foreground">{t("messages.byHelper", { name: message.helper_name })}</Text> : null}
                                 <Text className={`text-base font-normal ${mine ? "text-on-primary" : "text-foreground"}`}>{message.body}</Text>
                                 <Text className={`text-right text-xs font-normal ${mine ? "text-on-dark-muted" : "text-muted-foreground"}`}>{time}</Text>
                             </View>
@@ -279,7 +281,7 @@ function Visits({ enquiry, busy, act, visits, userId }: PartProps & { visits: Vi
 }
 
 function Sale({ enquiry, busy, act }: PartProps) {
-    const { syncNow } = useApp();
+    const { syncNow, store: phone } = useApp();
     const store = useStore();
     const openFile = (id: string) => router.push({ pathname: "/file/[id]", params: { id } });
     const finished = enquiry.stage === "completed";
@@ -294,6 +296,7 @@ function Sale({ enquiry, busy, act }: PartProps) {
     const make = () =>
         act(async () => {
             const id = await makeBuyerFile(enquiry.id);
+            await phone.setMeta(sellerOf(id), enquiry.id);
             await syncNow();
             openFile(id);
         });

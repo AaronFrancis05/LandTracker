@@ -18,7 +18,7 @@ const LOOK = {
     colorOnTertiaryContainer: colors.foreground,
     colorSurface: colors.paper,
     colorSurfaceContainerHigh: colors.paper,
-    colorSurfaceContainerHighest: colors.surface,
+    colorSurfaceContainerHighest: colors.soft,
     colorOnSurface: colors.foreground,
     colorOnSurfaceVariant: colors.mutedForeground,
     colorOutline: colors.control,

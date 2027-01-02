@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { colors, fontSizes } from "@/constants/theme";
 
 const channels = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
@@ -34,4 +36,11 @@ it("the ring and the line of what is chosen have a contrast of at least 3:1", ()
 
 it("no text is smaller than 15", () => {
     expect(Math.min(...Object.values(fontSizes).map(([size]) => size))).toBeGreaterThanOrEqual(15);
+});
+
+it("Android's calendar and clock use only colours that exist", () => {
+    // This file is plain JavaScript that runs when the Android project is made, so the type check does not see it.
+    const used = [...readFileSync("plugins/with-material-theme.js", "utf8").matchAll(/colors\.(\w+)/g)].map(([, name]) => name);
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((name) => !(name in colors))).toEqual([]);
 });

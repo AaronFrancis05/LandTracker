@@ -6,6 +6,8 @@ node_modules/
 # Expo
 .expo/
 dist/
+# App files made on this laptop. Too big for Git.
+/apk/
 web-build/
 expo-env.d.ts
 
